@@ -578,3 +578,72 @@ body{
     font-weight:bold;
 
 }
+
+/* =========================================================
+   CONTA NA TELA DE RESERVA (cliente logado / visitante)
+========================================================= */
+
+.aviso-conta{
+    margin-top:14px;
+    padding:10px 14px;
+    background:rgba(255,255,255,.15);
+    border-radius:8px;
+    font-size:15px;
+}
+
+.aviso-conta a{
+    color:#fff;
+    font-weight:700;
+    text-decoration:underline;
+}
+
+.aviso-conta[hidden],
+.cliente-logado[hidden],
+.btn-ver-reservas[hidden],
+#cliente-campos-pessoais[hidden]{
+    display:none;
+}
+
+.cliente-logado{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    margin-bottom:22px;
+    padding:16px 18px;
+    background:#eef5ff;
+    border-left:5px solid #0d6efd;
+    border-radius:10px;
+}
+
+.cliente-logado strong{
+    color:#0d6efd;
+}
+
+.link-sair{
+    align-self:flex-start;
+    margin-top:6px;
+    padding:0;
+    background:none;
+    border:none;
+    color:#6c757d;
+    font-size:14px;
+    text-decoration:underline;
+    cursor:pointer;
+}
+
+.ajuda-campo{
+    display:block;
+    margin-top:6px;
+    color:#6c757d;
+}
+
+.btn-ver-reservas{
+    display:inline-block;
+    margin-bottom:12px;
+    padding:12px 20px;
+    border-radius:8px;
+    background:#0d6efd;
+    color:#fff;
+    font-weight:700;
+    text-decoration:none;
+}

@@ -52,6 +52,7 @@ class TesteLimiteHorarioNaCriacao(TestCase):
                 "data": self.data.isoformat(),
                 "hora_inicio": hora_inicio,
                 "horas_extras": horas_extras,
+                "convidados": 20,
                 "adicionais": [],
             },
             content_type="application/json",

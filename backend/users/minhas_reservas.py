@@ -52,6 +52,7 @@ def dados_da_reserva(reserva, detalhado=False):
         "hora_inicio": reserva.hora_inicio.strftime("%H:%M"),
         "hora_fim": reserva.hora_fim.strftime("%H:%M"),
         "valor_total": dinheiro(reserva.valor_total),
+        "quantidade_convidados": reserva.quantidade_convidados,
         "pode_cancelar": futura_confirmada,
         "pode_alterar": futura_confirmada,
     }

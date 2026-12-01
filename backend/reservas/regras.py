@@ -14,6 +14,33 @@ HORA_LIMITE_FIM = time(5, 0)
 HORA_INICIO_MINIMA = time(8, 0)
 HORA_INICIO_MAXIMA = time(21, 0)
 
+# Máximo de convidados por reserva (decidido pelo dono do negócio).
+MAX_CONVIDADOS = 100
+
+
+def convidados_validos(valor):
+    """
+    Devolve a quantidade de convidados como número inteiro, ou None se o
+    valor for inválido (vazio, texto, decimal, zero, negativo ou acima
+    do máximo permitido).
+    """
+    if isinstance(valor, bool) or valor is None:
+        return None
+
+    if isinstance(valor, str):
+        valor = valor.strip()
+        if not valor.isdigit():
+            return None
+        valor = int(valor)
+
+    if not isinstance(valor, int):
+        return None
+
+    if 1 <= valor <= MAX_CONVIDADOS:
+        return valor
+
+    return None
+
 
 def horario_inicio_valido(hora_inicio):
     """True se o início é uma hora cheia entre 08:00 e 21:00."""

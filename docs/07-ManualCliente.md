@@ -119,7 +119,7 @@ Em uma reserva confirmada, clique em **Cancelar reserva**. Antes de confirmar, o
 
 O cliente deverá observar as seguintes regras:
 
-* A capacidade máxima da Laje é de **130 pessoas**.
+* A capacidade máxima por reserva é de **100 convidados**.
 * O evento deverá terminar obrigatoriamente até **05:00 da manhã**.
 * Não será permitida permanência após o encerramento do evento.
 * O cliente poderá levar alimentos e bebidas.

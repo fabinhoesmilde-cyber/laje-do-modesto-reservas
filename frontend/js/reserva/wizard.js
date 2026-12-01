@@ -253,18 +253,48 @@ async function finalizarReserva() {
 
     };
 
+    const cabecalhos = {
+        "Content-Type": "application/json"
+    };
+
+    // Cliente logado: o servidor usa a conta, então não mandamos os
+    // dados pessoais, só o login.
+    if (cliente.logado) {
+
+        delete dados.nome;
+        delete dados.cpf;
+        delete dados.telefone;
+        delete dados.email;
+
+        const token = lerTokenCliente();
+
+        if (token) {
+            cabecalhos.Authorization = `Token ${token}`;
+        }
+
+    }
+
     try {
 
         const resposta = await fetch(
             "http://127.0.0.1:8000/api/criar-reserva/",
             {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
+                headers: cabecalhos,
                 body: JSON.stringify(dados)
             }
         );
+
+        if (resposta.status === 401 && cliente.logado) {
+
+            limparTokenCliente();
+
+            alert("Sua sessão expirou. Entre de novo para concluir a reserva.");
+
+            window.location.href = "entrar.html?voltar=reservas.html";
+            return;
+
+        }
 
         const resultado = await resposta.json();
 

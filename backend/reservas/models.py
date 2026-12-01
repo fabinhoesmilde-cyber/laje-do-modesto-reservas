@@ -1,8 +1,10 @@
 import uuid
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from clientes.models import Cliente
 from cupons.models import Cupom
 from adicionais.models import Adicional
+from .regras import MAX_CONVIDADOS
 
 
 class StatusReserva(models.Model):
@@ -81,6 +83,16 @@ class Reserva(models.Model):
 
     horas_extras = models.PositiveIntegerField(
         default=0
+    )
+
+    # Reservas antigas (feitas antes deste campo existir) ficam sem valor.
+    quantidade_convidados = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(MAX_CONVIDADOS),
+        ],
     )
 
     taxa_cancelamento = models.DecimalField(

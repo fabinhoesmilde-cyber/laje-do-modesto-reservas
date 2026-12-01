@@ -8,16 +8,33 @@
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/cliente.css">
 </head>
-<body>
-  <main class="container container-largo">
-    <div class="topo-conta">
-      <h1>Minha conta</h1>
-      <button type="button" id="botaoSair">Sair</button>
-    </div>
+<body class="pagina-conta">
+  <main class="conta-wrap">
+
+    <header class="conta-topo">
+      <div>
+        <p class="conta-etiqueta">Área do cliente</p>
+        <h1 id="saudacao">Olá!</h1>
+      </div>
+      <div class="conta-topo-acoes">
+        <a class="btn-link btn-destaque" href="reservas.html">+ Nova reserva</a>
+        <button type="button" id="botaoSair" class="btn-sair">Sair</button>
+      </div>
+    </header>
 
     <p id="mensagemConta" class="msg" role="status"></p>
 
-    <section class="bloco">
+    <section id="proximaReserva" class="proxima-reserva" hidden></section>
+
+    <section class="cartao-bloco">
+      <h2>Minhas reservas</h2>
+
+      <div class="abas" id="abasReservas" role="tablist"></div>
+
+      <div id="listaReservas"><p class="vazio">Carregando...</p></div>
+    </section>
+
+    <section class="cartao-bloco">
       <h2>Meus dados</h2>
 
       <div class="dados-conta" id="dadosConta"></div>
@@ -35,13 +52,7 @@
       <p id="mensagemDados" class="msg" role="status"></p>
     </section>
 
-    <section class="bloco">
-      <h2>Minhas reservas</h2>
-      <div id="listaReservas"><p>Carregando...</p></div>
-    </section>
-
     <div class="links-auxiliares">
-      <a href="reservas.html">Fazer uma nova reserva</a><br>
       <a href="index.html">Voltar para a home</a>
     </div>
   </main>

@@ -130,9 +130,9 @@ Só reservas **confirmadas** e de **data futura** podem ter alteração solicita
 
 ## RN-301 — Capacidade
 
-A capacidade máxima da Laje do Modesto será de **130 pessoas**.
+A capacidade máxima por reserva será de **100 convidados**.
 
-O sistema deverá impedir reservas que ultrapassem esse limite quando houver controle da quantidade de convidados.
+A quantidade de convidados é obrigatória ao reservar (mínimo 1) e fica registrada na reserva. O servidor recusa qualquer reserva com mais de 100 convidados, mesmo que o limite do formulário seja contornado.
 
 ---
 

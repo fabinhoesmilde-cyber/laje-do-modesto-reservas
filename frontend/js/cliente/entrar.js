@@ -28,5 +28,10 @@ formEntrar.addEventListener("submit", async function (event) {
     }
 
     guardarToken(resultado.dados.token);
-    window.location.href = "minha-conta.html";
+
+    // Quem veio da tela de reserva volta para ela depois do login.
+    const voltar = new URLSearchParams(window.location.search).get("voltar");
+
+    window.location.href =
+        voltar === "reservas.html" ? "reservas.html" : "minha-conta.html";
 });

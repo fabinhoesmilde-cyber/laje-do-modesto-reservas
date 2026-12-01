@@ -11,7 +11,7 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from rest_framework.decorators import permission_classes, authentication_classes
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.authentication import TokenAuthentication
 
 from datetime import datetime, timedelta
@@ -33,7 +33,9 @@ from .disponibilidade import (
 )
 from .regras import (
     DURACAO_BASE_HORAS,
+    MAX_CONVIDADOS,
     calcular_cancelamento,
+    convidados_validos,
     horario_inicio_valido,
     horas_extras_maximas,
 )
@@ -399,16 +401,36 @@ def validar_cupom(request):
 
 
 @api_view(['POST'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([AllowAny])
 @transaction.atomic
 def criar_reserva(request):
     dados = request.data
 
+    # Cliente logado: a reserva vai para a conta dele e o site não precisa
+    # pedir nome, CPF, telefone e e-mail de novo. Sem login (visitante),
+    # esses dados continuam obrigatórios. Admin (equipe) é tratado como
+    # visitante aqui.
+    cliente_logado = None
+    usuario = request.user
+
+    if (
+        usuario
+        and usuario.is_authenticated
+        and usuario.is_active
+        and not usuario.is_staff
+    ):
+        cliente_logado = Cliente.objects.filter(user=usuario).first()
+
     try:
         # 1. Validar os dados básicos
-        campos_obrigatorios = [
-            "cpf", "nome", "telefone", "email",
-            "data", "hora_inicio"
-        ]
+        if cliente_logado:
+            campos_obrigatorios = ["data", "hora_inicio"]
+        else:
+            campos_obrigatorios = [
+                "cpf", "nome", "telefone", "email",
+                "data", "hora_inicio"
+            ]
 
         for campo in campos_obrigatorios:
             if not dados.get(campo):
@@ -416,6 +438,14 @@ def criar_reserva(request):
                     {"erro": f"O campo {campo} é obrigatório."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
+
+        convidados = convidados_validos(dados.get("convidados"))
+
+        if convidados is None:
+            return Response(
+                {"erro": f"Informe a quantidade de convidados (de 1 a {MAX_CONVIDADOS})."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         # 2. Buscar os preços oficiais
         configuracao = ConfiguracaoReserva.objects.filter(
@@ -584,15 +614,19 @@ def criar_reserva(request):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-        # Buscar ou cadastrar o cliente
-        cliente, _ = Cliente.objects.get_or_create(
-            cpf=dados["cpf"],
-            defaults={
-                "nome": dados["nome"],
-                "telefone": dados["telefone"],
-                "email": dados["email"]
-            }
-        )
+        # Cliente logado usa o próprio cadastro; visitante é buscado
+        # (ou cadastrado) pelo CPF.
+        if cliente_logado:
+            cliente = cliente_logado
+        else:
+            cliente, _ = Cliente.objects.get_or_create(
+                cpf=dados["cpf"],
+                defaults={
+                    "nome": dados["nome"],
+                    "telefone": dados["telefone"],
+                    "email": dados["email"]
+                }
+            )
 
         # 8. Criar a reserva com os valores calculados no servidor
         reserva = Reserva.objects.create(
@@ -606,7 +640,8 @@ def criar_reserva(request):
             valor_desconto=valor_desconto,
             valor_adicionais=valor_adicionais,
             valor_total=valor_total,
-            horas_extras=horas_extras
+            horas_extras=horas_extras,
+            quantidade_convidados=convidados
         )
 
         # 9. Atualizar o contador do cupom com segurança

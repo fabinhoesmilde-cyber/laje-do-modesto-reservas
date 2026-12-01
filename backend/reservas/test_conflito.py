@@ -119,6 +119,7 @@ class TesteCriarReservaConflito(BaseConflito):
                 "data": self.data.isoformat(),
                 "hora_inicio": hora_inicio,
                 "horas_extras": 0,
+                "convidados": 20,
                 "adicionais": [],
             },
             content_type="application/json",

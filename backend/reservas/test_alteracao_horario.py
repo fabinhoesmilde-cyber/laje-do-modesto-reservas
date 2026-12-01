@@ -141,6 +141,7 @@ class TesteAlteracaoComConflito(TestCase):
                 "data": self.data.isoformat(),
                 "hora_inicio": "18:00",
                 "horas_extras": 0,
+                "convidados": 20,
                 "adicionais": [],
             },
             content_type="application/json",

@@ -1,8 +1,14 @@
- const listaReservas = document.getElementById("listaReservas");
+const listaReservas = document.getElementById("listaReservas");
 const mensagemConta = document.getElementById("mensagemConta");
 const dadosConta = document.getElementById("dadosConta");
 const formDados = document.getElementById("formDados");
 const mensagemDados = document.getElementById("mensagemDados");
+const saudacao = document.getElementById("saudacao");
+const proximaReserva = document.getElementById("proximaReserva");
+const abasReservas = document.getElementById("abasReservas");
+
+let todasAsReservas = [];
+let abaAtual = "proximas";
 
 const NOMES_STATUS = {
     CONFIRMADA: "Confirmada",
@@ -20,6 +26,9 @@ function classeDoStatus(status) {
 // ---------- dados do cliente ----------
 
 function mostrarDados(cliente) {
+    const primeiroNome = (cliente.nome || "").trim().split(" ")[0];
+    saudacao.textContent = primeiroNome ? `Olá, ${primeiroNome}!` : "Olá!";
+
     dadosConta.replaceChildren(
         criar("p", `E-mail: ${cliente.email}`),
         criar("p", `CPF: ${cliente.cpf}`)
@@ -270,6 +279,111 @@ function abrirAlteracao(cartao, reserva) {
     });
 }
 
+// ---------- abas e próxima reserva ----------
+
+function diasAte(dataIso) {
+    const [a, m, d] = dataIso.split("-").map(Number);
+    const [ha, hm, hd] = dataDeHoje().split("-").map(Number);
+    const msPorDia = 24 * 60 * 60 * 1000;
+    return Math.round((Date.UTC(a, m - 1, d) - Date.UTC(ha, hm - 1, hd)) / msPorDia);
+}
+
+function textoDeContagem(dias) {
+    if (dias === 0) return "É hoje!";
+    if (dias === 1) return "Falta 1 dia";
+    return `Faltam ${dias} dias`;
+}
+
+function separarReservas(reservas) {
+    const hoje = dataDeHoje();
+    const ativas = reservas.filter((r) => r.status !== "CANCELADA");
+
+    return {
+        proximas: ativas
+            .filter((r) => r.data_reserva >= hoje)
+            .sort((x, y) => x.data_reserva.localeCompare(y.data_reserva)),
+        passadas: ativas
+            .filter((r) => r.data_reserva < hoje)
+            .sort((x, y) => y.data_reserva.localeCompare(x.data_reserva)),
+        canceladas: reservas
+            .filter((r) => r.status === "CANCELADA")
+            .sort((x, y) => y.data_reserva.localeCompare(x.data_reserva))
+    };
+}
+
+function mostrarProximaReserva(reserva) {
+    if (!reserva) {
+        proximaReserva.hidden = true;
+        proximaReserva.replaceChildren();
+        return;
+    }
+
+    const contagem = criar("div", null, "proxima-contagem");
+    contagem.append(
+        criar("span", "Sua próxima reserva", "proxima-rotulo"),
+        criar("strong", textoDeContagem(diasAte(reserva.data_reserva)))
+    );
+
+    const detalhes = criar("div", null, "proxima-detalhes");
+    detalhes.append(
+        criar("strong", formatarData(reserva.data_reserva), "proxima-data"),
+        criar(
+            "span",
+            `${formatarHora(reserva.hora_inicio)} às ${formatarHora(reserva.hora_fim)}`
+        ),
+        criar("span", NOMES_STATUS[reserva.status] || reserva.status, "selo-status"),
+        criar("span", `Código ${reserva.codigo_reserva}`, "proxima-codigo")
+    );
+
+    proximaReserva.replaceChildren(contagem, detalhes);
+    proximaReserva.hidden = false;
+}
+
+const ABAS = [
+    { chave: "proximas", rotulo: "Próximas", vazio: "Você não tem reservas futuras." },
+    { chave: "passadas", rotulo: "Passadas", vazio: "Nenhuma reserva passada." },
+    { chave: "canceladas", rotulo: "Canceladas", vazio: "Nenhuma reserva cancelada." }
+];
+
+function desenharReservas() {
+    const grupos = separarReservas(todasAsReservas);
+
+    abasReservas.replaceChildren(...ABAS.map((aba) => {
+        const botao = criar(
+            "button",
+            `${aba.rotulo} (${grupos[aba.chave].length})`,
+            aba.chave === abaAtual ? "aba aba-ativa" : "aba"
+        );
+        botao.type = "button";
+        botao.setAttribute("role", "tab");
+        botao.setAttribute("aria-selected", String(aba.chave === abaAtual));
+        botao.addEventListener("click", () => {
+            abaAtual = aba.chave;
+            desenharReservas();
+        });
+        return botao;
+    }));
+
+    const lista = grupos[abaAtual];
+
+    if (lista.length === 0) {
+        const aba = ABAS.find((a) => a.chave === abaAtual);
+        const vazio = criar("div", null, "vazio");
+        vazio.append(criar("p", aba.vazio));
+
+        if (abaAtual === "proximas") {
+            const link = criar("a", "Fazer uma reserva", "btn-link btn-destaque");
+            link.href = "reservas.html";
+            vazio.append(link);
+        }
+
+        listaReservas.replaceChildren(vazio);
+        return;
+    }
+
+    listaReservas.replaceChildren(...lista.map(montarCartao));
+}
+
 async function carregarReservas() {
     const resultado = await chamarApi("/cliente/minhas-reservas/", {
         autenticado: true
@@ -277,19 +391,16 @@ async function carregarReservas() {
 
     if (!resultado.ok) {
         listaReservas.replaceChildren(criar(
-            "p", resultado.dados.erro || "Não foi possível carregar as reservas."
+            "p", resultado.dados.erro || "Não foi possível carregar as reservas.",
+            "vazio"
         ));
         return;
     }
 
-    if (resultado.dados.length === 0) {
-        listaReservas.replaceChildren(
-            criar("p", "Você ainda não tem reservas.")
-        );
-        return;
-    }
+    todasAsReservas = resultado.dados;
 
-    listaReservas.replaceChildren(...resultado.dados.map(montarCartao));
+    mostrarProximaReserva(separarReservas(todasAsReservas).proximas[0]);
+    desenharReservas();
 }
 
 // ---------- sair e início ----------
