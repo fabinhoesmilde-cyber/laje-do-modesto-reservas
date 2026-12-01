@@ -647,3 +647,66 @@ body{
     font-weight:700;
     text-decoration:none;
 }
+
+
+/* =========================================================
+   FORMULÁRIO DA ETAPA "DADOS DO CLIENTE"
+========================================================= */
+
+#step-cliente .form-group{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    margin-bottom:18px;
+}
+
+#step-cliente .form-group label{
+    font-weight:600;
+    font-size:15px;
+    color:#333;
+}
+
+#step-cliente .form-group input{
+    width:100%;
+    box-sizing:border-box;
+    padding:13px 14px;
+    font-size:16px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    background:#fff;
+}
+
+#step-cliente .form-group input:focus{
+    outline:none;
+    border-color:#0d6efd;
+    box-shadow:0 0 0 3px rgba(13,110,253,.18);
+}
+
+/* Nome e e-mail ocupam a linha toda; CPF e telefone ficam lado a lado */
+#cliente-campos-pessoais{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    column-gap:18px;
+}
+
+#cliente-campos-pessoais .form-group:first-child,
+#cliente-campos-pessoais .form-group:last-child{
+    grid-column:1 / -1;
+}
+
+/* Convidados: campo curto */
+#step-cliente .form-group:has(#cliente-convidados) input{
+    max-width:160px;
+}
+
+#cliente-erros{
+    margin-top:8px;
+}
+
+@media (max-width:700px){
+
+    #cliente-campos-pessoais{
+        grid-template-columns:1fr;
+    }
+
+}
