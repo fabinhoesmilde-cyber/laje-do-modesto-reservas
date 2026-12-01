@@ -158,11 +158,19 @@ CORS_ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 
-# E-mail: em desenvolvimento, as mensagens aparecem no terminal
+# E-mail: sem configuração no .env, as mensagens aparecem no terminal.
+# Para envio real, defina EMAIL_BACKEND e as variáveis EMAIL_* no .env.
 EMAIL_BACKEND = config(
     'EMAIL_BACKEND',
     default='django.core.mail.backends.console.EmailBackend'
 )
+EMAIL_HOST = config('EMAIL_HOST', default='localhost')
+EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+# Evita que o cadastro fique travado se o servidor de e-mail não responder
+EMAIL_TIMEOUT = 15
 DEFAULT_FROM_EMAIL = config(
     'DEFAULT_FROM_EMAIL',
     default='Laje do Modesto <nao-responda@lajedomodesto.local>'

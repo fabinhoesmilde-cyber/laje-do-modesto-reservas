@@ -31,14 +31,14 @@ Na página inicial o cliente poderá:
 
 Para realizar uma reserva o cliente deverá:
 
-1. Escolher a data desejada.
-2. Informar o horário do evento.
-3. Informar seus dados pessoais.
-4. Informar a quantidade de convidados.
-5. Escolher adicionais (quando disponíveis).
-6. Aplicar cupom de desconto (opcional).
-7. Escolher a forma de pagamento.
-8. Confirmar a reserva.
+1. Escolher a data desejada (datas já reservadas ou bloqueadas aparecem em vermelho e não podem ser escolhidas).
+2. Informar o horário de início (hora cheia, entre 08:00 e 21:00).
+3. Escolher horas extras, se quiser (a festa termina, no máximo, às 05:00).
+4. Escolher adicionais (quando disponíveis), tocando nos cartões.
+5. Informar a quantidade de convidados (máximo de 100). Quem está logado informa só isso, porque os dados vêm da conta. Quem não está logado preenche também nome, CPF, telefone e e-mail.
+6. Aceitar os termos da locação.
+7. Conferir o resumo, aplicar cupom de desconto (opcional) e confirmar.
+8. Pagar (forma de pagamento: em implantação).
 
 Após a confirmação do pagamento, o sistema gerará automaticamente um **Código da Reserva**.
 

@@ -91,8 +91,27 @@ GET /reservas/
 ## Criar Reserva
 
 ```
-POST /reservas/
+POST /criar-reserva/
 ```
+
+Rota usada pelo site. Os preços são sempre calculados pelo servidor.
+
+Corpo: `data` (AAAA-MM-DD), `hora_inicio` (HH:MM, hora cheia entre 08:00 e 21:00), `convidados` (de 1 a 100), `horas_extras`, `adicionais` (lista de `{"id": ...}`) e `cupom_codigo` (opcional).
+
+* **Visitante (sem login):** também envia `nome`, `cpf`, `telefone` e `email`, que são obrigatórios.
+* **Cliente logado:** envia o cabeçalho `Authorization: Token <token>` e não precisa mandar os dados pessoais. A reserva vai para a conta do token, mesmo que outro CPF seja enviado. Token inválido ou vencido responde `401`. O login do administrador é tratado como visitante.
+
+Regras conferidas pelo servidor: uma reserva por dia, data não bloqueada, término até 05:00 e no máximo 100 convidados. Em caso de sucesso (`201`) devolve `codigo_reserva` e os `valores` calculados.
+
+---
+
+## Datas indisponíveis (calendário)
+
+```
+GET /disponibilidade/
+```
+
+Pública. Devolve apenas `datas_indisponiveis`: datas futuras com reserva ativa e datas bloqueadas pelo administrador. Não traz dados de clientes. Limite de 300 chamadas por hora por endereço.
 
 ---
 
@@ -193,7 +212,7 @@ GET /cliente/minhas-reservas/
 GET /cliente/minhas-reservas/{codigo}/
 ```
 
-Cada reserva traz `pode_cancelar` e `pode_alterar` e, quando cabível, `previa_cancelamento` com `dentro_do_prazo`, `taxa` e `reembolso`. Reserva de outra pessoa responde `404`, igual a um código inexistente.
+Cada reserva traz `quantidade_convidados`, `pode_cancelar` e `pode_alterar` e, quando cabível, `previa_cancelamento` com `dentro_do_prazo`, `taxa` e `reembolso`. Reserva de outra pessoa responde `404`, igual a um código inexistente.
 
 ## Cancelar reserva
 
