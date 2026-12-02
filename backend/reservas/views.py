@@ -10,9 +10,14 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from rest_framework.decorators import permission_classes, authentication_classes
+from rest_framework.decorators import (
+    permission_classes,
+    authentication_classes,
+    throttle_classes,
+)
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.authentication import TokenAuthentication
+from rest_framework.throttling import AnonRateThrottle
 
 from datetime import datetime, timedelta
 
@@ -20,6 +25,7 @@ from django.utils import timezone
 
 from cupons.models import Cupom
 from clientes.models import Cliente
+from clientes.utils import formatar_cpf, somente_digitos
 from adicionais.models import Adicional
 from .models import ReservaAdicional
 from configuracao_laje.models import ConfiguracaoReserva
@@ -53,10 +59,25 @@ class ReservaViewSet(viewsets.ModelViewSet):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAdminUser]
 
+class ConsultaReservaThrottle(AnonRateThrottle):
+    """
+    Limita as consultas por CPF e código por endereço (IP). Sem isso, alguém
+    poderia testar milhares de combinações para descobrir reservas alheias.
+    """
+    scope = 'consulta_reserva'
+    rate = '30/hour'
+
+
 @api_view(['POST'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([ConsultaReservaThrottle])
 def consultar_reserva(request):
-    cpf = request.data.get('cpf')
-    codigo_reserva = request.data.get('codigo_reserva')
+    dados = request.data
+    cpf = dados.get('cpf') if isinstance(dados, dict) else None
+    codigo_reserva = (
+        dados.get('codigo_reserva') if isinstance(dados, dict) else None
+    )
 
     if not cpf or not codigo_reserva:
         return Response(
@@ -64,11 +85,22 @@ def consultar_reserva(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    reserva = Reserva.objects.filter(
-        cliente__cpf=cpf,
-        codigo_reserva=codigo_reserva
-    ).first()
+    # Só texto: números, listas ou objetos no lugar do CPF/código são recusados
+    if not isinstance(cpf, str) or not isinstance(codigo_reserva, str):
+        return Response(
+            {'erro': 'CPF e código da reserva inválidos.'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
+    digitos = somente_digitos(cpf)
+
+    # O CPF pode estar gravado com ou sem pontuação
+    reserva = Reserva.objects.filter(
+        cliente__cpf__in=[formatar_cpf(digitos), digitos],
+        codigo_reserva=codigo_reserva.strip()
+    ).first() if len(digitos) == 11 else None
+
+    # Mesma resposta para CPF errado, código errado ou reserva de outra pessoa
     if not reserva:
         return Response(
             {'erro': 'Reserva não encontrada.'},

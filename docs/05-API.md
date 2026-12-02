@@ -152,6 +152,8 @@ POST /consultar-reserva/
 
 Retorna código, data, horário e status. Não permite cancelar nem alterar.
 
+O CPF pode ser enviado com ou sem pontuação. CPF errado, código errado e reserva de outra pessoa dão a mesma resposta (`404`). Limite de 30 consultas por hora por endereço; passando disso responde `429`.
+
 ---
 
 # Área do Cliente
