@@ -10,7 +10,49 @@ const linksFinais = document.getElementById("linksFinais");
 
 const tokenDoLink = new URLSearchParams(window.location.search).get("token");
 
-if (!tokenDoLink) {
+// Guardamos (só nesta aba) que a senha deste link já foi salva. Assim, se a
+// página for recarregada depois (por exemplo, pelo recarregamento automático
+// do editor), ela continua mostrando o sucesso em vez de voltar ao formulário.
+const CHAVE_SUCESSO = "senhaSalva:" + tokenDoLink;
+
+function lembrarSucesso() {
+    try {
+        sessionStorage.setItem(CHAVE_SUCESSO, "1");
+    } catch (erro) {
+        // sem armazenamento: só não sobrevive ao recarregamento
+    }
+}
+
+function sucessoJaRegistrado() {
+    try {
+        return sessionStorage.getItem(CHAVE_SUCESSO) === "1";
+    } catch (erro) {
+        return false;
+    }
+}
+
+function mostrarSucesso() {
+    formSenha.hidden = true;
+
+    // A mensagem fica na tela até o cliente clicar; sem redirecionar sozinho.
+    mostrarMensagem(
+        mensagemSenha,
+        `${CONFIG_LINK.sucesso} Agora é só entrar com a sua senha.`,
+        "ok"
+    );
+    mensagemSenha.className = "aviso-sucesso";
+
+    const linkEntrar = linksFinais.querySelector("a");
+    linkEntrar.href = CONFIG_LINK.destino;
+    linkEntrar.textContent = "Ir para a tela de entrada";
+    linkEntrar.className = "btn-link btn-destaque";
+
+    linksFinais.hidden = false;
+}
+
+if (tokenDoLink && sucessoJaRegistrado()) {
+    mostrarSucesso();
+} else if (!tokenDoLink) {
     formSenha.hidden = true;
     mostrarMensagem(
         mensagemSenha,
@@ -49,11 +91,6 @@ formSenha.addEventListener("submit", async function (event) {
         return;
     }
 
-    formSenha.hidden = true;
-    linksFinais.hidden = false;
-    mostrarMensagem(
-        mensagemSenha,
-        resultado.dados.mensagem || CONFIG_LINK.sucesso,
-        "ok"
-    );
+    lembrarSucesso();
+    mostrarSucesso();
 });

@@ -456,3 +456,15 @@ select {
     font-size: 13px;
   }
 }
+
+/* aviso verde na tela de entrar (senha alterada / conta criada) */
+.aviso-sucesso {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: #e8f6ee;
+  border-left: 5px solid #1e8449;
+  border-radius: 8px;
+  color: #145a32;
+  font-weight: bold;
+  text-align: left;
+}
