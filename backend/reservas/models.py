@@ -1,6 +1,7 @@
 import uuid
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 from clientes.models import Cliente
 from cupons.models import Cupom
 from adicionais.models import Adicional
@@ -114,6 +115,13 @@ class Reserva(models.Model):
         blank=True
     )
 
+    # Só preenchido enquanto a reserva aguarda pagamento: até quando o
+    # cliente pode pagar. Depois disso a reserva deixa de ocupar o dia.
+    expira_em = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
     observacao = models.TextField(
         blank=True,
         null=True
@@ -134,6 +142,16 @@ class Reserva(models.Model):
             self.codigo_reserva = f"LDM-{uuid.uuid4().hex[:8].upper()}"
 
         super().save(*args, **kwargs)
+
+    def pagamento_vencido(self, agora=None):
+        """True se aguarda pagamento e o prazo para pagar já passou."""
+        if self.status.nome != "AGUARDANDO_PAGAMENTO":
+            return False
+
+        if self.expira_em is None:
+            return False
+
+        return self.expira_em <= (agora or timezone.now())
 
     def __str__(self):
         return f"{self.cliente.nome} - {self.data_reserva}"

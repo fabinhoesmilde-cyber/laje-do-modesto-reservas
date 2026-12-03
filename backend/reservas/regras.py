@@ -17,6 +17,18 @@ HORA_INICIO_MAXIMA = time(21, 0)
 # Máximo de convidados por reserva (decidido pelo dono do negócio).
 MAX_CONVIDADOS = 100
 
+# Pagamento online: a reserva nasce "aguardando pagamento" e o cliente tem
+# 30 minutos para pagar. Passado esse prazo, o dia volta a ficar livre.
+PRAZO_PAGAMENTO_MINUTOS = 30
+STATUS_AGUARDANDO_PAGAMENTO = "AGUARDANDO_PAGAMENTO"
+STATUS_EXPIRADA = "EXPIRADA"
+
+
+def calcular_expiracao(agora=None):
+    """Momento limite para o cliente pagar uma reserva que acabou de nascer."""
+    agora = agora or timezone.now()
+    return agora + timedelta(minutes=PRAZO_PAGAMENTO_MINUTOS)
+
 
 def convidados_validos(valor):
     """

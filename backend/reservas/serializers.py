@@ -75,4 +75,5 @@ class ReservaSerializer(serializers.ModelSerializer):
             "taxa_cancelamento",
             "valor_reembolso",
             "cancelado_em",
+            "expira_em",
     )

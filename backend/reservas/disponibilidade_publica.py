@@ -11,7 +11,7 @@ from rest_framework.throttling import AnonRateThrottle
 
 from dias_bloqueados.models import DiaBloqueado
 
-from .models import Reserva
+from .disponibilidade import reservas_que_ocupam_a_agenda
 
 
 class DisponibilidadeThrottle(AnonRateThrottle):
@@ -30,15 +30,14 @@ def disponibilidade(request):
     bloqueadas pelo administrador.
 
     Rota pública, por isso devolve SOMENTE as datas, nunca dados de
-    clientes ou das reservas. Reservas canceladas e datas passadas ficam
+    clientes ou das reservas. Reservas canceladas ou expiradas (inclusive
+    as que aguardam pagamento com o prazo vencido) e datas passadas ficam
     de fora.
     """
     hoje = timezone.localdate()
 
-    reservadas = Reserva.objects.filter(
+    reservadas = reservas_que_ocupam_a_agenda().filter(
         data_reserva__gte=hoje
-    ).exclude(
-        status__nome="CANCELADA"
     ).values_list("data_reserva", flat=True)
 
     bloqueadas = DiaBloqueado.objects.filter(

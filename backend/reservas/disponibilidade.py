@@ -1,5 +1,8 @@
 from datetime import timedelta
 
+from django.db.models import Q
+from django.utils import timezone
+
 from configuracao_laje.models import ConfiguracaoReserva
 from dias_bloqueados.models import DiaBloqueado
 
@@ -20,6 +23,28 @@ def travar_agenda():
     ConfiguracaoReserva.objects.select_for_update().filter(pk=1).first()
 
 
+def reservas_que_ocupam_a_agenda(agora=None):
+    """
+    Reservas que de fato seguram o dia da Laje.
+
+    Não seguram o dia:
+    - CANCELADA;
+    - EXPIRADA (o cliente não pagou a tempo);
+    - AGUARDANDO_PAGAMENTO cujo prazo de pagamento já venceu (mesmo que o
+      sistema ainda não tenha marcado como EXPIRADA).
+
+    Uma reserva aguardando pagamento dentro do prazo segura o dia, para
+    ninguém reservar a mesma data enquanto o cliente paga.
+    """
+    agora = agora or timezone.now()
+
+    return Reserva.objects.exclude(
+        status__nome__in=["CANCELADA", "EXPIRADA"]
+    ).exclude(
+        Q(status__nome="AGUARDANDO_PAGAMENTO") & Q(expira_em__lte=agora)
+    )
+
+
 def existe_conflito(inicio_dt, fim_dt, excluir_id=None):
     """
     Regra da Laje: só pode haver UMA reserva ativa por dia.
@@ -28,7 +53,8 @@ def existe_conflito(inicio_dt, fim_dt, excluir_id=None):
     que a festa começa (inicio_dt). Não importa o horário: duas festas no
     mesmo dia não são permitidas.
 
-    - Reservas CANCELADA não ocupam o dia.
+    - Reservas CANCELADA, EXPIRADA ou com o prazo de pagamento vencido
+      não ocupam o dia.
     - excluir_id permite ignorar uma reserva (útil ao alterar a própria).
     - Uma festa da noite que termina de madrugada (até as 05:00) pertence
       ao dia em que começou. A festa do dia seguinte começa às 08:00 ou
@@ -36,10 +62,8 @@ def existe_conflito(inicio_dt, fim_dt, excluir_id=None):
     - fim_dt não é usado hoje; continua como parâmetro para que quem
       chama a função não precise mudar.
     """
-    reservas = Reserva.objects.filter(
+    reservas = reservas_que_ocupam_a_agenda().filter(
         data_reserva=inicio_dt.date()
-    ).exclude(
-        status__nome="CANCELADA"
     )
 
     if excluir_id is not None:
