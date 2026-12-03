@@ -1160,3 +1160,230 @@ body{
     color:#6c757d;
     text-align:center;
 }
+
+/* =========================================================
+   CELULAR - ASSISTENTE DE RESERVA
+   (resumo depois do conteúdo, rodapé fixo com total e botões grandes)
+========================================================= */
+
+/* o rodapé global (preto) não deve pintar o rodapé do assistente */
+.wizard-footer{
+    background:#fff;
+    color:#212529;
+    align-items:center;
+}
+
+.footer-total{
+    display:none;
+}
+
+@media (max-width:768px){
+
+    body{
+        background:#fff;
+    }
+
+    .wizard-container{
+        display:flex;
+        flex-direction:column;
+        margin:0;
+        border-radius:0;
+        box-shadow:none;
+        overflow:visible;        /* necessário para o rodapé fixo funcionar */
+    }
+
+    .wizard-header{
+        order:0;
+        padding:18px 16px;
+    }
+
+    .wizard-header h1{
+        font-size:24px;
+    }
+
+    .wizard-header p{
+        margin:6px 0 0;
+        font-size:14px;
+    }
+
+    .progress-section{
+        order:1;
+        padding:14px 16px;
+    }
+
+    .progress-info{
+        flex-direction:row;
+        justify-content:space-between;
+        gap:8px;
+        font-size:14px;
+    }
+
+    .wizard-content{
+        order:2;
+        padding:18px 16px;
+        min-height:0;
+    }
+
+    .step h2{
+        font-size:20px;
+    }
+
+    /* resumo vem depois da etapa e fica compacto, em duas colunas */
+    .reservation-summary{
+        order:3;
+        margin:0 16px 16px;
+        padding:14px;
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        column-gap:16px;
+    }
+
+    .reservation-summary h2,
+    .reservation-summary hr,
+    .reservation-summary .summary-item.total{
+        grid-column:1 / -1;
+    }
+
+    .reservation-summary h2{
+        font-size:18px;
+        margin-bottom:4px;
+    }
+
+    .reservation-summary hr{
+        width:100%;
+        margin:6px 0;
+        border:0;
+        border-top:1px solid #ddd;
+    }
+
+    .summary-item{
+        flex-direction:column;
+        gap:2px;
+        padding:8px 0;
+        font-size:14px;
+    }
+
+    .summary-item.total{
+        flex-direction:row;
+        justify-content:space-between;
+        font-size:17px;
+    }
+
+    /* rodapé sempre visível com total e botões lado a lado */
+    .wizard-footer{
+        order:4;
+        position:sticky;
+        bottom:0;
+        z-index:30;
+        flex-direction:row;
+        flex-wrap:wrap;
+        gap:10px;
+        padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+        background:#fff;
+        box-shadow:0 -6px 18px rgba(0,0,0,.12);
+    }
+
+    .footer-total{
+        display:flex;
+        flex:0 0 100%;
+        justify-content:space-between;
+        align-items:baseline;
+        font-size:14px;
+        color:#5c6770;
+    }
+
+    .footer-total strong{
+        font-size:20px;
+        color:#0d6efd;
+    }
+
+    .wizard-footer button{
+        flex:1;
+        width:auto;
+        min-height:52px;
+        padding:12px 16px;
+        font-size:17px;
+        font-weight:700;
+    }
+
+    /* horários em 3 colunas, fáceis de tocar */
+    #horarios-container{
+        grid-template-columns:repeat(3, 1fr);
+        gap:10px;
+    }
+
+    .horario-card{
+        padding:16px 4px;
+        font-size:16px;
+    }
+
+    #horas-extras-container{
+        grid-template-columns:repeat(2, 1fr);
+        gap:10px;
+    }
+
+    .hora-extra-card{
+        padding:16px 8px;
+    }
+
+    .adicionais-grid{
+        grid-template-columns:1fr;
+    }
+
+    /* campos de formulário: 16px evita zoom automático no iPhone */
+    .wizard-content input,
+    .wizard-content select{
+        font-size:16px;
+        min-height:48px;
+    }
+
+    #step-cliente .form-group:has(#cliente-convidados) input{
+        max-width:none;
+    }
+
+    /* caixinhas invisíveis dos cartões e caixa de aceite não esticam */
+    .adicional-card input{
+        width:1px;
+        height:1px;
+        min-height:0;
+    }
+
+    .wizard-content input[type="checkbox"],
+    .wizard-content input[type="radio"]{
+        width:22px;
+        min-height:0;
+        height:22px;
+        flex:none;
+    }
+
+    /* na primeira etapa o botão Voltar some e o Próximo ocupa a linha toda */
+    #btn-prev[style*="hidden"]{
+        display:none;
+    }
+
+    /* calendário (FullCalendar) ajustado para a largura do celular */
+    #calendar-container .fc .fc-toolbar{
+        flex-wrap:wrap;
+        gap:8px;
+        justify-content:center;
+    }
+
+    #calendar-container .fc .fc-toolbar-title{
+        font-size:18px;
+    }
+
+    #calendar-container .fc .fc-button{
+        min-height:44px;
+        padding:6px 12px;
+    }
+
+    #calendar-container .fc-daygrid-day-frame{
+        min-height:46px;
+    }
+
+    #calendar-container .fc-col-header-cell-cushion,
+    #calendar-container .fc-daygrid-day-number{
+        padding:4px 2px;
+        font-size:14px;
+    }
+}

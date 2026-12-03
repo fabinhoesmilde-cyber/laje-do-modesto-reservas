@@ -468,3 +468,19 @@ select {
   font-weight: bold;
   text-align: left;
 }
+/* =========================================================
+   CELULAR - alvos de toque maiores e sem zoom automático
+========================================================= */
+
+@media (max-width: 700px) {
+  .links-auxiliares a {
+    display: inline-block;
+    padding: 12px 10px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* evita o zoom automático do iPhone ao tocar no campo */
+  }
+}
