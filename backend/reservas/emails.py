@@ -96,3 +96,45 @@ def agendar_reserva_confirmada(reserva):
 
 def agendar_pagamento_devolvido(reserva):
     transaction.on_commit(lambda: enviar_pagamento_devolvido(reserva))
+
+
+def enviar_alteracao_decidida(reserva, aprovada, diferenca):
+    """
+    `diferenca` é a diferença do pedido (positiva: o cliente pagou a mais;
+    negativa: o cliente tem valor a receber).
+    """
+    nome = (reserva.cliente.nome or "").split(" ")[0] or "cliente"
+    diferenca = Decimal(diferenca)
+
+    if aprovada:
+        texto = "Seu pedido de alteração foi APROVADO. A reserva ficou assim:"
+        if diferenca < 0:
+            texto += (
+                f"\n\nA diferença de {_reais(-diferenca)} será devolvida "
+                "pelo mesmo meio de pagamento."
+            )
+        assunto = "Alteração aprovada - Laje do Modesto"
+    else:
+        texto = (
+            "Seu pedido de alteração não pôde ser aceito. A reserva "
+            "continua como estava:"
+        )
+        if diferenca > 0:
+            texto += (
+                f"\n\nA diferença que você pagou ({_reais(diferenca)}) "
+                "foi devolvida pelo Mercado Pago."
+            )
+        assunto = "Alteração não aprovada - Laje do Modesto"
+
+    mensagem = (
+        f"Olá, {nome}!\n\n{texto}\n\n{_detalhes(reserva)}\n"
+        f"Veja os detalhes em Minha conta:\n{_link_minha_conta()}\n"
+    )
+
+    _enviar(reserva, assunto, mensagem)
+
+
+def agendar_alteracao_decidida(reserva, aprovada, diferenca):
+    transaction.on_commit(
+        lambda: enviar_alteracao_decidida(reserva, aprovada, diferenca)
+    )

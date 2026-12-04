@@ -123,3 +123,36 @@ def devolver(reserva, valor, referencia):
         restante -= parte
 
     return {"automatico": devolvido, "manual": restante}
+
+
+def devolver_pagamento(pagamento, referencia):
+    """
+    Devolve tudo o que ainda resta de UM pagamento (por exemplo, a
+    diferença paga num pedido de alteração que foi rejeitado).
+    Retorna o valor devolvido. Lança MercadoPagoErro se o Mercado Pago
+    recusar.
+    """
+    restante = _disponivel(pagamento)
+
+    if restante <= 0:
+        return Decimal("0.00")
+
+    if Decimal(pagamento.valor_reembolsado) == 0:
+        mercadopago.reembolsar_order(
+            pagamento.codigo_transacao, referencia=referencia
+        )
+    else:
+        mercadopago.reembolsar_order(
+            pagamento.codigo_transacao,
+            payment_id=_payment_id(pagamento),
+            valor=restante,
+            referencia=referencia,
+        )
+
+    pagamento.valor_reembolsado = Decimal(pagamento.valor_pago)
+    pagamento.status_pagamento = STATUS_REEMBOLSADO
+    pagamento.save(
+        update_fields=["valor_reembolsado", "status_pagamento", "mp_payment_id"]
+    )
+
+    return restante

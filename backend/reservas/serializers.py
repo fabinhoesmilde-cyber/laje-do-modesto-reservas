@@ -68,6 +68,40 @@ class ReservaSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    alteracao = serializers.SerializerMethodField()
+    pagamentos = serializers.SerializerMethodField()
+
+    def get_alteracao(self, reserva):
+        """Pedido de alteração aguardando decisão, ou o último decidido."""
+        from .alteracao import dados_do_pedido
+        from .models import PedidoAlteracao
+
+        pedidos = reserva.pedidos_alteracao.all()
+        pedido = (
+            pedidos.filter(situacao=PedidoAlteracao.PENDENTE).first()
+            or pedidos.filter(
+                situacao__in=(
+                    PedidoAlteracao.APROVADO, PedidoAlteracao.REJEITADO
+                )
+            ).order_by("-decidido_em").first()
+        )
+
+        return dados_do_pedido(pedido) if pedido else None
+
+    def get_pagamentos(self, reserva):
+        return [
+            {
+                "id": p.id,
+                "forma": p.forma_pagamento,
+                "status": p.status_pagamento,
+                "valor_pago": str(p.valor_pago),
+                "valor_reembolsado": str(p.valor_reembolsado),
+                "data": p.data_pagamento,
+                "codigo_transacao": p.codigo_transacao,
+            }
+            for p in reserva.pagamento_set.order_by("data_pagamento")
+        ]
+
     class Meta:
         model = Reserva
         fields = "__all__"

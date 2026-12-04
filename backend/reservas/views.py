@@ -36,6 +36,7 @@ from configuracao_laje.models import ConfiguracaoReserva
 from .models import StatusReserva, Reserva
 from .emails import agendar_reserva_confirmada
 from .acoes import ErroDeRegra, devolver_ao_cliente, resumo_devolucao
+from . import alteracao
 from .serializers import StatusReservaSerializer, ReservaSerializer
 from .disponibilidade import (
     existe_conflito,
@@ -167,7 +168,7 @@ def aprovar_alteracao(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    reserva = Reserva.objects.filter(
+    reserva = Reserva.objects.select_for_update().filter(
         codigo_reserva=codigo_reserva
     ).first()
 
@@ -176,6 +177,34 @@ def aprovar_alteracao(request):
             {'erro': 'Reserva não encontrada.'},
             status=status.HTTP_404_NOT_FOUND
         )
+
+    pedido = alteracao.pedido_pendente(reserva)
+
+    if pedido is not None and reserva.status.nome == 'ALTERACAO_SOLICITADA':
+        try:
+            devolucao = alteracao.aprovar(reserva, pedido)
+        except ErroDeRegra as erro:
+            transaction.set_rollback(True)
+            return Response({'erro': erro.mensagem}, status=erro.codigo)
+
+        resposta = {
+            'mensagem': 'Alteração aprovada com sucesso.',
+            'codigo_reserva': reserva.codigo_reserva,
+            'status': reserva.status.nome,
+            'valor_total': str(reserva.valor_total),
+        }
+
+        if devolucao is not None:
+            resposta['devolucao'] = resumo_devolucao(devolucao)
+
+            if devolucao['manual'] > 0:
+                resposta['mensagem'] += (
+                    f" Devolva manualmente R$ {devolucao['manual']} "
+                    'ao cliente.'
+                )
+
+        alteracao.agendar_email_decisao(reserva, pedido)
+        return Response(resposta)
 
     # Só dá para aprovar uma alteração que foi solicitada
     if (
@@ -248,6 +277,7 @@ def aprovar_alteracao(request):
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAdminUser])
+@transaction.atomic
 def rejeitar_alteracao(request):
     codigo_reserva = request.data.get('codigo_reserva')
 
@@ -257,7 +287,7 @@ def rejeitar_alteracao(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    reserva = Reserva.objects.filter(
+    reserva = Reserva.objects.select_for_update().filter(
         codigo_reserva=codigo_reserva
     ).first()
 
@@ -273,6 +303,31 @@ def rejeitar_alteracao(request):
             {'erro': 'Esta reserva não possui alteração solicitada.'},
             status=status.HTTP_400_BAD_REQUEST
         )
+
+    pedido = alteracao.pedido_pendente(reserva)
+
+    if pedido is not None:
+        try:
+            devolvido = alteracao.rejeitar(reserva, pedido)
+        except ErroDeRegra as erro:
+            transaction.set_rollback(True)
+            return Response({'erro': erro.mensagem}, status=erro.codigo)
+
+        mensagem = 'Alteração rejeitada com sucesso.'
+
+        if devolvido > 0:
+            mensagem += (
+                f' A diferença de R$ {devolvido} foi devolvida ao cliente '
+                'pelo Mercado Pago.'
+            )
+
+        alteracao.agendar_email_decisao(reserva, pedido)
+        return Response({
+            'mensagem': mensagem,
+            'codigo_reserva': reserva.codigo_reserva,
+            'status': reserva.status.nome,
+            'diferenca_devolvida': str(devolvido),
+        })
 
     status_confirmada = StatusReserva.objects.filter(
         nome='CONFIRMADA'
@@ -355,6 +410,7 @@ def aprovar_cancelamento(request):
     except ErroDeRegra as erro:
         return Response({'erro': erro.mensagem}, status=erro.codigo)
 
+    alteracao.cancelar_pedidos_da_reserva(reserva)
     reserva.status = status_cancelada
     reserva.cancelado_em = timezone.now()
     reserva.save()

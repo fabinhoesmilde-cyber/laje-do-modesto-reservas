@@ -86,6 +86,9 @@ def expirar_vencidas(agora=None):
     agora = agora or timezone.now()
     expirada = StatusReserva.objects.filter(nome=STATUS_EXPIRADA).first()
 
+    from .alteracao import expirar_pedidos_vencidos
+    expirar_pedidos_vencidos(agora)
+
     if expirada is None:
         return 0
 

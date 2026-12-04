@@ -6,7 +6,7 @@ from django.utils import timezone
 from configuracao_laje.models import ConfiguracaoReserva
 from dias_bloqueados.models import DiaBloqueado
 
-from .models import Reserva
+from .models import PedidoAlteracao, Reserva
 
 
 def travar_agenda():
@@ -45,6 +45,23 @@ def reservas_que_ocupam_a_agenda(agora=None):
     )
 
 
+def pedidos_que_seguram_datas(agora=None):
+    """
+    Pedidos de alteração em andamento seguram a NOVA data: aguardando o
+    pagamento da diferença (dentro do prazo) ou aguardando o administrador.
+    Assim ninguém reserva a data enquanto o pedido é decidido.
+    """
+    agora = agora or timezone.now()
+
+    return PedidoAlteracao.objects.filter(
+        Q(situacao=PedidoAlteracao.PENDENTE)
+        | Q(
+            situacao=PedidoAlteracao.AGUARDANDO_PAGAMENTO,
+            expira_em__gt=agora,
+        )
+    )
+
+
 def existe_conflito(inicio_dt, fim_dt, excluir_id=None):
     """
     Regra da Laje: só pode haver UMA reserva ativa por dia.
@@ -69,7 +86,18 @@ def existe_conflito(inicio_dt, fim_dt, excluir_id=None):
     if excluir_id is not None:
         reservas = reservas.exclude(id=excluir_id)
 
-    return reservas.exists()
+    if reservas.exists():
+        return True
+
+    # Data pedida numa alteração em andamento (de outra reserva).
+    pedidos = pedidos_que_seguram_datas().filter(
+        nova_data=inicio_dt.date()
+    )
+
+    if excluir_id is not None:
+        pedidos = pedidos.exclude(reserva_id=excluir_id)
+
+    return pedidos.exists()
 
 
 def existe_dia_bloqueado(inicio_dt, fim_dt):

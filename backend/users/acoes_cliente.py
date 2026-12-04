@@ -9,7 +9,8 @@ from rest_framework.decorators import (
 from rest_framework.response import Response
 
 from clientes.models import Cliente
-from reservas.acoes import ErroDeRegra, cancelar_reserva, pedir_alteracao
+from reservas import alteracao
+from reservas.acoes import ErroDeRegra, cancelar_reserva
 from reservas.models import Reserva
 
 from .permissoes import IsCliente
@@ -48,6 +49,7 @@ def cancelar_minha_reserva(request, codigo):
     try:
         resultado = cancelar_reserva(reserva)
     except ErroDeRegra as erro:
+        transaction.set_rollback(True)
         return Response({"erro": erro.mensagem}, status=erro.codigo)
 
     return Response(resultado)
@@ -71,13 +73,45 @@ def alterar_minha_reserva(request, codigo):
     if reserva is None:
         return nao_encontrada()
 
-    # O horário de fim, se vier, é ignorado: o servidor calcula.
+    # Valores e horário de fim são sempre calculados pelo servidor.
     try:
-        resultado = pedir_alteracao(
-            reserva,
-            dados.get("nova_data"),
-            dados.get("novo_horario_inicio"),
+        resultado = alteracao.pedir(reserva, dados)
+    except ErroDeRegra as erro:
+        transaction.set_rollback(True)
+        return Response({"erro": erro.mensagem}, status=erro.codigo)
+
+    return Response(resultado)
+
+
+@api_view(["POST"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsCliente])
+@transaction.atomic
+def previa_da_alteracao(request, codigo):
+    """Mostra o novo valor e a diferença antes de o cliente confirmar."""
+    dados = request.data
+
+    if not isinstance(dados, dict):
+        return Response(
+            {"erro": "Dados inválidos."},
+            status=status.HTTP_400_BAD_REQUEST
         )
+
+    reserva = reserva_do_cliente(request.user, codigo)
+
+    if reserva is None:
+        return nao_encontrada()
+
+    try:
+        ativo = alteracao.pedido_ativo(reserva)
+
+        if ativo is not None and ativo.situacao == "PENDENTE":
+            raise ErroDeRegra(
+                "Esta reserva já tem um pedido de alteração aguardando o "
+                "administrador."
+            )
+
+        resultado = alteracao.previa(reserva, dados)
     except ErroDeRegra as erro:
         return Response({"erro": erro.mensagem}, status=erro.codigo)
 

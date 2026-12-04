@@ -139,15 +139,18 @@ def _urls_de_retorno():
     return {"online": online}
 
 
-def criar_order(reserva):
+def criar_order(reserva, valor=None, referencia=None, titulo=None):
     """
     Cria o link de pagamento da reserva e devolve:
     {"order_id": ..., "checkout_url": ..., "status": ...}
 
     `reserva` precisa ter codigo_reserva, valor_total, data_reserva e
-    cliente.email. O valor cobrado é o valor_total salvo no banco.
+    cliente.email. Sem `valor`, cobra o valor_total salvo no banco. Para a
+    diferença de uma alteração, passe `valor` (calculado no servidor),
+    `referencia` (ex.: "LDM-XXXX-ALT3") e `titulo`.
     """
-    valor = Decimal(reserva.valor_total)
+    valor = Decimal(reserva.valor_total if valor is None else valor)
+    referencia = referencia or reserva.codigo_reserva
 
     if valor <= 0:
         raise MercadoPagoErro(
@@ -156,18 +159,19 @@ def criar_order(reserva):
 
     total = _dinheiro(valor)
     data_texto = reserva.data_reserva.strftime("%d/%m/%Y")
+    titulo = titulo or f"Reserva Laje do Modesto - {data_texto}"
 
     corpo = {
         "type": "online",
         "processing_mode": "manual",
         "total_amount": total,
-        "external_reference": reserva.codigo_reserva,
-        "description": f"Reserva Laje do Modesto - {data_texto}",
+        "external_reference": referencia,
+        "description": titulo,
         "expiration_time": EXPIRACAO_ORDER,
         "payer": {"email": reserva.cliente.email},
         "items": [
             {
-                "title": f"Reserva Laje do Modesto - {data_texto}",
+                "title": titulo,
                 "unit_price": total,
                 "quantity": 1,
             }
@@ -179,9 +183,7 @@ def criar_order(reserva):
         "POST",
         "/v1/orders",
         corpo,
-        idempotency_key=_chave_idempotencia(
-            "criar", reserva.codigo_reserva, total
-        ),
+        idempotency_key=_chave_idempotencia("criar", referencia, total),
     )
 
     order_id = resposta.get("id")

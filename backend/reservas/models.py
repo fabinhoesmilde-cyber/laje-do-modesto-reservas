@@ -205,3 +205,94 @@ class ReservaAdicional(models.Model):
 
     def __str__(self):
         return f"{self.reserva} - {self.adicional}"
+
+class PedidoAlteracao(models.Model):
+    """
+    Pedido do cliente para mudar uma reserva confirmada: data, horário,
+    horas extras e adicionais. Guarda o antes e o depois para o
+    administrador decidir, e a diferença de valor:
+    - diferença a pagar: o cliente paga pelo Mercado Pago ao pedir, e só
+      então o pedido vai para o administrador;
+    - diferença a devolver: volta pelo Mercado Pago quando o administrador
+      aprovar.
+    """
+
+    AGUARDANDO_PAGAMENTO = "AGUARDANDO_PAGAMENTO"
+    PENDENTE = "PENDENTE"
+    APROVADO = "APROVADO"
+    REJEITADO = "REJEITADO"
+    EXPIRADO = "EXPIRADO"
+    CANCELADO = "CANCELADO"
+
+    SITUACOES = [
+        (AGUARDANDO_PAGAMENTO, "Aguardando pagamento da diferença"),
+        (PENDENTE, "Aguardando o administrador"),
+        (APROVADO, "Aprovado"),
+        (REJEITADO, "Rejeitado"),
+        (EXPIRADO, "Prazo de pagamento encerrado"),
+        (CANCELADO, "Cancelado"),
+    ]
+
+    # Pedidos que ainda seguram a nova data na agenda.
+    ATIVOS = (AGUARDANDO_PAGAMENTO, PENDENTE)
+
+    reserva = models.ForeignKey(
+        Reserva,
+        on_delete=models.CASCADE,
+        related_name="pedidos_alteracao"
+    )
+
+    situacao = models.CharField(max_length=30, choices=SITUACOES)
+
+    # Antes
+    data_anterior = models.DateField()
+    inicio_anterior = models.TimeField()
+    fim_anterior = models.TimeField()
+    horas_extras_anteriores = models.PositiveIntegerField(default=0)
+
+    # Depois
+    nova_data = models.DateField()
+    novo_inicio = models.TimeField()
+    novo_fim = models.TimeField()
+    novas_horas_extras = models.PositiveIntegerField(default=0)
+
+    # Adicionais que entram e que saem: [{"id", "nome", "valor"}]
+    adicionais_incluidos = models.JSONField(default=list, blank=True)
+    adicionais_removidos = models.JSONField(default=list, blank=True)
+
+    valor_anterior = models.DecimalField(max_digits=10, decimal_places=2)
+    valor_novo = models.DecimalField(max_digits=10, decimal_places=2)
+    # valor_novo - valor_anterior (negativo = devolver ao cliente)
+    diferenca = models.DecimalField(max_digits=10, decimal_places=2)
+
+    pagamento_order_id = models.CharField(
+        max_length=64,
+        unique=True,
+        null=True,
+        blank=True
+    )
+    pagamento_link = models.URLField(max_length=500, blank=True, default="")
+    expira_em = models.DateTimeField(null=True, blank=True)
+
+    criado_em = models.DateTimeField(auto_now_add=True)
+    decidido_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-criado_em"]
+        verbose_name = "Pedido de alteração"
+        verbose_name_plural = "Pedidos de alteração"
+
+    @property
+    def codigo_cobranca(self):
+        """external_reference da cobrança da diferença no Mercado Pago."""
+        return f"{self.reserva.codigo_reserva}-ALT{self.pk}"
+
+    def pagamento_vencido(self, agora=None):
+        return (
+            self.situacao == self.AGUARDANDO_PAGAMENTO
+            and self.expira_em is not None
+            and self.expira_em <= (agora or timezone.now())
+        )
+
+    def __str__(self):
+        return f"Alteração {self.pk} - {self.reserva.codigo_reserva}"

@@ -26,7 +26,8 @@ from reservas.emails import (
     agendar_pagamento_devolvido,
     agendar_reserva_confirmada,
 )
-from reservas.models import Reserva, StatusReserva
+from reservas import alteracao
+from reservas.models import PedidoAlteracao, Reserva, StatusReserva
 from reservas.regras import STATUS_AGUARDANDO_PAGAMENTO, STATUS_EXPIRADA
 
 from . import mercadopago
@@ -167,6 +168,19 @@ def processar_order(order_id):
         )
 
         if reserva is None:
+            # Pode ser a cobrança da diferença de uma alteração.
+            pedido = (
+                PedidoAlteracao.objects.select_for_update()
+                .select_related("reserva", "reserva__status")
+                .filter(pagamento_order_id=order_id)
+                .first()
+            )
+
+            if pedido is not None:
+                return alteracao.processar_pagamento_do_pedido(
+                    pedido, info, _registrar_pagamento
+                )
+
             logger.warning("Aviso do Mercado Pago para order desconhecida.")
             return DESCONHECIDA
 

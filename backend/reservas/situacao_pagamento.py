@@ -23,6 +23,8 @@ from rest_framework.throttling import AnonRateThrottle
 
 from pagamentos import confirmacao, mercadopago
 
+from . import alteracao
+from .models import PedidoAlteracao
 from .pagamento_reserva import dados_de_pagamento, reserva_da_chave
 from .regras import STATUS_AGUARDANDO_PAGAMENTO, STATUS_EXPIRADA
 
@@ -52,6 +54,34 @@ def _conferir_no_mercado_pago(reserva):
         logger.warning("Não foi possível conferir o pagamento agora: %s", erro)
 
 
+def _conferir_pedido_de_alteracao(reserva):
+    """
+    Último pedido de alteração com cobrança da diferença. Se ainda aguarda
+    pagamento, pergunta ao Mercado Pago (como na reserva).
+    """
+    pedido = (
+        reserva.pedidos_alteracao.exclude(pagamento_order_id__isnull=True)
+        .order_by("-criado_em")
+        .first()
+    )
+
+    if pedido is None:
+        return None
+
+    if pedido.situacao in (
+        PedidoAlteracao.AGUARDANDO_PAGAMENTO,
+        PedidoAlteracao.EXPIRADO,
+    ):
+        try:
+            confirmacao.processar_order(pedido.pagamento_order_id)
+        except mercadopago.MercadoPagoErro as erro:
+            logger.warning(
+                "Não foi possível conferir a diferença agora: %s", erro
+            )
+
+    return pedido
+
+
 @api_view(["GET"])
 @authentication_classes([])
 @permission_classes([AllowAny])
@@ -66,6 +96,7 @@ def situacao_pagamento(request):
         )
 
     _conferir_no_mercado_pago(reserva)
+    pedido = _conferir_pedido_de_alteracao(reserva)
     reserva.refresh_from_db()
 
     nome_status = reserva.status.nome
@@ -80,7 +111,7 @@ def situacao_pagamento(request):
         pagamento = dados_de_pagamento(reserva)
         pagamento.pop("acompanhamento", None)
 
-    return Response({
+    resposta = {
         "codigo_reserva": reserva.codigo_reserva,
         "status": nome_status,
         "data_reserva": reserva.data_reserva,
@@ -88,4 +119,10 @@ def situacao_pagamento(request):
         "hora_fim": reserva.hora_fim,
         "valor_total": str(reserva.valor_total),
         "pagamento": pagamento,
-    })
+    }
+
+    if pedido is not None:
+        pedido.refresh_from_db()
+        resposta["alteracao"] = alteracao.dados_do_pedido(pedido)
+
+    return Response(resposta)

@@ -1,3 +1,24 @@
+// Pedido de alteração: o que muda, em linhas de texto (card e modal).
+function linhasDaAlteracao(a) {
+    const data = (iso) => iso.split("-").reverse().join("/");
+    const reais = (v) => "R$ " + Number(v).toFixed(2).replace(".", ",");
+    const linhas = [];
+    if (a.antes.data !== a.depois.data) linhas.push(`Data: ${data(a.antes.data)} → ${data(a.depois.data)}`);
+    if (a.antes.horario_inicio !== a.depois.horario_inicio || a.antes.horario_fim !== a.depois.horario_fim) {
+        linhas.push(`Horário: ${a.antes.horario_inicio}–${a.antes.horario_fim} → ${a.depois.horario_inicio}–${a.depois.horario_fim}`);
+    }
+    if (a.antes.horas_extras !== a.depois.horas_extras) linhas.push(`Horas extras: ${a.antes.horas_extras} → ${a.depois.horas_extras}`);
+    (a.adicionais_incluidos || []).forEach((x) => linhas.push(`+ ${x.nome} (${reais(x.valor)})`));
+    (a.adicionais_removidos || []).forEach((x) => linhas.push(`− ${x.nome} (${reais(x.valor)})`));
+    linhas.push(`Valor: ${reais(a.antes.valor)} → ${reais(a.depois.valor)}`);
+    const dif = Number(a.diferenca);
+    if (dif > 0) linhas.push(a.diferenca_paga ? `Diferença de ${reais(dif)} JÁ PAGA pelo cliente (devolvida se rejeitar)` : `Diferença de ${reais(dif)} a receber do cliente (não paga online)`);
+    else if (dif < 0) linhas.push(`Devolver ${reais(-dif)} ao cliente ao aprovar (automático pelo Mercado Pago se foi pago online; senão, devolver por fora)`);
+    else linhas.push("Sem diferença de valor");
+    return linhas;
+}
+window.linhasDaAlteracao = linhasDaAlteracao;
+
 const API_URL = "http://127.0.0.1:8000/api";
 
 const adminToken = localStorage.getItem("adminToken");
@@ -110,6 +131,7 @@ function criarCardReserva(reserva) {
  row('📌 Código:',reserva.codigo_reserva);row('📅 Data:',reserva.data_reserva);row('🕒 Horário:',`${reserva.hora_inicio||''} às ${reserva.hora_fim||''}`);row('💰 Total:',`R$ ${reserva.valor_total??''}`);
  const actions=el('div','acoes-reserva',undefined,card), view=el('button','btn-ver','👁 Ver',actions);view.addEventListener('click',()=>abrirReserva(reserva.codigo_reserva));
  const funcs=reserva.status_nome==='ALTERACAO_SOLICITADA'?[['aprovarAlteracao','✅ Aprovar'],['rejeitarAlteracao','❌ Rejeitar']]:reserva.status_nome==='CANCELAMENTO_SOLICITADO'?[['aprovarCancelamento','✅ Aprovar'],['rejeitarCancelamento','❌ Rejeitar']]:[];
+ if(reserva.alteracao&&reserva.alteracao.situacao==='PENDENTE'){const box=el('div','alteracao-card',undefined,card);el('strong','','🔁 Pedido de alteração',box);const ul=el('ul','',undefined,box);linhasDaAlteracao(reserva.alteracao).forEach(t=>el('li','',t,ul));card.insertBefore(box,actions);}
  funcs.forEach(([name,label])=>{const button=el('button','',label,actions);button.addEventListener('click',()=>window[name](reserva.codigo_reserva));});return card;
 }
 function renderizarReservas() {

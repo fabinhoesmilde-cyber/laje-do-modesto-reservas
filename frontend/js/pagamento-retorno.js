@@ -115,6 +115,11 @@ async function conferir(chave) {
     const reserva = resultado.dados;
     mostrarReserva(reserva);
 
+    if (guardado.alteracao) {
+        tratarAlteracao(reserva, chave);
+        return;
+    }
+
     if (reserva.status === "CONFIRMADA") {
         esquecerPagamento();
         titulo.textContent = "Reserva confirmada!";
@@ -152,6 +157,54 @@ async function conferir(chave) {
     titulo.textContent = "Aguardando a confirmação do pagamento";
     mostrarBotaoPagar(reserva.pagamento || {});
     repetirOuDesistir(chave);
+}
+
+// Pagamento da diferença de um pedido de alteração.
+function tratarAlteracao(reserva, chave) {
+    const pedido = reserva.alteracao;
+
+    if (!pedido || pedido.id !== guardado.alteracao) {
+        repetirOuDesistir(chave);
+        return;
+    }
+
+    const situacao = pedido.situacao;
+
+    if (situacao === "PENDENTE" || situacao === "APROVADO" || situacao === "REJEITADO") {
+        esquecerPagamento();
+        titulo.textContent = "Diferença paga!";
+        mostrarMensagem(
+            mensagem,
+            situacao === "PENDENTE"
+                ? "Recebemos o pagamento. Seu pedido de alteração foi enviado e aguarda a aprovação da Laje do Modesto. Se não for aprovado, a diferença é devolvida."
+                : "Recebemos o pagamento. Veja o resultado do pedido em Minha conta.",
+            "ok"
+        );
+        mostrarLinkMinhaConta();
+        return;
+    }
+
+    if (situacao === "EXPIRADO" || situacao === "CANCELADO") {
+        esquecerPagamento();
+        titulo.textContent = "Pedido de alteração encerrado";
+        mostrarMensagem(
+            mensagem,
+            "Este pedido não está mais valendo e a sua reserva continua como estava. Se houve pagamento, o valor é devolvido pelo Mercado Pago.",
+            "erro"
+        );
+        mostrarLinkMinhaConta();
+        return;
+    }
+
+    titulo.textContent = "Aguardando o pagamento da diferença";
+    mostrarBotaoPagar(pedido.pagamento || {});
+    repetirOuDesistir(chave);
+}
+
+function mostrarLinkMinhaConta() {
+    const link = criar("a", "Ir para Minha conta", "btn-link btn-destaque");
+    link.href = "minha-conta.html";
+    detalhes.append(link);
 }
 
 function repetirOuDesistir(chave, erro) {
