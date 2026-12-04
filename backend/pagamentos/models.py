@@ -30,6 +30,21 @@ class Pagamento(models.Model):
         null=True
     )
 
+    # Número do pagamento dentro da order do Mercado Pago (necessário para
+    # devolver só uma parte do valor).
+    mp_payment_id = models.CharField(
+        max_length=64,
+        blank=True,
+        default=""
+    )
+
+    # Quanto deste pagamento já foi devolvido ao cliente.
+    valor_reembolsado = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
+
     observacao = models.TextField(
         blank=True,
         null=True

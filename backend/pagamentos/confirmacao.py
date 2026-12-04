@@ -70,14 +70,16 @@ def _status(nome):
     return StatusReserva.objects.get(nome=nome)
 
 
-def _registrar_pagamento(reserva, info, situacao, valor):
+def _registrar_pagamento(reserva, info, situacao, valor, reembolsado=0):
     Pagamento.objects.create(
         reserva=reserva,
         forma_pagamento=_forma_de_pagamento(info.get("forma_pagamento")),
         status_pagamento=situacao,
         valor_pago=valor,
+        valor_reembolsado=reembolsado,
         data_pagamento=timezone.now(),
-        codigo_transacao=reserva.pagamento_order_id,
+        codigo_transacao=info.get("order_id") or reserva.pagamento_order_id,
+        mp_payment_id=info.get("payment_id") or "",
     )
 
 
@@ -136,7 +138,7 @@ def _devolver_pagamento(reserva, info):
         ]
     )
 
-    _registrar_pagamento(reserva, info, "REEMBOLSADO", valor)
+    _registrar_pagamento(reserva, info, "REEMBOLSADO", valor, valor)
     agendar_pagamento_devolvido(reserva)
 
     return REEMBOLSADA

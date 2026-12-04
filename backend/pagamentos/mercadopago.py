@@ -248,7 +248,7 @@ def consultar_order(order_id):
     return interpretar_order(_enviar("GET", f"/v1/orders/{order_id}"))
 
 
-def reembolsar_order(order_id, payment_id=None, valor=None):
+def reembolsar_order(order_id, payment_id=None, valor=None, referencia=""):
     """
     Devolve o dinheiro ao cliente.
 
@@ -256,6 +256,10 @@ def reembolsar_order(order_id, payment_id=None, valor=None):
     - com `valor` (ex.: 80% depois do prazo de cancelamento): reembolso
       parcial; nesse caso `payment_id` é obrigatório (vem de
       consultar_order()["payment_id"]).
+
+    `referencia` diferencia devoluções diferentes da mesma order com o
+    mesmo valor (ex.: "cancelamento:12"); repetir a MESMA devolução usa a
+    mesma chave e o Mercado Pago não devolve duas vezes.
 
     Devolve {"order_id", "status", "status_detail"}.
     """
@@ -284,7 +288,9 @@ def reembolsar_order(order_id, payment_id=None, valor=None):
         f"/v1/orders/{order_id}/refund",
         corpo,
         idempotency_key=_chave_idempotencia(
-            "reembolso", order_id, texto_valor or "total"
+            "reembolso",
+            f"{order_id}:{referencia}" if referencia else order_id,
+            texto_valor or "total",
         ),
     )
 

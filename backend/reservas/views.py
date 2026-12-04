@@ -35,6 +35,7 @@ from configuracao_laje.models import ConfiguracaoReserva
 
 from .models import StatusReserva, Reserva
 from .emails import agendar_reserva_confirmada
+from .acoes import ErroDeRegra, devolver_ao_cliente, resumo_devolucao
 from .serializers import StatusReservaSerializer, ReservaSerializer
 from .disponibilidade import (
     existe_conflito,
@@ -299,6 +300,7 @@ def rejeitar_alteracao(request):
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAdminUser])
+@transaction.atomic
 def aprovar_cancelamento(request):
     codigo_reserva = request.data.get('codigo_reserva')
 
@@ -345,16 +347,33 @@ def aprovar_cancelamento(request):
         reserva.taxa_cancelamento = calculo['taxa']
         reserva.valor_reembolso = calculo['reembolso']
 
+    # Devolve pelo Mercado Pago antes de gravar: se falhar, nada muda.
+    try:
+        devolucao = devolver_ao_cliente(
+            reserva, reserva.valor_reembolso, f'cancelamento:{reserva.id}'
+        )
+    except ErroDeRegra as erro:
+        return Response({'erro': erro.mensagem}, status=erro.codigo)
+
     reserva.status = status_cancelada
     reserva.cancelado_em = timezone.now()
     reserva.save()
 
+    mensagem = 'Cancelamento aprovado com sucesso.'
+
+    if devolucao['manual'] > 0:
+        mensagem += (
+            f' Atenção: R$ {devolucao["manual"]} não foram pagos pelo '
+            'Mercado Pago e precisam ser devolvidos manualmente.'
+        )
+
     return Response({
-        'mensagem': 'Cancelamento aprovado com sucesso.',
+        'mensagem': mensagem,
         'codigo_reserva': reserva.codigo_reserva,
         'status': reserva.status.nome,
         'taxa_cancelamento': str(reserva.taxa_cancelamento),
         'valor_reembolso': str(reserva.valor_reembolso),
+        'devolucao': resumo_devolucao(devolucao),
     })
 
 @api_view(['POST'])

@@ -7,6 +7,8 @@ from datetime import datetime, timedelta
 
 from django.utils import timezone
 
+from pagamentos import mercadopago, reembolso
+
 from .disponibilidade import (
     existe_conflito, existe_dia_bloqueado, travar_agenda,
 )
@@ -26,6 +28,46 @@ class ErroDeRegra(Exception):
         super().__init__(mensagem)
         self.mensagem = mensagem
         self.codigo = codigo
+
+
+def devolver_ao_cliente(reserva, valor, referencia):
+    """
+    Devolve pelo Mercado Pago o que foi pago online. O que não foi pago
+    online (reserva feita pelo administrador, por exemplo) fica em
+    "manual" e é anotado na observação da reserva.
+    """
+    try:
+        resultado = reembolso.devolver(reserva, valor, referencia)
+    except mercadopago.MercadoPagoNaoConfigurado:
+        raise ErroDeRegra(
+            'A devolução pelo Mercado Pago está indisponível no momento. '
+            'Tente novamente mais tarde.',
+            503,
+        )
+    except mercadopago.MercadoPagoErro:
+        raise ErroDeRegra(
+            'Não foi possível fazer a devolução pelo Mercado Pago agora. '
+            'Nada foi alterado; tente novamente em instantes.',
+            502,
+        )
+
+    if resultado['manual'] > 0:
+        texto = (
+            f'Devolver manualmente R$ {resultado["manual"]} '
+            '(valor não pago pelo Mercado Pago).'
+        )
+        reserva.observacao = (
+            f'{reserva.observacao}\n{texto}' if reserva.observacao else texto
+        )
+
+    return resultado
+
+
+def resumo_devolucao(resultado):
+    return {
+        'devolvido_automaticamente': str(resultado['automatico']),
+        'devolver_manualmente': str(resultado['manual']),
+    }
 
 
 def cancelar_reserva(reserva):
@@ -59,6 +101,16 @@ def cancelar_reserva(reserva):
     if not novo_status:
         raise ErroDeRegra(f'Status {nome_novo_status} não encontrado.', 500)
 
+    devolucao = None
+
+    # Dentro do prazo o dinheiro volta agora; fora do prazo, só quando o
+    # administrador aprovar. A devolução vem antes de gravar: se o Mercado
+    # Pago recusar, nada muda.
+    if calculo['dentro_do_prazo']:
+        devolucao = devolver_ao_cliente(
+            reserva, calculo['reembolso'], f'cancelamento:{reserva.id}'
+        )
+
     reserva.status = novo_status
     reserva.taxa_cancelamento = calculo['taxa']
     reserva.valor_reembolso = calculo['reembolso']
@@ -77,13 +129,18 @@ def cancelar_reserva(reserva):
             'será cobrada uma taxa e o pedido aguarda aprovação.'
         )
 
-    return {
+    resposta = {
         'mensagem': mensagem,
         'codigo_reserva': reserva.codigo_reserva,
         'status': reserva.status.nome,
         'taxa_cancelamento': str(calculo['taxa']),
         'valor_reembolso': str(calculo['reembolso']),
     }
+
+    if devolucao is not None:
+        resposta['devolucao'] = resumo_devolucao(devolucao)
+
+    return resposta
 
 
 def pedir_alteracao(reserva, nova_data, novo_horario_inicio):
