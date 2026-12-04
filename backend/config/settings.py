@@ -195,3 +195,11 @@ MERCADOPAGO_API_URL = config(
     'MERCADOPAGO_API_URL', default='https://api.mercadopago.com'
 )
 MERCADOPAGO_TIMEOUT = config('MERCADOPAGO_TIMEOUT', default=20, cast=int)
+
+# Pagamento online: quando ligado (True), a reserva nasce "aguardando
+# pagamento" e o cliente recebe o link do Mercado Pago. Desligado, o sistema
+# confirma a reserva na hora (modo de desenvolvimento e testes).
+# EM PRODUÇÃO deve ficar True, com o Access Token de produção no .env.
+PAGAMENTO_ONLINE_ATIVO = config(
+    'PAGAMENTO_ONLINE_ATIVO', default=False, cast=bool
+)

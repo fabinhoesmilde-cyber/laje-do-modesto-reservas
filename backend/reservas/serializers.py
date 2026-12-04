@@ -76,4 +76,6 @@ class ReservaSerializer(serializers.ModelSerializer):
             "valor_reembolso",
             "cancelado_em",
             "expira_em",
+            "pagamento_order_id",
+            "pagamento_link",
     )

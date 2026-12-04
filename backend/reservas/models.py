@@ -122,6 +122,22 @@ class Reserva(models.Model):
         blank=True
     )
 
+    # Dados da cobrança no Mercado Pago (preenchidos ao gerar o link).
+    # O número da order é único: um aviso repetido do Mercado Pago nunca
+    # confirma duas reservas.
+    pagamento_order_id = models.CharField(
+        max_length=64,
+        unique=True,
+        null=True,
+        blank=True
+    )
+
+    pagamento_link = models.URLField(
+        max_length=500,
+        blank=True,
+        default=""
+    )
+
     observacao = models.TextField(
         blank=True,
         null=True

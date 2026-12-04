@@ -1,3 +1,4 @@
+import logging
 from decimal import Decimal
 from django.db import transaction
 from django.db.models import F
@@ -17,13 +18,15 @@ from rest_framework.decorators import (
 )
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.authentication import TokenAuthentication
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle
 
 from datetime import datetime, timedelta
 
 from django.utils import timezone
 
 from cupons.models import Cupom
+from pagamentos import mercadopago
+from pagamentos.mercadopago import MercadoPagoNaoConfigurado
 from clientes.models import Cliente
 from clientes.utils import formatar_cpf, somente_digitos
 from adicionais.models import Adicional
@@ -37,14 +40,46 @@ from .disponibilidade import (
     existe_dia_bloqueado,
     travar_agenda,
 )
+from .pagamento_reserva import (
+    dados_de_pagamento,
+    pagamento_online_ativo,
+    pendente_valida_do_cliente,
+)
 from .regras import (
     DURACAO_BASE_HORAS,
     MAX_CONVIDADOS,
+    STATUS_AGUARDANDO_PAGAMENTO,
     calcular_cancelamento,
+    calcular_expiracao,
     convidados_validos,
     horario_inicio_valido,
     horas_extras_maximas,
 )
+
+logger = logging.getLogger(__name__)
+
+
+class CriarReservaThrottle(SimpleRateThrottle):
+    """
+    Limita quantas reservas por hora um mesmo endereço pode iniciar, para
+    ninguém prender várias datas sem pagar. Só vale com o pagamento online
+    ligado (sem ele, a reserva já nasce confirmada e o limite não é preciso).
+    """
+    scope = "criar_reserva"
+    rate = "20/hour"
+
+    def allow_request(self, request, view):
+        if not pagamento_online_ativo():
+            return True
+
+        return super().allow_request(request, view)
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {
+            "scope": self.scope,
+            "ident": self.get_ident(request),
+        }
+
 
 class StatusReservaViewSet(viewsets.ModelViewSet):
     queryset = StatusReserva.objects.all()
@@ -435,6 +470,7 @@ def validar_cupom(request):
 @api_view(['POST'])
 @authentication_classes([TokenAuthentication])
 @permission_classes([AllowAny])
+@throttle_classes([CriarReservaThrottle])
 @transaction.atomic
 def criar_reserva(request):
     dados = request.data
@@ -618,8 +654,54 @@ def criar_reserva(request):
 
         valor_total = subtotal - valor_desconto
 
+        # 5.1 Pagamento online: cada pessoa só pode ter UMA reserva
+        # aguardando pagamento por vez.
+        online = pagamento_online_ativo()
+
+        if online:
+            cliente_existente = cliente_logado or Cliente.objects.filter(
+                cpf=dados["cpf"]
+            ).first()
+
+            pendente = pendente_valida_do_cliente(cliente_existente)
+
+            if pendente and cliente_logado:
+                # Cliente logado: devolve a reserva pendente dele mesmo,
+                # com o mesmo link, em vez de criar outra.
+                return Response({
+                    "sucesso": True,
+                    "reaproveitada": True,
+                    "codigo_reserva": pendente.codigo_reserva,
+                    "status": pendente.status.nome,
+                    "pagamento": dados_de_pagamento(pendente),
+                    "valores": {
+                        "valor_base": str(pendente.valor_base),
+                        "valor_adicionais": str(pendente.valor_adicionais),
+                        "valor_desconto": str(pendente.valor_desconto),
+                        "valor_total": str(pendente.valor_total),
+                    },
+                }, status=status.HTTP_200_OK)
+
+            if pendente:
+                # Visitante: não devolvemos dados da reserva de outra
+                # pessoa (o CPF pode ter sido digitado por qualquer um).
+                return Response(
+                    {
+                        "erro": (
+                            "Já existe uma reserva aguardando pagamento "
+                            "para estes dados. Conclua o pagamento ou "
+                            "aguarde 30 minutos para tentar de novo."
+                        )
+                    },
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+        # Só passa pelo Mercado Pago quando há valor a cobrar
+        exige_pagamento = online and valor_total > 0
+
         # 6. Trava a agenda e verifica conflitos de horário
-        # (reservas canceladas não bloqueiam o horário)
+        # (reservas canceladas, expiradas ou com pagamento vencido
+        # não bloqueiam o horário)
         travar_agenda()
 
         if existe_dia_bloqueado(inicio_dt, fim_dt):
@@ -636,13 +718,17 @@ def criar_reserva(request):
 
         # 7. Buscar o status ANTES de cadastrar o cliente.
         # Assim, se o status não existir, nenhum cliente fica salvo à toa.
-        status_confirmada = StatusReserva.objects.filter(
-            nome="CONFIRMADA"
+        nome_status = (
+            STATUS_AGUARDANDO_PAGAMENTO if exige_pagamento else "CONFIRMADA"
+        )
+
+        status_inicial = StatusReserva.objects.filter(
+            nome=nome_status
         ).first()
 
-        if not status_confirmada:
+        if not status_inicial:
             return Response(
-                {"erro": "Status CONFIRMADA não encontrado."},
+                {"erro": f"Status {nome_status} não encontrado."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -663,7 +749,7 @@ def criar_reserva(request):
         # 8. Criar a reserva com os valores calculados no servidor
         reserva = Reserva.objects.create(
             cliente=cliente,
-            status=status_confirmada,
+            status=status_inicial,
             cupom=cupom,
             data_reserva=data,
             hora_inicio=hora_inicio,
@@ -673,11 +759,14 @@ def criar_reserva(request):
             valor_adicionais=valor_adicionais,
             valor_total=valor_total,
             horas_extras=horas_extras,
-            quantidade_convidados=convidados
+            quantidade_convidados=convidados,
+            expira_em=calcular_expiracao() if exige_pagamento else None
         )
 
-        # 9. Atualizar o contador do cupom com segurança
-        if cupom:
+        # 9. Atualizar o contador do cupom com segurança.
+        # Com pagamento online o uso só é contado quando o pagamento for
+        # aprovado; assim, uma reserva que expira não gasta o cupom.
+        if cupom and not exige_pagamento:
             atualizado = Cupom.objects.filter(
                 pk=cupom.pk,
                 ativo=True,
@@ -706,10 +795,41 @@ def criar_reserva(request):
                 valor_total=adicional.valor
             )
 
-        # 11. Retornar os valores calculados
+        # 11. Gerar o link de pagamento. O valor cobrado é o valor_total
+        # que acabou de ser calculado no servidor. Se o Mercado Pago falhar,
+        # tudo é desfeito e nenhuma reserva fica no sistema.
+        if exige_pagamento:
+            try:
+                cobranca = mercadopago.criar_order(reserva)
+            except MercadoPagoNaoConfigurado:
+                logger.error("Mercado Pago sem Access Token configurado.")
+                transaction.set_rollback(True)
+
+                return Response(
+                    {"erro": "O pagamento online está indisponível no momento. Tente novamente mais tarde."},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE
+                )
+            except mercadopago.MercadoPagoErro as erro:
+                logger.error("Falha ao criar a cobrança no Mercado Pago: %s", erro)
+                transaction.set_rollback(True)
+
+                return Response(
+                    {"erro": "Não foi possível gerar o link de pagamento agora. Tente novamente em instantes."},
+                    status=status.HTTP_502_BAD_GATEWAY
+                )
+
+            reserva.pagamento_order_id = cobranca["order_id"]
+            reserva.pagamento_link = cobranca["checkout_url"]
+            reserva.save(
+                update_fields=["pagamento_order_id", "pagamento_link"]
+            )
+
+        # 12. Retornar os valores calculados
         return Response({
             "sucesso": True,
             "codigo_reserva": reserva.codigo_reserva,
+            "status": reserva.status.nome,
+            "pagamento": dados_de_pagamento(reserva),
             "valores": {
                 "valor_base": str(valor_base),
                 "valor_horas_extras": str(valor_extras),
