@@ -2,9 +2,17 @@
 // DADOS DO CLIENTE
 // ======================================
 
+const MAX_CONVIDADOS = 100;
+
 class Cliente {
 
     constructor() {
+
+        // Preenchido quando o cliente está logado (ver conta-logada.js)
+        this.conta = null;
+
+        this.camposPessoais = document.getElementById("cliente-campos-pessoais");
+        this.blocoLogado = document.getElementById("cliente-logado");
 
         this.nome = document.getElementById("cliente-nome");
         this.cpf = document.getElementById("cliente-cpf");
@@ -155,26 +163,66 @@ class Cliente {
 
     }
 
+    // Cliente logado: os dados pessoais vêm da conta, então o formulário
+    // só pede a quantidade de convidados.
+    aplicarConta(dados) {
+
+        this.conta = dados;
+
+        this.camposPessoais.hidden = true;
+
+        const titulo = document.createElement("strong");
+        titulo.textContent = "Reservando com a sua conta";
+
+        const linha1 = document.createElement("span");
+        linha1.textContent = dados.nome;
+
+        const linha2 = document.createElement("span");
+        linha2.textContent = dados.email;
+
+        const sair = document.createElement("button");
+        sair.type = "button";
+        sair.className = "link-sair";
+        sair.textContent = "Não é você? Sair";
+        sair.addEventListener("click", () => {
+            if (typeof sairDaConta === "function") sairDaConta();
+        });
+
+        this.blocoLogado.replaceChildren(titulo, linha1, linha2, sair);
+        this.blocoLogado.hidden = false;
+
+        this.salvar();
+
+    }
+
     validar() {
 
         const erros = [];
 
-        if (this.nome.value.trim().length < 3)
-            erros.push("Nome deve possuir pelo menos 3 caracteres.");
+        if (!this.conta) {
 
-        if (!this.validarCPF(this.cpf.value))
-            erros.push("CPF inválido.");
+            if (this.nome.value.trim().length < 3)
+                erros.push("Nome deve possuir pelo menos 3 caracteres.");
 
-        if (!this.validarEmail(this.email.value))
-            erros.push("E-mail inválido.");
+            if (!this.validarCPF(this.cpf.value))
+                erros.push("CPF inválido.");
 
-        const telefone = this.telefone.value.replace(/\D/g, "");
+            if (!this.validarEmail(this.email.value))
+                erros.push("E-mail inválido.");
 
-        if (telefone.length < 10)
-            erros.push("Telefone inválido.");
+            const telefone = this.telefone.value.replace(/\D/g, "");
 
-        if (Number(this.convidados.value) <= 0)
-            erros.push("Informe a quantidade de convidados.");
+            if (telefone.length < 10)
+                erros.push("Telefone inválido.");
+
+        }
+
+        const quantidade = Number(this.convidados.value);
+
+        if (!Number.isInteger(quantidade) || quantidade < 1)
+            erros.push("Informe a quantidade de convidados (de 1 a " + MAX_CONVIDADOS + ").");
+        else if (quantidade > MAX_CONVIDADOS)
+            erros.push("O máximo é de " + MAX_CONVIDADOS + " convidados por reserva.");
 
         return {
 
@@ -192,15 +240,19 @@ class Cliente {
 
     salvar() {
 
+        const origem = this.conta;
+
         reserva.setCliente({
 
-            nome: this.nome.value.trim(),
+            logado: Boolean(origem),
 
-            cpf: this.cpf.value,
+            nome: origem ? origem.nome : this.nome.value.trim(),
 
-            telefone: this.telefone.value,
+            cpf: origem ? origem.cpf : this.cpf.value,
 
-            email: this.email.value.trim(),
+            telefone: origem ? origem.telefone : this.telefone.value,
+
+            email: origem ? origem.email : this.email.value.trim(),
 
             convidados: Number(this.convidados.value)
 
@@ -232,9 +284,13 @@ class Cliente {
 
         }
 
-        container.innerHTML = resultado.erros
-            .map(erro => `<p class="erro-validacao">${erro}</p>`)
-            .join("");
+        container.replaceChildren();
+        resultado.erros.forEach(erro => {
+            const mensagem = document.createElement('p');
+            mensagem.className = 'erro-validacao';
+            mensagem.textContent = erro;
+            container.appendChild(mensagem);
+        });
 
         return false;
 

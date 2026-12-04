@@ -1,8 +1,11 @@
 import uuid
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 from clientes.models import Cliente
 from cupons.models import Cupom
 from adicionais.models import Adicional
+from .regras import MAX_CONVIDADOS
 
 
 class StatusReserva(models.Model):
@@ -80,7 +83,59 @@ class Reserva(models.Model):
     )
 
     horas_extras = models.PositiveIntegerField(
-    default=0
+        default=0
+    )
+
+    # Reservas antigas (feitas antes deste campo existir) ficam sem valor.
+    quantidade_convidados = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(MAX_CONVIDADOS),
+        ],
+    )
+
+    taxa_cancelamento = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True
+    )
+
+    valor_reembolso = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True
+    )
+
+    cancelado_em = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    # Só preenchido enquanto a reserva aguarda pagamento: até quando o
+    # cliente pode pagar. Depois disso a reserva deixa de ocupar o dia.
+    expira_em = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    # Dados da cobrança no Mercado Pago (preenchidos ao gerar o link).
+    # O número da order é único: um aviso repetido do Mercado Pago nunca
+    # confirma duas reservas.
+    pagamento_order_id = models.CharField(
+        max_length=64,
+        unique=True,
+        null=True,
+        blank=True
+    )
+
+    pagamento_link = models.URLField(
+        max_length=500,
+        blank=True,
+        default=""
     )
 
     observacao = models.TextField(
@@ -103,6 +158,16 @@ class Reserva(models.Model):
             self.codigo_reserva = f"LDM-{uuid.uuid4().hex[:8].upper()}"
 
         super().save(*args, **kwargs)
+
+    def pagamento_vencido(self, agora=None):
+        """True se aguarda pagamento e o prazo para pagar já passou."""
+        if self.status.nome != "AGUARDANDO_PAGAMENTO":
+            return False
+
+        if self.expira_em is None:
+            return False
+
+        return self.expira_em <= (agora or timezone.now())
 
     def __str__(self):
         return f"{self.cliente.nome} - {self.data_reserva}"

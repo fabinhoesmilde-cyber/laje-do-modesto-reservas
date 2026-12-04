@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Laje do Modesto</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -10,8 +11,10 @@
 
   <header class="topo">
     <h2>Laje do Modesto</h2>
-    <nav>
-      <a href="consultar-reserva.html">Minha reserva</a>
+    <button class="topo-menu-btn" id="topoMenuBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="topoNav">☰</button>
+    <nav id="topoNav">
+      <a href="minha-conta.html">Minha conta</a>
+      <a href="consultar-reserva.html">Consultar reserva</a>
       <a href="#sobre">Sobre</a>
       <a href="#galeria">Fotos</a>
       <a href="reservas.html">Reservar</a>
@@ -68,5 +71,25 @@
     <i class="fab fa-whatsapp"></i>
   </a>
 
+  <script>
+    // Menu do celular (abre e fecha o menu do topo)
+    (function () {
+      var btn = document.getElementById("topoMenuBtn");
+      var nav = document.getElementById("topoNav");
+      if (!btn || !nav) return;
+      btn.addEventListener("click", function () {
+        var aberto = nav.classList.toggle("aberto");
+        btn.setAttribute("aria-expanded", aberto ? "true" : "false");
+        btn.textContent = aberto ? "✕" : "☰";
+      });
+      nav.addEventListener("click", function (e) {
+        if (e.target.closest("a")) {
+          nav.classList.remove("aberto");
+          btn.setAttribute("aria-expanded", "false");
+          btn.textContent = "☰";
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -24,9 +24,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = config('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = config('DEBUG', default=False, cast=bool)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in config(
+        'ALLOWED_HOSTS', default='localhost,127.0.0.1'
+    ).split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -123,7 +129,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Sao_Paulo'
 
 USE_I18N = True
 
@@ -140,4 +146,64 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = config(
+    'CORS_ALLOW_ALL_ORIGINS', default=False, cast=bool
+)
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in config(
+        'CORS_ALLOWED_ORIGINS',
+        default='http://localhost:5500,http://127.0.0.1:5500'
+    ).split(',')
+    if origin.strip()
+]
+
+# E-mail: sem configuração no .env, as mensagens aparecem no terminal.
+# Para envio real, defina EMAIL_BACKEND e as variáveis EMAIL_* no .env.
+EMAIL_BACKEND = config(
+    'EMAIL_BACKEND',
+    default='django.core.mail.backends.console.EmailBackend'
+)
+EMAIL_HOST = config('EMAIL_HOST', default='localhost')
+EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+# Evita que o cadastro fique travado se o servidor de e-mail não responder
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = config(
+    'DEFAULT_FROM_EMAIL',
+    default='Laje do Modesto <nao-responda@lajedomodesto.local>'
+)
+
+# Endereço do site, usado nos links enviados por e-mail
+FRONTEND_URL = config('FRONTEND_URL', default='http://127.0.0.1:5500')
+
+# Limite de tentativas nos endpoints públicos
+REST_FRAMEWORK = {
+    'DEFAULT_THROTTLE_RATES': {
+        'cadastro': '10/hour',
+        'admin_login': '10/hour',
+    },
+}
+
+
+# Mercado Pago (Checkout Pro via Orders API)
+# O Access Token fica SOMENTE no .env, nunca no código nem no GitHub.
+MERCADOPAGO_ACCESS_TOKEN = config('MERCADOPAGO_ACCESS_TOKEN', default='')
+MERCADOPAGO_API_URL = config(
+    'MERCADOPAGO_API_URL', default='https://api.mercadopago.com'
+)
+MERCADOPAGO_TIMEOUT = config('MERCADOPAGO_TIMEOUT', default=20, cast=int)
+
+# Assinatura secreta dos avisos (webhooks), copiada do painel do Mercado Pago
+# em Suas integrações > Webhooks. Sem ela, todo aviso é recusado.
+MERCADOPAGO_WEBHOOK_SECRET = config('MERCADOPAGO_WEBHOOK_SECRET', default='')
+
+# Pagamento online: quando ligado (True), a reserva nasce "aguardando
+# pagamento" e o cliente recebe o link do Mercado Pago. Desligado, o sistema
+# confirma a reserva na hora (modo de desenvolvimento e testes).
+# EM PRODUÇÃO deve ficar True, com o Access Token de produção no .env.
+PAGAMENTO_ONLINE_ATIVO = config(
+    'PAGAMENTO_ONLINE_ATIVO', default=False, cast=bool
+)

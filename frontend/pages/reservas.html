@@ -17,6 +17,14 @@
         <header class="wizard-header">
             <h1>Nova Reserva</h1>
             <p>Reserve sua data de forma rápida e segura.</p>
+
+            <p id="aviso-visitante" class="aviso-conta" hidden>
+                Já tem conta?
+                <a href="entrar.html?voltar=reservas.html">Entre</a>
+                e reserve sem digitar seus dados de novo.
+            </p>
+
+            <p id="aviso-logado" class="aviso-conta" hidden></p>
         </header>
 
         <!-- Progresso -->
@@ -150,7 +158,11 @@
                     <!-- ETAPA 5 -->
             <section class="step" id="step-cliente">
 
-                    <h2>👤 Dados do Cliente</h2>
+                    <h2 id="cliente-titulo">👤 Dados do Cliente</h2>
+
+                <div id="cliente-logado" class="cliente-logado" hidden></div>
+
+                <div id="cliente-campos-pessoais">
 
                 <div class="form-group">
                     <label for="cliente-nome">Nome Completo</label>
@@ -184,6 +196,8 @@
                         placeholder="email@exemplo.com">
                 </div>
 
+                </div>
+
                 <div class="form-group">
                     <label for="cliente-convidados">
                         Quantidade de convidados
@@ -193,7 +207,14 @@
                         type="number"
                         id="cliente-convidados"
                         min="1"
+                        max="100"
+                        step="1"
+                        inputmode="numeric"
                         value="1">
+
+                    <small class="ajuda-campo">
+                        Máximo de 100 convidados por reserva.
+                    </small>
                 </div>
 
                 <div id="cliente-erros"></div>
@@ -215,7 +236,7 @@
 
                         <li>Danos causados ao espaço serão de responsabilidade do locatário.</li>
 
-                        <li>O número máximo de convidados deve ser respeitado.</li>
+                        <li>O número máximo de convidados (100) deve ser respeitado.</li>
 
                         <li>O cancelamento deverá seguir a política vigente.</li>
 
@@ -369,6 +390,11 @@
         <!-- Navegação -->
         <footer class="wizard-footer">
 
+            <div class="footer-total" aria-live="polite">
+                <span>Total</span>
+                <strong id="footer-total">R$ 0,00</strong>
+            </div>
+
             <button id="btn-prev" type="button">
                 ← Voltar
             </button>
@@ -399,6 +425,7 @@
 <script src="../js/reserva/resumo.js"></script>
 <script src="../js/reserva/pagamento.js"></script>
 <script src="../js/reserva/cliente.js"></script>
+<script src="../js/reserva/conta-logada.js"></script>
 <script src="../js/reserva/resumo-final.js"></script>
 <script src="../js/reserva/wizard.js"></script>
 
@@ -430,6 +457,11 @@
 
         </div>
 
+        <a id="link-minhas-reservas" class="btn-ver-reservas"
+           href="minha-conta.html" hidden>
+            Ver minhas reservas
+        </a>
+
         <button id="btn-nova-reserva">
             Fazer Nova Reserva
         </button>
@@ -439,4 +471,4 @@
 </div>
 
 </body>
-</html>>
+</html>

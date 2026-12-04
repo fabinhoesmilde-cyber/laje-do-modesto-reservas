@@ -3,6 +3,12 @@ const API_URL = "http://127.0.0.1:8000/api";
 const adminToken = localStorage.getItem("adminToken");
 const adminUsername = localStorage.getItem("adminUsername");
 
+async function fetchAdmin(url, options = {}) {
+    const headers = new Headers(options.headers || {});
+    headers.set("Authorization", `Token ${adminToken || ""}`);
+    return window.fetch(url, { ...options, headers });
+}
+
 if (!adminToken) {
     window.location.href = "admin-login.html";
 }
@@ -31,7 +37,12 @@ async function carregarReservas() {
 
     try {
 
-        const resposta = await fetch(`${API_URL}/reservas/`);
+    const resposta = await fetchAdmin(`${API_URL}/reservas/`, {
+        method: "GET",
+        headers: {
+            "Authorization": `Token ${adminToken}`
+        }
+    });
 
         if (!resposta.ok) {
             throw new Error("Erro ao carregar reservas.");
@@ -91,148 +102,19 @@ function atualizarDashboard() {
 }
 
 function criarCardReserva(reserva) {
-
-    let classeStatus = "";
-    let botoes = "";
-
-    switch (reserva.status_nome) {
-
-        case "CONFIRMADA":
-
-            classeStatus = "status-confirmada";
-
-            break;
-
-        case "ALTERACAO_SOLICITADA":
-
-            classeStatus = "status-alteracao";
-
-            botoes = `
-
-                <button onclick="aprovarAlteracao('${reserva.codigo_reserva}')">
-
-                    ✔ Aprovar
-
-                </button>
-
-                <button onclick="rejeitarAlteracao('${reserva.codigo_reserva}')">
-
-                    ✖ Rejeitar
-
-                </button>
-
-            `;
-
-            break;
-
-        case "CANCELAMENTO_SOLICITADO":
-
-            classeStatus = "status-cancelamento";
-
-            botoes = `
-
-                <button onclick="aprovarCancelamento('${reserva.codigo_reserva}')">
-
-                    ✔ Aprovar
-
-                </button>
-
-                <button onclick="rejeitarCancelamento('${reserva.codigo_reserva}')">
-
-                    ✖ Rejeitar
-
-                </button>
-
-            `;
-
-            break;
-
-    }
-
-    return `
-
-    <div class="painel-reserva ${classeStatus}">
-
-        <div class="cabecalho-reserva">
-
-            <h3>
-
-                👤 ${reserva.cliente_nome}
-
-            </h3>
-
-            <span class="badge-status">
-
-                ${reserva.status_nome}
-
-            </span>
-
-        </div>
-
-        <div class="info-reserva">
-
-            <p>
-
-                📌 <strong>Código:</strong>
-
-                ${reserva.codigo_reserva}
-
-            </p>
-
-            <p>
-
-                📅 <strong>Data:</strong>
-
-                ${reserva.data_reserva}
-
-            </p>
-
-            <p>
-
-                🕒 <strong>Horário:</strong>
-
-                ${reserva.hora_inicio}
-
-                às
-
-                ${reserva.hora_fim}
-
-            </p>
-
-            <p>
-
-                💰 <strong>Total:</strong>
-
-                R$ ${reserva.valor_total}
-
-            </p>
-
-        </div>
-
-        <div class="acoes-reserva">
-
-            <button
-                class="btn-ver"
-                onclick="abrirReserva('${reserva.codigo_reserva}')"
-            >
-
-                👁 Ver
-
-            </button>
-
-            ${botoes}
-
-        </div>
-
-    </div>
-
-    `;
-
+ const el=(tag,cls,text,parent)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;parent?.appendChild(x);return x;};
+ const cls={CONFIRMADA:'status-confirmada',ALTERACAO_SOLICITADA:'status-alteracao',CANCELAMENTO_SOLICITADO:'status-cancelamento'}[reserva.status_nome]||'';
+ const card=el('div',`painel-reserva ${cls}`), head=el('div','cabecalho-reserva',undefined,card);
+ el('h3','',`👤 ${reserva.cliente_nome||''}`,head);el('span','badge-status',reserva.status_nome||'',head);
+ const info=el('div','info-reserva',undefined,card);const row=(label,value)=>{const p=el('p','',undefined,info);el('strong','',label,p);p.appendChild(document.createTextNode(' '+(value??'')));};
+ row('📌 Código:',reserva.codigo_reserva);row('📅 Data:',reserva.data_reserva);row('🕒 Horário:',`${reserva.hora_inicio||''} às ${reserva.hora_fim||''}`);row('💰 Total:',`R$ ${reserva.valor_total??''}`);
+ const actions=el('div','acoes-reserva',undefined,card), view=el('button','btn-ver','👁 Ver',actions);view.addEventListener('click',()=>abrirReserva(reserva.codigo_reserva));
+ const funcs=reserva.status_nome==='ALTERACAO_SOLICITADA'?[['aprovarAlteracao','✅ Aprovar'],['rejeitarAlteracao','❌ Rejeitar']]:reserva.status_nome==='CANCELAMENTO_SOLICITADO'?[['aprovarCancelamento','✅ Aprovar'],['rejeitarCancelamento','❌ Rejeitar']]:[];
+ funcs.forEach(([name,label])=>{const button=el('button','',label,actions);button.addEventListener('click',()=>window[name](reserva.codigo_reserva));});return card;
 }
-
 function renderizarReservas() {
 
-    listaReservas.innerHTML = "";
+    listaReservas.replaceChildren();
 
     let reservas = todasReservas;
 
@@ -246,11 +128,46 @@ function renderizarReservas() {
 
     reservas.forEach(reserva => {
 
-        listaReservas.innerHTML += criarCardReserva(reserva);
+        listaReservas.appendChild(criarCardReserva(reserva));
 
     });
 
 }
+
+async function executarAcaoReserva(codigo, rota, acao) {
+    if (!confirm(`Confirma ${acao} da reserva ${codigo}?`)) return;
+    try {
+        const resposta = await fetchAdmin(`${API_URL}/${rota}/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ codigo_reserva: codigo })
+        });
+        const dados = await resposta.json().catch(() => ({}));
+        if (resposta.status === 401) {
+            localStorage.removeItem("adminToken");
+            window.location.href = "admin-login.html";
+            return;
+        }
+        const mensagem = dados.erro || dados.detail || dados.mensagem || "Operação concluída.";
+        if (!resposta.ok) {
+            alert(mensagem);
+            return;
+        }
+        alert(mensagem);
+        await carregarReservas();
+    } catch (erro) {
+        alert(erro.message || "Não foi possível concluir a operação.");
+    }
+}
+
+function aprovarAlteracao(codigo) { return executarAcaoReserva(codigo, "aprovar-alteracao", "a aprovação"); }
+function rejeitarAlteracao(codigo) { return executarAcaoReserva(codigo, "rejeitar-alteracao", "a rejeição"); }
+function aprovarCancelamento(codigo) { return executarAcaoReserva(codigo, "aprovar-cancelamento", "a aprovação"); }
+function rejeitarCancelamento(codigo) { return executarAcaoReserva(codigo, "rejeitar-cancelamento", "a rejeição"); }
+window.aprovarAlteracao = aprovarAlteracao;
+window.rejeitarAlteracao = rejeitarAlteracao;
+window.aprovarCancelamento = aprovarCancelamento;
+window.rejeitarCancelamento = rejeitarCancelamento;
 
 const modal = document.getElementById("modalReserva");
 const botaoFecharModal = document.getElementById("fecharModal");
@@ -451,9 +368,12 @@ async function abrirModalClientes() {
 
     try {
 
-        const resposta = await fetch(
-            `${API_URL}/clientes/`
-        );
+    const resposta = await fetchAdmin(`${API_URL}/clientes/`, {
+        method: "GET",
+        headers: {
+            "Authorization": `Token ${adminToken}`
+        }
+    });
 
         if (!resposta.ok) {
             throw new Error("Erro ao carregar clientes.");
@@ -477,62 +397,19 @@ async function abrirModalClientes() {
 
 }
 
+function renderizarClientes(resultado, clientes, classe='cliente-resultado') {
+    resultado.replaceChildren();
+    clientes.forEach(cliente => {
+        const row=document.createElement('div'); row.className=classe;
+        const details=document.createElement('div'); const nome=document.createElement('strong'); nome.textContent=cliente.nome||''; details.appendChild(nome);
+        [['CPF',cliente.cpf],['Telefone',cliente.telefone],['E-mail',cliente.email]].forEach(([label,value])=>{const p=document.createElement('p');p.textContent=label+': '+(value||'');details.appendChild(p);});
+        const button=document.createElement('button');button.className='btn-ver-cliente';button.textContent='Ver cliente';button.addEventListener('click',()=>verCliente(cliente.id));row.append(details,button);resultado.appendChild(row);
+    });
+}
 function mostrarClientes(clientes) {
-
-    const resultado = document.getElementById("resultadoClientes");
-
-    if (!resultado) {
-        return;
-    }
-
-    if (clientes.length === 0) {
-
-        resultado.innerHTML = `
-            <p class="mensagem-clientes">
-                Nenhum cliente cadastrado.
-            </p>
-        `;
-
-        return;
-
-    }
-
-    resultado.innerHTML = clientes.map(cliente => `
-
-        <div class="cliente-resultado">
-
-            <div>
-
-                <strong>
-                    ${cliente.nome}
-                </strong>
-
-                <p>
-                    CPF: ${cliente.cpf}
-                </p>
-
-                <p>
-                    Telefone: ${cliente.telefone}
-                </p>
-
-                <p>
-                    E-mail: ${cliente.email}
-                </p>
-
-            </div>
-
-            <button
-                class="btn-ver-cliente"
-                onclick="verCliente(${cliente.id})"
-            >
-                <i class="fa-solid fa-eye"></i>
-                Ver cliente
-            </button>
-
-        </div>
-
-    `).join("");
-
+    const resultado=document.getElementById('resultadoClientes'); if(!resultado)return;
+    if(!clientes.length){const p=document.createElement('p');p.className='mensagem-clientes';p.textContent='Nenhum cliente cadastrado.';resultado.replaceChildren(p);return;}
+    renderizarClientes(resultado,clientes);
 }
 
 function fecharModalClientes() {
@@ -566,9 +443,12 @@ async function buscarClientes() {
 
     try {
 
-        const resposta = await fetch(
-            "http://127.0.0.1:8000/api/clientes/"
-        );
+        const resposta = await fetchAdmin(`${API_URL}/clientes/`, {
+            method: "GET",
+            headers: {
+                "Authorization": `Token ${adminToken}`
+            }
+        });
 
         if (!resposta.ok) {
             throw new Error("Erro ao buscar clientes.");
@@ -597,41 +477,7 @@ async function buscarClientes() {
             return;
         }
 
-resultado.innerHTML = clientesEncontrados.map(cliente => `
-
-    <div class="cliente-resultado">
-
-        <div>
-
-            <strong>
-                ${cliente.nome}
-            </strong>
-
-            <p>
-                CPF: ${cliente.cpf}
-            </p>
-
-            <p>
-                Telefone: ${cliente.telefone}
-            </p>
-
-            <p>
-                E-mail: ${cliente.email}
-            </p>
-
-        </div>
-
-        <button
-            class="btn-ver-cliente"
-            onclick="verCliente(${cliente.id})"
-        >
-            <i class="fa-solid fa-eye"></i>
-            Ver cliente
-        </button>
-
-    </div>
-
-`).join("");
+renderizarClientes(resultado, clientesEncontrados, "cliente-encontrado");
 
     } catch (erro) {
 
@@ -648,116 +494,19 @@ resultado.innerHTML = clientesEncontrados.map(cliente => `
 }
 
 function verCliente(id) {
-
-    const cliente = clientesEncontrados.find(
-        cliente => cliente.id === id
-    );
-
-    if (!cliente) {
-        alert("Cliente não encontrado.");
-        return;
-    }
-
-    const resultado = document.getElementById("resultadoClientes");
-
-    resultado.innerHTML = `
-
-        <div class="detalhes-cliente">
-
-            <div class="cabecalho-cliente">
-
-                <div>
-
-                    <span class="modal-subtitulo">
-                        Cliente selecionado
-                    </span>
-
-                    <h2>
-                        👤 ${cliente.nome}
-                    </h2>
-
-                </div>
-
-            </div>
-
-            <div class="grid-modal">
-
-                <div class="info-box">
-
-                    <h3>
-                        👤 Informações pessoais
-                    </h3>
-
-                    <p>
-                        <strong>Nome</strong>
-                        ${cliente.nome}
-                    </p>
-
-                    <p>
-                        <strong>CPF</strong>
-                        ${cliente.cpf}
-                    </p>
-
-                </div>
-
-                <div class="info-box">
-
-                    <h3>
-                        📞 Contato
-                    </h3>
-
-                    <p>
-                        <strong>Telefone</strong>
-                        ${cliente.telefone}
-                    </p>
-
-                    <p>
-                        <strong>E-mail</strong>
-                        ${cliente.email}
-                    </p>
-
-                </div>
-
-                <div class="info-box info-box-full">
-
-                    <h3>
-                        📅 Cadastro
-                    </h3>
-
-                    <p>
-                        <strong>Cadastrado em</strong>
-                        ${new Date(cliente.criado_em).toLocaleDateString("pt-BR")}
-                    </p>
-
-                </div>
-
-            </div>
-
-            <div class="acoes-cliente">
-
-                <button
-                    class="btn-voltar-cliente"
-                    onclick="voltarBuscaClientes()"
-                >
-                    <i class="fa-solid fa-arrow-left"></i>
-                    Voltar
-                </button>
-
-                <button
-                    class="btn-editar-cliente"
-                    onclick="editarCliente(${cliente.id})"
-                >
-                    <i class="fa-solid fa-pen"></i>
-                    Editar cliente
-                </button>
-
-            </div>
-
-        </div>
-
-    `;
-
+    const cliente=clientesEncontrados.find(item=>item.id===id);
+    if(!cliente){alert('Cliente não encontrado.');return;}
+    const resultado=document.getElementById('resultadoClientes');
+    const el=(tag,cls,text,parent)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;parent?.appendChild(n);return n;};
+    const detalhes=el('div','detalhes-cliente',undefined,resultado);const cab=el('div','cabecalho-cliente',undefined,detalhes);const inner=el('div','',undefined,cab);
+    el('span','modal-subtitulo','Cliente selecionado',inner);el('h2','','👤 '+(cliente.nome||''),inner);
+    const grid=el('div','grid-modal',undefined,detalhes);let box=el('div','info-box',undefined,grid);el('h3','','👤 Informações pessoais',box);
+    const field=(parent,label,value)=>{const p=el('p','',undefined,parent);el('strong','',label,p);p.appendChild(document.createTextNode(' '+(value||'')));};
+    field(box,'Nome',cliente.nome);field(box,'CPF',cliente.cpf);box=el('div','info-box',undefined,grid);el('h3','','📞 Contato',box);field(box,'Telefone',cliente.telefone);field(box,'E-mail',cliente.email);
+    box=el('div','info-box info-box-full',undefined,grid);el('h3','','📅 Cadastro',box);field(box,'Cadastrado em',new Date(cliente.criado_em).toLocaleDateString('pt-BR'));
+    const actions=el('div','acoes-cliente',undefined,detalhes);const back=el('button','btn-voltar-cliente','Voltar',actions);back.addEventListener('click',voltarBuscaClientes);const edit=el('button','btn-editar-cliente','Editar cliente',actions);edit.addEventListener('click',()=>editarCliente(cliente.id));
 }
+
 function voltarBuscaClientes() {
 
     const resultado = document.getElementById("resultadoClientes");
@@ -778,157 +527,20 @@ function voltarBuscaClientes() {
 
     }
 
-    resultado.innerHTML = clientesEncontrados.map(cliente => `
-
-        <div class="cliente-encontrado">
-
-            <div class="cliente-info">
-
-                <h3>
-                    👤 ${cliente.nome}
-                </h3>
-
-                <p>
-                    <strong>CPF:</strong>
-                    ${cliente.cpf}
-                </p>
-
-                <p>
-                    <strong>Telefone:</strong>
-                    ${cliente.telefone}
-                </p>
-
-                <p>
-                    <strong>E-mail:</strong>
-                    ${cliente.email}
-                </p>
-
-            </div>
-
-            <button
-                class="btn-ver-cliente"
-                onclick="verCliente(${cliente.id})"
-            >
-                <i class="fa-solid fa-eye"></i>
-                Ver cliente
-            </button>
-
-        </div>
-
-    `).join("");
+    renderizarClientes(resultado, clientesEncontrados, "cliente-encontrado");
 
 }
 
 function editarCliente(id) {
-
-    const cliente = clientesEncontrados.find(
-        cliente => cliente.id === id
-    );
-
-    if (!cliente) {
-        alert("Cliente não encontrado.");
-        return;
-    }
-
-    const resultado = document.getElementById("resultadoClientes");
-
-    resultado.innerHTML = `
-
-        <div class="detalhes-cliente">
-
-            <div class="cabecalho-cliente">
-
-                <div>
-
-                    <span class="modal-subtitulo">
-                        Editando cliente
-                    </span>
-
-                    <h2>
-                        ✏️ ${cliente.nome}
-                    </h2>
-
-                </div>
-
-            </div>
-
-            <div class="grid-modal">
-
-                <div class="info-box">
-
-                    <h3>
-                        👤 Informações pessoais
-                    </h3>
-
-                    <label>Nome</label>
-
-                    <input
-                        type="text"
-                        id="editarNome"
-                        value="${cliente.nome}"
-                    >
-
-                    <label>CPF</label>
-
-                    <input
-                        type="text"
-                        id="editarCpf"
-                        value="${cliente.cpf}"
-                    >
-
-                </div>
-
-                <div class="info-box">
-
-                    <h3>
-                        📞 Contato
-                    </h3>
-
-                    <label>Telefone</label>
-
-                    <input
-                        type="text"
-                        id="editarTelefone"
-                        value="${cliente.telefone}"
-                    >
-
-                    <label>E-mail</label>
-
-                    <input
-                        type="email"
-                        id="editarEmail"
-                        value="${cliente.email}"
-                    >
-
-                </div>
-
-            </div>
-
-            <div class="acoes-cliente">
-
-                <button
-                    class="btn-voltar-cliente"
-                    onclick="verCliente(${cliente.id})"
-                >
-                    <i class="fa-solid fa-xmark"></i>
-                    Cancelar
-                </button>
-
-                <button
-                    class="btn-editar-cliente"
-                    onclick="salvarCliente(${cliente.id})"
-                >
-                    <i class="fa-solid fa-floppy-disk"></i>
-                    Salvar alterações
-                </button>
-
-            </div>
-
-        </div>
-
-    `;
-
+    const cliente=clientesEncontrados.find(item=>item.id===id);if(!cliente){alert('Cliente não encontrado.');return;}
+    const resultado=document.getElementById('resultadoClientes');const el=(tag,cls,text,parent)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;parent?.appendChild(n);return n;};
+    const detalhes=el('div','detalhes-cliente',undefined,resultado);const cab=el('div','cabecalho-cliente',undefined,detalhes);const inner=el('div','',undefined,cab);el('span','modal-subtitulo','Editando cliente',inner);el('h2','','👤 '+(cliente.nome||''),inner);
+    const grid=el('div','grid-modal',undefined,detalhes);let box=el('div','info-box',undefined,grid);el('h3','','👤 Informações pessoais',box);
+    const input=(parent,label,id,type,value)=>{el('label','',label,parent);const field=el('input','',undefined,parent);field.type=type;field.id=id;field.value=value||'';};
+    input(box,'Nome','editarNome','text',cliente.nome);input(box,'CPF','editarCpf','text',cliente.cpf);box=el('div','info-box',undefined,grid);el('h3','','📞 Contato',box);input(box,'Telefone','editarTelefone','text',cliente.telefone);input(box,'E-mail','editarEmail','email',cliente.email);
+    const actions=el('div','acoes-cliente',undefined,detalhes);const cancel=el('button','btn-voltar-cliente','Cancelar',actions);cancel.addEventListener('click',()=>verCliente(cliente.id));const save=el('button','btn-editar-cliente','Salvar alterações',actions);save.addEventListener('click',()=>salvarCliente(cliente.id));
 }
+
 async function salvarCliente(id) {
 
     const nome = document.getElementById("editarNome").value.trim();
@@ -945,7 +557,7 @@ async function salvarCliente(id) {
 
     try {
 
-        const resposta = await fetch(
+        const resposta = await fetchAdmin(
             `http://127.0.0.1:8000/api/clientes/${id}/`,
             {
                 method: "PATCH",
@@ -1028,120 +640,16 @@ function fecharConfiguracoes() {
 }
 
 function carregarProximaReserva() {
-
-    const conteudo =
-        document.getElementById("conteudoProximaReserva");
-
-    if (!conteudo) {
-        return;
-    }
-
-    const hoje = new Date();
-
-    hoje.setHours(0, 0, 0, 0);
-
-    const reservasFuturas = todasReservas.filter(reserva => {
-
-        const dataReserva =
-            new Date(reserva.data_reserva + "T00:00:00");
-
-        return (
-            reserva.status_nome === "CONFIRMADA" &&
-            dataReserva >= hoje
-        );
-
-    });
-
-    reservasFuturas.sort((a, b) => {
-
-        const dataA =
-            new Date(a.data_reserva + "T00:00:00");
-
-        const dataB =
-            new Date(b.data_reserva + "T00:00:00");
-
-        return dataA - dataB;
-
-    });
-
-    if (reservasFuturas.length === 0) {
-
-        conteudo.innerHTML = `
-
-            <div class="sem-proxima-reserva">
-
-                <i class="fa-solid fa-calendar-xmark"></i>
-
-                <p>
-                    Nenhuma próxima reserva confirmada.
-                </p>
-
-            </div>
-
-        `;
-
-        return;
-
-    }
-
-    const reserva = reservasFuturas[0];
-
-    const dataFormatada =
-        new Date(
-            reserva.data_reserva + "T00:00:00"
-        ).toLocaleDateString(
-            "pt-BR"
-        );
-
-    conteudo.innerHTML = `
-
-        <div class="proxima-reserva-card">
-
-            <div class="proxima-cliente">
-
-                <h3>
-                    👤 ${reserva.cliente_nome}
-                </h3>
-
-                <p>
-                    Código: ${reserva.codigo_reserva}
-                </p>
-
-                <div class="proxima-info">
-
-                    <span>
-                        <i class="fa-solid fa-calendar"></i>
-                        ${dataFormatada}
-                    </span>
-
-                    <span>
-                        <i class="fa-solid fa-clock"></i>
-                        ${reserva.hora_inicio.slice(0, 5)}
-                        às
-                        ${reserva.hora_fim.slice(0, 5)}
-                    </span>
-
-                    <span>
-                        <i class="fa-solid fa-circle-check"></i>
-                        Confirmada
-                    </span>
-
-                </div>
-
-            </div>
-
-            <button
-                class="btn-ver-proxima-reserva"
-                onclick="abrirReserva('${reserva.codigo_reserva}')"
-            >
-                <i class="fa-solid fa-eye"></i>
-                Ver Reserva
-            </button>
-
-        </div>
-
-    `;
-
+    const conteudo=document.getElementById('conteudoProximaReserva');if(!conteudo)return;
+    const hoje=new Date();hoje.setHours(0,0,0,0);
+    const futuras=todasReservas.filter(r=>r.status_nome==='CONFIRMADA'&&new Date(r.data_reserva+'T00:00:00')>=hoje).sort((a,b)=>new Date(a.data_reserva+'T00:00:00')-new Date(b.data_reserva+'T00:00:00'));
+    const el=(tag,cls,text,parent)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;parent?.appendChild(n);return n;};
+    if(!futuras.length){const box=el('div','sem-proxima-reserva',undefined,conteudo);const icon=el('i','fa-solid fa-calendar-xmark',undefined,box);el('p','','Nenhuma próxima reserva confirmada.',box);return;}
+    const r=futuras[0], card=el('div','proxima-reserva-card',undefined,conteudo), customer=el('div','proxima-cliente',undefined,card);
+    el('h3','','👤 '+(r.cliente_nome||''),customer);el('p','','Código: '+(r.codigo_reserva||''),customer);const info=el('div','proxima-info',undefined,customer);
+    const span=(iconClass,text)=>{const item=el('span','',undefined,info);el('i',iconClass,undefined,item);item.appendChild(document.createTextNode(' '+text));};
+    span('fa-solid fa-calendar',new Date(r.data_reserva+'T00:00:00').toLocaleDateString('pt-BR'));span('fa-solid fa-clock',(r.hora_inicio||'').slice(0,5)+' às '+(r.hora_fim||'').slice(0,5));span('fa-solid fa-circle-check','Confirmada');
+    const button=el('button','btn-ver-proxima-reserva','Ver Reserva',card);button.addEventListener('click',()=>abrirReserva(r.codigo_reserva));
 }
 
 /*modal das informaçoes da laje */
@@ -1451,7 +959,7 @@ async function carregarValoresReserva() {
 
     try {
 
-        const resposta = await fetch(
+        const resposta = await fetchAdmin(
             `${API_URL}/configuracao-laje/reserva/`
         );
 
@@ -1535,7 +1043,7 @@ async function salvarValoresReserva() {
 
     try {
 
-        const resposta = await fetch(
+        const resposta = await fetchAdmin(
             `${API_URL}/configuracao-laje/reserva/`,
             {
                 method: "PUT",
@@ -1864,7 +1372,7 @@ async function salvarCupom() {
             ? `${API_URL}/cupons/${idEdicao}/`
             : `${API_URL}/cupons/`;
 
-        const resposta = await fetch(url, {
+        const resposta = await fetchAdmin(url, {
             method: editando ? "PATCH" : "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -1932,7 +1440,7 @@ async function carregarAdicionais() {
     lista.textContent = "Carregando adicionais...";
 
     try {
-        const resposta = await fetch(`${API_URL}/adicionais/`);
+        const resposta = await fetchAdmin(`${API_URL}/adicionais/`);
 
         if (!resposta.ok) {
             throw new Error(`Erro HTTP ${resposta.status}`);
@@ -1945,7 +1453,7 @@ async function carregarAdicionais() {
             return;
         }
 
-        lista.innerHTML = "";
+        lista.replaceChildren();
 
         dados.forEach((adicional) => {
             const item = document.createElement("div");
@@ -2037,7 +1545,7 @@ async function salvarAdicional() {
     }
 
     try {
-        const resposta = await fetch(`${API_URL}/adicionais/`, {
+        const resposta = await fetchAdmin(`${API_URL}/adicionais/`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -2104,7 +1612,7 @@ async function alterarStatusAdicional(adicional) {
     if (!confirmar) return;
 
     try {
-        const resposta = await fetch(
+        const resposta = await fetchAdmin(
             `${API_URL}/adicionais/${adicional.id}/`,
             {
                 method: "PATCH",
@@ -2152,7 +1660,7 @@ async function excluirAdicional(adicional) {
     if (!confirmar) return;
 
     try {
-        const resposta = await fetch(
+        const resposta = await fetchAdmin(
             `${API_URL}/adicionais/${adicional.id}/`,
             {
                 method: "DELETE"
@@ -2185,55 +1693,16 @@ window.excluirAdicional = excluirAdicional;
 
 
 function editarAdicional(adicional) {
-    const conteudo = document.getElementById("conteudoConfiguracoes");
-
-    if (!conteudo) return;
-
-    conteudo.innerHTML = `
-        <div class="cabecalho-configuracoes">
-            <button
-                class="btn-voltar-config"
-                onclick="abrirAdicionais()"
-            >
-                <i class="fa-solid fa-arrow-left"></i>
-                Voltar
-            </button>
-
-            <h2>Editar Adicional</h2>
-        </div>
-
-        <div class="form-configuracoes">
-            <label for="editarAdicionalNome">Nome</label>
-            <input
-                type="text"
-                id="editarAdicionalNome"
-                value="${String(adicional.nome || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}"
-            >
-
-            <label for="editarAdicionalDescricao">Descrição</label>
-            <textarea id="editarAdicionalDescricao">${String(adicional.descricao || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
-
-            <label for="editarAdicionalValor">Valor (R$)</label>
-            <input
-                type="number"
-                id="editarAdicionalValor"
-                min="0"
-                step="0.01"
-                value="${Number(adicional.valor)}"
-            >
-
-            <button
-                class="btn-salvar-config"
-                onclick="salvarEdicaoAdicional(${Number(adicional.id)})"
-            >
-                Salvar alterações
-            </button>
-        </div>
-    `;
+    const conteudo=document.getElementById('conteudoConfiguracoes');if(!conteudo)return;
+    const el=(tag,cls,text,parent)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;parent?.appendChild(n);return n;};
+    const head=el('div','cabecalho-configuracoes',undefined,conteudo);const back=el('button','btn-voltar-config','Voltar',head);back.addEventListener('click',abrirAdicionais);el('h2','','Editar Adicional',head);
+    const form=el('div','form-configuracoes',undefined,conteudo);
+    const field=(label,id,tag,value)=>{el('label','',label,form);const n=el(tag,'',undefined,form);n.id=id;if(tag==='textarea')n.value=value||'';else n.value=value??'';return n;};
+    field('Nome','editarAdicionalNome','input',adicional.nome);field('Descrição','editarAdicionalDescricao','textarea',adicional.descricao);field('Valor (R$)','editarAdicionalValor','input',Number(adicional.valor));
+    const save=el('button','btn-salvar-config','Salvar alterações',form);save.addEventListener('click',()=>salvarEdicaoAdicional(Number(adicional.id)));
 }
 
 window.editarAdicional = editarAdicional;
-
 
 async function salvarEdicaoAdicional(id) {
     const nome = document
@@ -2263,7 +1732,7 @@ async function salvarEdicaoAdicional(id) {
     }
 
     try {
-        const resposta = await fetch(`${API_URL}/adicionais/${id}/`, {
+        const resposta = await fetchAdmin(`${API_URL}/adicionais/${id}/`, {
             method: "PATCH",
             headers: {
                 "Content-Type": "application/json"
@@ -2315,7 +1784,7 @@ async function carregarDiasBloqueados() {
     }
 
     try {
-        const resposta = await fetch(
+        const resposta = await fetchAdmin(
             `${API_URL}/dias-bloqueados/`
         );
 
@@ -2334,32 +1803,14 @@ async function carregarDiasBloqueados() {
             return;
         }
 
-        lista.innerHTML = dias.map(dia => {
-            const [ano, mes, diaNumero] = dia.data.split("-");
-
-            const dataFormatada = `${diaNumero}/${mes}/${ano}`;
-
-            return `
-                <div class="cliente-resultado">
-                    <div>
-                        <strong>📅 ${dataFormatada}</strong>
-                        <p>
-                            Motivo: ${
-                                dia.motivo || "Não informado"
-                            }
-                        </p>
-                    </div>
-
-                    <button
-                        class="btn-voltar-cliente"
-                        onclick="excluirDiaBloqueado(${dia.id})"
-                    >
-                        <i class="fa-solid fa-trash"></i>
-                        Remover
-                    </button>
-                </div>
-            `;
-        }).join("");
+        lista.replaceChildren();
+        dias.forEach(dia => {
+            const [ano, mes, numero] = (dia.data||'').split('-');
+            const row=document.createElement('div');row.className='cliente-resultado';const details=document.createElement('div');
+            const date=document.createElement('strong');date.textContent='👤 '+[numero,mes,ano].join('/');details.appendChild(date);
+            const reason=document.createElement('p');reason.textContent='Motivo: '+(dia.motivo||'Não informado');details.appendChild(reason);
+            const button=document.createElement('button');button.className='btn-voltar-cliente';button.textContent='Remover';button.addEventListener('click',()=>excluirDiaBloqueado(dia.id));row.append(details,button);lista.appendChild(row);
+        });
 
     } catch (erro) {
         console.error("Erro ao carregar dias bloqueados:", erro);
@@ -2388,7 +1839,7 @@ async function salvarDiaBloqueado() {
     }
 
     try {
-        const resposta = await fetch(
+        const resposta = await fetchAdmin(
             `${API_URL}/dias-bloqueados/`,
             {
                 method: "POST",
@@ -2444,7 +1895,7 @@ async function excluirDiaBloqueado(id) {
     }
 
     try {
-        const resposta = await fetch(
+        const resposta = await fetchAdmin(
             `${API_URL}/dias-bloqueados/${id}/`,
             {
                 method: "DELETE"
@@ -2480,7 +1931,7 @@ async function carregarCupons() {
     lista.textContent = "Carregando cupons...";
 
     try {
-        const resposta = await fetch(`${API_URL}/cupons/`);
+        const resposta = await fetchAdmin(`${API_URL}/cupons/`);
 
         if (!resposta.ok) {
             throw new Error(`Erro HTTP ${resposta.status}`);
@@ -2493,7 +1944,7 @@ async function carregarCupons() {
             return;
         }
 
-        lista.innerHTML = "";
+        lista.replaceChildren();
 
         dados.forEach((cupom) => {
             const item = document.createElement("div");

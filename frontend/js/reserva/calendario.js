@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", iniciarCalendario);
 let calendar;
 
 let datasBloqueadas = [];
+let disponibilidadeCarregada = false;
 
 // ======================================
 
@@ -19,7 +20,7 @@ async function carregarDatasBloqueadas() {
     try {
 
         const resposta = await fetch(
-            "http://127.0.0.1:8000/api/reservas/"
+            "http://127.0.0.1:8000/api/disponibilidade/"
         );
 
         if (!resposta.ok) {
@@ -28,19 +29,17 @@ async function carregarDatasBloqueadas() {
 
         }
 
-        const reservas = await resposta.json();
-
-        datasBloqueadas = reservas
-            .filter(reserva => reserva.status_nome !== "CANCELADA")
-            .map(reserva => reserva.data_reserva);
-
-        console.log("Datas bloqueadas:");
-
-        console.table(datasBloqueadas);
+        const dados = await resposta.json();
+        datasBloqueadas = dados.datas_indisponiveis || [];
+        disponibilidadeCarregada = true;
 
     } catch (erro) {
 
         console.error(erro);
+        const mensagem = document.createElement("p");
+        mensagem.className = "mensagem-calendario";
+        mensagem.textContent = "Não foi possível carregar as datas disponíveis. Tente novamente.";
+        document.getElementById("calendar-container")?.appendChild(mensagem);
 
     }
 
@@ -117,6 +116,13 @@ dateClick: selecionarData
 // ======================================
 
 function selecionarData(info) {
+
+    if (!disponibilidadeCarregada) return;
+
+    if (datasBloqueadas.includes(info.dateStr)) {
+        alert("Essa data está indisponível. Escolha outra data.");
+        return;
+    }
 
     controller.selecionarData(info.dateStr);
 

@@ -326,6 +326,334 @@ body{
     margin-top:20px;
 
 }
+/* ===========================
+   WIZARD DE RESERVAS
+=========================== */
+
+body{
+    margin:0;
+    padding:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:#f5f7fa;
+}
+
+.wizard-container{
+    max-width:1100px;
+    margin:40px auto;
+    background:#fff;
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+    overflow:hidden;
+}
+
+.wizard-header{
+    padding:35px;
+    background:#0d6efd;
+    color:white;
+}
+
+.wizard-header h1{
+    margin:0;
+}
+
+.wizard-header p{
+    margin-top:10px;
+    opacity:.9;
+}
+
+.progress-section{
+    padding:25px 35px;
+}
+
+.progress-info{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+    font-weight:bold;
+}
+
+.progress-bar{
+    width:100%;
+    height:10px;
+    background:#ddd;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.progress-fill{
+    width:14%;
+    height:100%;
+    background:#0d6efd;
+    transition:.3s;
+}
+
+.reservation-summary{
+    margin:30px 35px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    padding:25px;
+    background:#fafafa;
+}
+
+.reservation-summary h2{
+    margin-top:0;
+}
+
+.summary-item{
+    display:flex;
+    justify-content:space-between;
+    padding:10px 0;
+    border-bottom:1px solid #ececec;
+}
+
+.summary-item:last-child{
+    border:none;
+}
+
+.wizard-content{
+    padding:35px;
+    min-height:350px;
+}
+
+.step{
+    display:none;
+}
+
+.step.active{
+    display:block;
+}
+
+.step h2{
+    margin-top:0;
+    color:#0d6efd;
+}
+
+.wizard-footer{
+    display:flex;
+    justify-content:space-between;
+    padding:25px 35px;
+    border-top:1px solid #ddd;
+}
+
+.wizard-footer button{
+    padding:12px 28px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    transition:.3s;
+}
+
+#btn-prev{
+    background:#6c757d;
+    color:white;
+}
+
+#btn-next{
+    background:#0d6efd;
+    color:white;
+}
+
+#btn-prev:hover{
+    background:#5a6268;
+}
+
+#btn-next:hover{
+    background:#0b5ed7;
+}
+
+
+@media(max-width:768px){
+
+    .wizard-container{
+        margin:15px;
+    }
+
+    .wizard-header,
+    .progress-section,
+    .wizard-content,
+    .wizard-footer{
+        padding:20px;
+    }
+
+    .progress-info{
+        flex-direction:column;
+        gap:8px;
+    }
+
+    .summary-item{
+        flex-direction:column;
+        gap:5px;
+    }
+
+    .wizard-footer{
+        flex-direction:column;
+        gap:15px;
+    }
+
+    .wizard-footer button{
+        width:100%;
+    }
+
+}
+/* ======================================
+   DATA SELECIONADA
+====================================== */
+
+.selected-day {
+
+    background: #dbeafe !important;
+
+    border-radius: 8px;
+
+    transition: .2s;
+
+}
+
+/* Dia disponível */
+
+.fc-daygrid-day {
+
+    cursor: pointer;
+
+    transition: .2s;
+
+}
+
+/* Hover */
+
+.fc-daygrid-day:hover {
+
+    background: #eef6ff;
+
+}
+
+/* ======================================
+   HORÁRIOS
+====================================== */
+
+#horarios-container{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+
+    gap:15px;
+
+    margin-top:25px;
+
+}
+
+.horario-card{
+
+    padding:18px;
+
+    border:2px solid #ddd;
+
+    border-radius:10px;
+
+    text-align:center;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+    font-weight:bold;
+
+}
+
+.horario-card:hover{
+
+    border-color:#0d6efd;
+
+    background:#eef6ff;
+
+}
+
+.horario-card.selected{
+
+    background:#0d6efd;
+
+    color:white;
+
+    border-color:#0d6efd;
+
+}
+
+.horario-card.disabled{
+
+    background:#ececec;
+
+    color:#999;
+
+    cursor:not-allowed;
+
+}
+/* ======================================
+   HORAS EXTRAS
+====================================== */
+
+#horas-extras-container{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+
+    gap:15px;
+
+    margin-top:20px;
+
+}
+
+.hora-extra-card{
+
+    padding:18px;
+
+    border:2px solid #ddd;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    text-align:center;
+
+    transition:.25s;
+
+}
+
+.hora-extra-card:hover{
+
+    border-color:#0d6efd;
+
+}
+
+.hora-extra-card.selected{
+
+    background:#0d6efd;
+
+    color:white;
+
+    border-color:#0d6efd;
+
+}
+.adicional-info {
+
+    display: block;
+
+    margin: 8px 0;
+
+    color: #198754;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+}
+#cliente-erros{
+
+    margin-top:20px;
+
+}
 
 .erro-validacao{
 
@@ -577,4 +905,485 @@ body{
 
     font-weight:bold;
 
+}
+
+/* =========================================================
+   CONTA NA TELA DE RESERVA (cliente logado / visitante)
+========================================================= */
+
+.aviso-conta{
+    margin-top:14px;
+    padding:10px 14px;
+    background:rgba(255,255,255,.15);
+    border-radius:8px;
+    font-size:15px;
+}
+
+.aviso-conta a{
+    color:#fff;
+    font-weight:700;
+    text-decoration:underline;
+}
+
+.aviso-conta[hidden],
+.cliente-logado[hidden],
+.btn-ver-reservas[hidden],
+#cliente-campos-pessoais[hidden]{
+    display:none;
+}
+
+.cliente-logado{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    margin-bottom:22px;
+    padding:16px 18px;
+    background:#eef5ff;
+    border-left:5px solid #0d6efd;
+    border-radius:10px;
+}
+
+.cliente-logado strong{
+    color:#0d6efd;
+}
+
+.link-sair{
+    align-self:flex-start;
+    margin-top:6px;
+    padding:0;
+    background:none;
+    border:none;
+    color:#6c757d;
+    font-size:14px;
+    text-decoration:underline;
+    cursor:pointer;
+}
+
+.ajuda-campo{
+    display:block;
+    margin-top:6px;
+    color:#6c757d;
+}
+
+.btn-ver-reservas{
+    display:inline-block;
+    margin-bottom:12px;
+    padding:12px 20px;
+    border-radius:8px;
+    background:#0d6efd;
+    color:#fff;
+    font-weight:700;
+    text-decoration:none;
+}
+
+
+/* =========================================================
+   FORMULÁRIO DA ETAPA "DADOS DO CLIENTE"
+========================================================= */
+
+#step-cliente .form-group{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    margin-bottom:18px;
+}
+
+#step-cliente .form-group label{
+    font-weight:600;
+    font-size:15px;
+    color:#333;
+}
+
+#step-cliente .form-group input{
+    width:100%;
+    box-sizing:border-box;
+    padding:13px 14px;
+    font-size:16px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    background:#fff;
+}
+
+#step-cliente .form-group input:focus{
+    outline:none;
+    border-color:#0d6efd;
+    box-shadow:0 0 0 3px rgba(13,110,253,.18);
+}
+
+/* Nome e e-mail ocupam a linha toda; CPF e telefone ficam lado a lado */
+#cliente-campos-pessoais{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    column-gap:18px;
+}
+
+#cliente-campos-pessoais .form-group:first-child,
+#cliente-campos-pessoais .form-group:last-child{
+    grid-column:1 / -1;
+}
+
+/* Convidados: campo curto */
+#step-cliente .form-group:has(#cliente-convidados) input{
+    max-width:160px;
+}
+
+#cliente-erros{
+    margin-top:8px;
+}
+
+@media (max-width:700px){
+
+    #cliente-campos-pessoais{
+        grid-template-columns:1fr;
+    }
+
+}
+
+/* =========================================================
+   ADICIONAIS - cartões clicáveis
+========================================================= */
+
+.adicionais-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(250px, 1fr));
+    gap:14px;
+    margin-top:18px;
+}
+
+.adicional-card{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding:18px 18px 16px 62px;
+    background:#fff;
+    border:2px solid #dde3ea;
+    border-radius:14px;
+    cursor:pointer;
+    text-align:left;
+    transition:border-color .15s, background .15s, box-shadow .15s;
+}
+
+.adicional-card:hover{
+    border-color:#9ec5fe;
+    box-shadow:0 4px 14px rgba(13,110,253,.10);
+}
+
+/* a caixinha de verdade fica invisível; quem aparece é a bolinha */
+.adicional-card input{
+    position:absolute;
+    opacity:0;
+    pointer-events:none;
+}
+
+.adicional-check{
+    position:absolute;
+    left:18px;
+    top:18px;
+    width:28px;
+    height:28px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:2px solid #b8c2cc;
+    border-radius:50%;
+    background:#fff;
+    color:#fff;
+    font-size:16px;
+    font-weight:700;
+    transition:background .15s, border-color .15s;
+}
+
+.adicional-card.selecionado{
+    border-color:#0d6efd;
+    background:#eef5ff;
+    box-shadow:0 4px 14px rgba(13,110,253,.15);
+}
+
+.adicional-card.selecionado .adicional-check{
+    background:#0d6efd;
+    border-color:#0d6efd;
+}
+
+.adicional-card:has(input:focus-visible){
+    outline:3px solid rgba(13,110,253,.45);
+    outline-offset:2px;
+}
+
+.adicional-card.bloqueado{
+    background:#f3f4f6;
+    border-style:dashed;
+    cursor:not-allowed;
+    opacity:.75;
+}
+
+.adicional-card.bloqueado:hover{
+    border-color:#dde3ea;
+    box-shadow:none;
+}
+
+.adicional-nome{
+    font-size:17px;
+    color:#212529;
+}
+
+.adicional-descricao{
+    font-size:14px;
+    line-height:1.4;
+    color:#5c6770;
+}
+
+.adicional-card .adicional-info{
+    margin:2px 0 0;
+}
+
+.adicional-preco{
+    margin-top:auto;
+    padding-top:6px;
+    font-size:17px;
+    font-weight:700;
+    color:#0d6efd;
+}
+
+.adicionais-resumo{
+    margin:18px 0 0;
+    padding:12px 16px;
+    background:#f1f3f5;
+    border-radius:10px;
+    font-weight:600;
+    color:#343a40;
+    text-align:center;
+}
+
+.adicionais-vazio{
+    grid-column:1 / -1;
+    color:#6c757d;
+    text-align:center;
+}
+
+/* =========================================================
+   CELULAR - ASSISTENTE DE RESERVA
+   (resumo depois do conteúdo, rodapé fixo com total e botões grandes)
+========================================================= */
+
+/* o rodapé global (preto) não deve pintar o rodapé do assistente */
+.wizard-footer{
+    background:#fff;
+    color:#212529;
+    align-items:center;
+}
+
+.footer-total{
+    display:none;
+}
+
+@media (max-width:768px){
+
+    body{
+        background:#fff;
+    }
+
+    .wizard-container{
+        display:flex;
+        flex-direction:column;
+        margin:0;
+        border-radius:0;
+        box-shadow:none;
+        overflow:visible;        /* necessário para o rodapé fixo funcionar */
+    }
+
+    .wizard-header{
+        order:0;
+        padding:18px 16px;
+    }
+
+    .wizard-header h1{
+        font-size:24px;
+    }
+
+    .wizard-header p{
+        margin:6px 0 0;
+        font-size:14px;
+    }
+
+    .progress-section{
+        order:1;
+        padding:14px 16px;
+    }
+
+    .progress-info{
+        flex-direction:row;
+        justify-content:space-between;
+        gap:8px;
+        font-size:14px;
+    }
+
+    .wizard-content{
+        order:2;
+        padding:18px 16px;
+        min-height:0;
+    }
+
+    .step h2{
+        font-size:20px;
+    }
+
+    /* resumo vem depois da etapa e fica compacto, em duas colunas */
+    .reservation-summary{
+        order:3;
+        margin:0 16px 16px;
+        padding:14px;
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        column-gap:16px;
+    }
+
+    .reservation-summary h2,
+    .reservation-summary hr,
+    .reservation-summary .summary-item.total{
+        grid-column:1 / -1;
+    }
+
+    .reservation-summary h2{
+        font-size:18px;
+        margin-bottom:4px;
+    }
+
+    .reservation-summary hr{
+        width:100%;
+        margin:6px 0;
+        border:0;
+        border-top:1px solid #ddd;
+    }
+
+    .summary-item{
+        flex-direction:column;
+        gap:2px;
+        padding:8px 0;
+        font-size:14px;
+    }
+
+    .summary-item.total{
+        flex-direction:row;
+        justify-content:space-between;
+        font-size:17px;
+    }
+
+    /* rodapé sempre visível com total e botões lado a lado */
+    .wizard-footer{
+        order:4;
+        position:sticky;
+        bottom:0;
+        z-index:30;
+        flex-direction:row;
+        flex-wrap:wrap;
+        gap:10px;
+        padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+        background:#fff;
+        box-shadow:0 -6px 18px rgba(0,0,0,.12);
+    }
+
+    .footer-total{
+        display:flex;
+        flex:0 0 100%;
+        justify-content:space-between;
+        align-items:baseline;
+        font-size:14px;
+        color:#5c6770;
+    }
+
+    .footer-total strong{
+        font-size:20px;
+        color:#0d6efd;
+    }
+
+    .wizard-footer button{
+        flex:1;
+        width:auto;
+        min-height:52px;
+        padding:12px 16px;
+        font-size:17px;
+        font-weight:700;
+    }
+
+    /* horários em 3 colunas, fáceis de tocar */
+    #horarios-container{
+        grid-template-columns:repeat(3, 1fr);
+        gap:10px;
+    }
+
+    .horario-card{
+        padding:16px 4px;
+        font-size:16px;
+    }
+
+    #horas-extras-container{
+        grid-template-columns:repeat(2, 1fr);
+        gap:10px;
+    }
+
+    .hora-extra-card{
+        padding:16px 8px;
+    }
+
+    .adicionais-grid{
+        grid-template-columns:1fr;
+    }
+
+    /* campos de formulário: 16px evita zoom automático no iPhone */
+    .wizard-content input,
+    .wizard-content select{
+        font-size:16px;
+        min-height:48px;
+    }
+
+    #step-cliente .form-group:has(#cliente-convidados) input{
+        max-width:none;
+    }
+
+    /* caixinhas invisíveis dos cartões e caixa de aceite não esticam */
+    .adicional-card input{
+        width:1px;
+        height:1px;
+        min-height:0;
+    }
+
+    .wizard-content input[type="checkbox"],
+    .wizard-content input[type="radio"]{
+        width:22px;
+        min-height:0;
+        height:22px;
+        flex:none;
+    }
+
+    /* na primeira etapa o botão Voltar some e o Próximo ocupa a linha toda */
+    #btn-prev[style*="hidden"]{
+        display:none;
+    }
+
+    /* calendário (FullCalendar) ajustado para a largura do celular */
+    #calendar-container .fc .fc-toolbar{
+        flex-wrap:wrap;
+        gap:8px;
+        justify-content:center;
+    }
+
+    #calendar-container .fc .fc-toolbar-title{
+        font-size:18px;
+    }
+
+    #calendar-container .fc .fc-button{
+        min-height:44px;
+        padding:6px 12px;
+    }
+
+    #calendar-container .fc-daygrid-day-frame{
+        min-height:46px;
+    }
+
+    #calendar-container .fc-col-header-cell-cushion,
+    #calendar-container .fc-daygrid-day-number{
+        padding:4px 2px;
+        font-size:14px;
+    }
 }

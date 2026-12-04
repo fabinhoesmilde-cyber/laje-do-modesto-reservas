@@ -80,6 +80,10 @@ button:hover {
   margin: 0;
 }
 
+.topo-menu-btn {
+  display: none;
+}
+
 .topo nav a {
   color: white;
   text-decoration: none;
@@ -435,21 +439,61 @@ footer {
     min-height: 48px;
   }
 
+  /* Topo compacto e fixo: logo + botão de menu */
   .topo {
-    position: static;
-    flex-direction: column;
-    gap: 12px;
-    padding: 15px;
+    position: fixed;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    padding: 10px 14px;
+  }
+
+  .topo h2 {
+    font-size: 20px;
+  }
+
+  .topo-menu-btn {
+    display: block;
+    width: 48px;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 24px;
+    cursor: pointer;
   }
 
   .topo nav {
-    display: flex;
+    display: none;
+    flex: 0 0 100%;
     flex-direction: column;
-    gap: 10px;
+    gap: 0;
+    padding-top: 8px;
+  }
+
+  .topo nav.aberto {
+    display: flex;
   }
 
   .topo nav a {
     margin-left: 0;
+    padding: 16px 4px;
+    font-size: 17px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .hero-home {
+    min-height: 100svh;
+    padding: 90px 18px 40px;
+  }
+
+  .btn-principal {
+    display: block;
+    padding: 18px 28px;
+    font-size: 18px;
   }
 
   .hero-content h1 {

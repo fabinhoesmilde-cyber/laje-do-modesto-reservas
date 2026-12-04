@@ -32,6 +32,12 @@ function atualizarResumo() {
     document.getElementById("summary-total").textContent =
         `R$ ${resumo.total.toFixed(2)}`;
 
+    const totalRodape = document.getElementById("footer-total");
+
+    if (totalRodape) {
+        totalRodape.textContent = `R$ ${resumo.total.toFixed(2)}`;
+    }
+
 }
 
 reserva.addListener(() => {
