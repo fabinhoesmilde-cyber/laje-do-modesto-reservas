@@ -220,7 +220,34 @@ function updateWizard() {
 // Finalizar Reserva
 // ===============================
 
+// Evita enviar a mesma reserva duas vezes (duplo clique).
+let enviandoReserva = false;
+
 async function finalizarReserva() {
+
+    if (enviandoReserva) {
+        return;
+    }
+
+    enviandoReserva = true;
+    btnNext.disabled = true;
+    btnNext.textContent = "Enviando...";
+
+    try {
+
+        await enviarReserva();
+
+    } finally {
+
+        enviandoReserva = false;
+        btnNext.disabled = false;
+        btnNext.textContent = "Finalizar Reserva";
+
+    }
+
+}
+
+async function enviarReserva() {
 
     const resumo = reservaService.calcularResumo();
     const cliente = reserva.getCliente();
