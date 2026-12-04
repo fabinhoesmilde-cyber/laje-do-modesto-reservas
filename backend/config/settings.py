@@ -196,6 +196,10 @@ MERCADOPAGO_API_URL = config(
 )
 MERCADOPAGO_TIMEOUT = config('MERCADOPAGO_TIMEOUT', default=20, cast=int)
 
+# Assinatura secreta dos avisos (webhooks), copiada do painel do Mercado Pago
+# em Suas integrações > Webhooks. Sem ela, todo aviso é recusado.
+MERCADOPAGO_WEBHOOK_SECRET = config('MERCADOPAGO_WEBHOOK_SECRET', default='')
+
 # Pagamento online: quando ligado (True), a reserva nasce "aguardando
 # pagamento" e o cliente recebe o link do Mercado Pago. Desligado, o sistema
 # confirma a reserva na hora (modo de desenvolvimento e testes).
