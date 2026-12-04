@@ -186,3 +186,12 @@ REST_FRAMEWORK = {
         'admin_login': '10/hour',
     },
 }
+
+
+# Mercado Pago (Checkout Pro via Orders API)
+# O Access Token fica SOMENTE no .env, nunca no código nem no GitHub.
+MERCADOPAGO_ACCESS_TOKEN = config('MERCADOPAGO_ACCESS_TOKEN', default='')
+MERCADOPAGO_API_URL = config(
+    'MERCADOPAGO_API_URL', default='https://api.mercadopago.com'
+)
+MERCADOPAGO_TIMEOUT = config('MERCADOPAGO_TIMEOUT', default=20, cast=int)
