@@ -38,6 +38,7 @@ const app = new App();
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    app.iniciar();
+    // rascunho.js espera o sistema carregar para retomar a reserva
+    window.appPronto = app.iniciar();
 
 });

@@ -25,7 +25,7 @@ const titles = [
     "Horário",
     "Horas adicionais",
     "Adicionais",
-    "Dados do Cliente",
+    "Convidados",
     "Termos",
     "Resumo"
 ];
@@ -206,7 +206,7 @@ function updateWizard() {
 
     if (currentStep === steps.length - 1) {
 
-        btnNext.textContent = "Finalizar Reserva";
+        btnNext.textContent = textoBotaoFinal();
 
     } else {
 
@@ -241,13 +241,28 @@ async function finalizarReserva() {
 
         enviandoReserva = false;
         btnNext.disabled = false;
-        btnNext.textContent = "Finalizar Reserva";
+        btnNext.textContent = textoBotaoFinal();
 
     }
 
 }
 
+// Sem login, o último botão leva para entrar e depois ao pagamento.
+function textoBotaoFinal() {
+
+    return reserva.getCliente().logado
+        ? "Finalizar Reserva"
+        : "Entrar e finalizar";
+
+}
+
 async function enviarReserva() {
+
+    // Login no fim: guarda as escolhas e vai para "Entrar".
+    if (!reserva.getCliente().logado) {
+        irParaLoginComRascunho();
+        return;
+    }
 
     const resumo = reservaService.calcularResumo();
     const cliente = reserva.getCliente();
@@ -318,7 +333,7 @@ async function enviarReserva() {
 
             alert("Sua sessão expirou. Entre de novo para concluir a reserva.");
 
-            window.location.href = "entrar.html?voltar=reservas.html";
+            irParaLoginComRascunho();
             return;
 
         }

@@ -18,26 +18,14 @@
             <h1>Nova Reserva</h1>
             <p>Reserve sua data de forma rápida e segura.</p>
 
+            <p id="aviso-visitante" class="aviso-conta" hidden>
+                Monte sua reserva. No final, antes de pagar, você entra na
+                sua conta ou cria uma.
+            </p>
+
             <p id="aviso-logado" class="aviso-conta" hidden></p>
         </header>
 
-        <!-- Sem login: as reservas são feitas pela conta (e-mail confirmado) -->
-        <section id="exige-conta" class="exige-conta" hidden>
-            <h2>Entre na sua conta para reservar</h2>
-            <p>
-                As reservas são feitas pela sua conta. Assim o seu e-mail
-                fica confirmado, você recebe a confirmação da reserva por
-                e-mail e acompanha tudo em "Minha conta".
-            </p>
-            <div class="exige-conta-acoes">
-                <a class="btn-exige" href="entrar.html?voltar=reservas.html">Entrar</a>
-                <a class="btn-exige btn-exige-secundario" href="cadastro.html">Criar conta</a>
-            </div>
-            <p class="exige-conta-dica">
-                Criar a conta leva um minuto: você recebe um link no e-mail
-                para confirmar e criar sua senha.
-            </p>
-        </section>
 
         <!-- Progresso -->
         <section class="progress-section">
@@ -170,7 +158,7 @@
                     <!-- ETAPA 5 -->
             <section class="step" id="step-cliente">
 
-                    <h2 id="cliente-titulo">👤 Dados do Cliente</h2>
+                    <h2 id="cliente-titulo">👥 Convidados</h2>
 
                 <div id="cliente-logado" class="cliente-logado" hidden></div>
 
@@ -442,6 +430,7 @@
 <script src="../js/reserva/wizard.js"></script>
 
 <script src="../js/reserva/app.js"></script>
+<script src="../js/reserva/rascunho.js"></script>
 
 <!-- ===========================
      MODAL DE SUCESSO
