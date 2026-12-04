@@ -12,6 +12,8 @@ let abaAtual = "proximas";
 
 const NOMES_STATUS = {
     CONFIRMADA: "Confirmada",
+    AGUARDANDO_PAGAMENTO: "Aguardando pagamento",
+    EXPIRADA: "Prazo de pagamento encerrado",
     CANCELADA: "Cancelada",
     CANCELAMENTO_SOLICITADO: "Cancelamento aguardando aprovação",
     ALTERACAO_SOLICITADA: "Alteração aguardando aprovação"
@@ -19,7 +21,7 @@ const NOMES_STATUS = {
 
 function classeDoStatus(status) {
     if (status === "CONFIRMADA") return "st-confirmada";
-    if (status === "CANCELADA") return "st-cancelada";
+    if (status === "CANCELADA" || status === "EXPIRADA") return "st-cancelada";
     return "st-pendente";
 }
 

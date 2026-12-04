@@ -1,6 +1,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 from .disponibilidade_publica import disponibilidade
+from .situacao_pagamento import situacao_pagamento
 
 from .views import (
     StatusReservaViewSet,
@@ -57,6 +58,11 @@ urlpatterns = router.urls + [
         'criar-reserva/',
         criar_reserva,
         name='criar-reserva'
+    ),
+    path(
+        'situacao-pagamento/',
+        situacao_pagamento,
+        name='situacao-pagamento'
     ),
         path(
         'validar-cupom/',

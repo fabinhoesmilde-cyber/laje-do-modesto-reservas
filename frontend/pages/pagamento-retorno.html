@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Pagamento da reserva - Laje do Modesto</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/cliente.css">
+</head>
+<body class="pagina-conta">
+  <main class="conta-wrap">
+
+    <header class="conta-topo">
+      <div>
+        <p class="conta-etiqueta">Pagamento</p>
+        <h1 id="titulo">Conferindo seu pagamento...</h1>
+      </div>
+    </header>
+
+    <p id="mensagem" class="msg" role="status" aria-live="polite"></p>
+
+    <section id="detalhes" class="cartao-bloco" hidden></section>
+
+    <div class="links-auxiliares">
+      <a href="minha-conta.html">Ir para minha conta</a><br>
+      <a href="index.html">Voltar para a home</a>
+    </div>
+
+  </main>
+
+  <script src="../js/cliente/api.js"></script>
+  <script src="../js/pagamento-retorno.js"></script>
+</body>
+</html>

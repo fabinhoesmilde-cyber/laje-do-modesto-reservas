@@ -305,15 +305,67 @@ async function finalizarReserva() {
 
         }
 
-        mostrarSucesso(resultado.codigo_reserva);
+        // Pagamento online: guarda a chave para a página de retorno e
+        // leva o cliente para pagar no Mercado Pago.
+        const pagamento = resultado.pagamento || {};
+        const linkPagamento = pagamento.necessario
+            ? linkDoMercadoPago(pagamento.link)
+            : null;
 
-        console.log(resultado);
+        if (linkPagamento) {
+
+            try {
+                localStorage.setItem("pagamentoPendente", JSON.stringify({
+                    codigo: resultado.codigo_reserva,
+                    chave: pagamento.acompanhamento
+                }));
+            } catch (erro) {
+                // sem armazenamento: a reserva aparece em "Minha conta"
+            }
+
+            window.location.href = linkPagamento;
+            return;
+
+        }
+
+        if (pagamento.necessario) {
+
+            alert("Não foi possível abrir o pagamento. Tente novamente em instantes.");
+            return;
+
+        }
+
+        mostrarSucesso(resultado.codigo_reserva);
 
     } catch (erro) {
 
         console.error(erro);
 
         alert("Não foi possível conectar ao servidor.");
+
+    }
+
+}
+
+
+// Só aceita link https do próprio Mercado Pago.
+function linkDoMercadoPago(link) {
+
+    try {
+
+        const url = new URL(link);
+        const host = url.hostname;
+        const doMercadoPago =
+            host === "mercadopago.com.br" ||
+            host.endsWith(".mercadopago.com.br") ||
+            host === "mercadopago.com" ||
+            host.endsWith(".mercadopago.com");
+
+        return url.protocol === "https:" && doMercadoPago ? url.href : null;
+
+    } catch (erro) {
+
+        return null;
 
     }
 
