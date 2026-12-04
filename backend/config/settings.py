@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import sys
 from pathlib import Path
 from decouple import config
 
@@ -207,3 +208,13 @@ MERCADOPAGO_WEBHOOK_SECRET = config('MERCADOPAGO_WEBHOOK_SECRET', default='')
 PAGAMENTO_ONLINE_ATIVO = config(
     'PAGAMENTO_ONLINE_ATIVO', default=False, cast=bool
 )
+
+
+# Testes automáticos ("python manage.py test") nunca usam o pagamento real
+# do .env: sem isso, ligar PAGAMENTO_ONLINE_ATIVO no .env mudaria o resultado
+# dos testes e eles poderiam chamar o Mercado Pago de verdade. Os testes que
+# precisam do pagamento ligado usam override_settings.
+if len(sys.argv) > 1 and sys.argv[1] == "test":
+    PAGAMENTO_ONLINE_ATIVO = False
+    MERCADOPAGO_ACCESS_TOKEN = ""
+    MERCADOPAGO_WEBHOOK_SECRET = ""

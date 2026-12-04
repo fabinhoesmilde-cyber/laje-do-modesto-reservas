@@ -6,6 +6,7 @@ from django.test import SimpleTestCase, TestCase
 from configuracao_laje.models import ConfiguracaoReserva
 from reservas.models import Reserva, StatusReserva
 from reservas.regras import horas_extras_maximas
+from reservas.apoio_testes import postar_reserva
 
 
 class TesteHorasExtrasMaximas(SimpleTestCase):
@@ -42,8 +43,8 @@ class TesteLimiteHorarioNaCriacao(TestCase):
         self.data = date.today() + timedelta(days=30)
 
     def criar(self, hora_inicio, horas_extras=0, numero=1):
-        return self.client.post(
-            "/api/criar-reserva/",
+        return postar_reserva(
+            self.client,
             {
                 "nome": "Cliente Teste",
                 "cpf": f"1111111111{numero}",

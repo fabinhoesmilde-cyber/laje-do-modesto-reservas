@@ -8,6 +8,7 @@ from configuracao_laje.models import ConfiguracaoReserva
 from dias_bloqueados.models import DiaBloqueado
 from reservas.disponibilidade import existe_conflito
 from reservas.models import Reserva, StatusReserva
+from reservas.apoio_testes import postar_reserva
 
 
 class BaseConflito(TestCase):
@@ -109,8 +110,8 @@ class TesteExisteConflito(BaseConflito):
 
 class TesteCriarReservaConflito(BaseConflito):
     def criar(self, hora_inicio, numero=1):
-        return self.client.post(
-            "/api/criar-reserva/",
+        return postar_reserva(
+            self.client,
             {
                 "nome": "Cliente Novo",
                 "cpf": f"3333333333{numero}",
@@ -167,11 +168,11 @@ class TesteCriarReservaConflito(BaseConflito):
 
         self.assertEqual(resposta.status_code, 201, resposta.content)
 
-    def test_sem_status_confirmada_nao_cadastra_cliente(self):
+    def test_sem_status_confirmada_nao_cria_reserva(self):
         self.confirmada.delete()
-        total_antes = Cliente.objects.count()
+        total_antes = Reserva.objects.count()
 
         resposta = self.criar("18:00", numero=7)
 
         self.assertEqual(resposta.status_code, 500)
-        self.assertEqual(Cliente.objects.count(), total_antes)
+        self.assertEqual(Reserva.objects.count(), total_antes)

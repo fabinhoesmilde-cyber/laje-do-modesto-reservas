@@ -34,6 +34,7 @@ from .models import ReservaAdicional
 from configuracao_laje.models import ConfiguracaoReserva
 
 from .models import StatusReserva, Reserva
+from .emails import agendar_reserva_confirmada
 from .serializers import StatusReservaSerializer, ReservaSerializer
 from .disponibilidade import (
     existe_conflito,
@@ -475,10 +476,11 @@ def validar_cupom(request):
 def criar_reserva(request):
     dados = request.data
 
-    # Cliente logado: a reserva vai para a conta dele e o site não precisa
-    # pedir nome, CPF, telefone e e-mail de novo. Sem login (visitante),
-    # esses dados continuam obrigatórios. Admin (equipe) é tratado como
-    # visitante aqui.
+    # Só quem tem conta pode reservar. A conta só existe depois que o
+    # cliente confirma o e-mail pelo link do cadastro, então toda reserva
+    # fica ligada a um e-mail verificado. Nome, CPF, telefone e e-mail vêm
+    # da conta, nunca do corpo da requisição. Admin (equipe) não reserva
+    # por aqui.
     cliente_logado = None
     usuario = request.user
 
@@ -490,15 +492,18 @@ def criar_reserva(request):
     ):
         cliente_logado = Cliente.objects.filter(user=usuario).first()
 
+    if cliente_logado is None:
+        return Response(
+            {
+                "erro": "Entre na sua conta para fazer uma reserva.",
+                "login_necessario": True,
+            },
+            status=status.HTTP_401_UNAUTHORIZED
+        )
+
     try:
         # 1. Validar os dados básicos
-        if cliente_logado:
-            campos_obrigatorios = ["data", "hora_inicio"]
-        else:
-            campos_obrigatorios = [
-                "cpf", "nome", "telefone", "email",
-                "data", "hora_inicio"
-            ]
+        campos_obrigatorios = ["data", "hora_inicio"]
 
         for campo in campos_obrigatorios:
             if not dados.get(campo):
@@ -659,15 +664,11 @@ def criar_reserva(request):
         online = pagamento_online_ativo()
 
         if online:
-            cliente_existente = cliente_logado or Cliente.objects.filter(
-                cpf=dados["cpf"]
-            ).first()
+            pendente = pendente_valida_do_cliente(cliente_logado)
 
-            pendente = pendente_valida_do_cliente(cliente_existente)
-
-            if pendente and cliente_logado:
-                # Cliente logado: devolve a reserva pendente dele mesmo,
-                # com o mesmo link, em vez de criar outra.
+            if pendente:
+                # Devolve a reserva pendente do próprio cliente, com o
+                # mesmo link, em vez de criar outra.
                 return Response({
                     "sucesso": True,
                     "reaproveitada": True,
@@ -681,20 +682,6 @@ def criar_reserva(request):
                         "valor_total": str(pendente.valor_total),
                     },
                 }, status=status.HTTP_200_OK)
-
-            if pendente:
-                # Visitante: não devolvemos dados da reserva de outra
-                # pessoa (o CPF pode ter sido digitado por qualquer um).
-                return Response(
-                    {
-                        "erro": (
-                            "Já existe uma reserva aguardando pagamento "
-                            "para estes dados. Conclua o pagamento ou "
-                            "aguarde 30 minutos para tentar de novo."
-                        )
-                    },
-                    status=status.HTTP_400_BAD_REQUEST
-                )
 
         # Só passa pelo Mercado Pago quando há valor a cobrar
         exige_pagamento = online and valor_total > 0
@@ -732,19 +719,7 @@ def criar_reserva(request):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-        # Cliente logado usa o próprio cadastro; visitante é buscado
-        # (ou cadastrado) pelo CPF.
-        if cliente_logado:
-            cliente = cliente_logado
-        else:
-            cliente, _ = Cliente.objects.get_or_create(
-                cpf=dados["cpf"],
-                defaults={
-                    "nome": dados["nome"],
-                    "telefone": dados["telefone"],
-                    "email": dados["email"]
-                }
-            )
+        cliente = cliente_logado
 
         # 8. Criar a reserva com os valores calculados no servidor
         reserva = Reserva.objects.create(
@@ -823,6 +798,11 @@ def criar_reserva(request):
             reserva.save(
                 update_fields=["pagamento_order_id", "pagamento_link"]
             )
+
+        # Sem pagamento online (ou valor zero) a reserva já nasce
+        # confirmada: o e-mail de confirmação sai agora.
+        if not exige_pagamento:
+            agendar_reserva_confirmada(reserva)
 
         # 12. Retornar os valores calculados
         return Response({

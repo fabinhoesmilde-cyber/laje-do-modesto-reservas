@@ -6,6 +6,7 @@ from django.test import SimpleTestCase, TestCase
 from configuracao_laje.models import ConfiguracaoReserva
 from reservas.models import Reserva, StatusReserva
 from reservas.regras import horario_inicio_valido
+from reservas.apoio_testes import postar_reserva
 
 
 class TesteHorarioInicioValido(SimpleTestCase):
@@ -39,8 +40,8 @@ class TesteHorarioInicioNaCriacao(TestCase):
         self.data = date.today() + timedelta(days=40)
 
     def criar(self, hora_inicio, numero=1):
-        return self.client.post(
-            "/api/criar-reserva/",
+        return postar_reserva(
+            self.client,
             {
                 "nome": "Cliente Teste",
                 "cpf": f"2222222222{numero}",

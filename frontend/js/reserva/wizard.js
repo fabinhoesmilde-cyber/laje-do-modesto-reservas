@@ -312,7 +312,7 @@ async function enviarReserva() {
             }
         );
 
-        if (resposta.status === 401 && cliente.logado) {
+        if (resposta.status === 401) {
 
             limparTokenCliente();
 

@@ -22,6 +22,10 @@ from django.utils import timezone
 
 from cupons.models import Cupom
 from reservas.disponibilidade import existe_conflito, travar_agenda
+from reservas.emails import (
+    agendar_pagamento_devolvido,
+    agendar_reserva_confirmada,
+)
 from reservas.models import Reserva, StatusReserva
 from reservas.regras import STATUS_AGUARDANDO_PAGAMENTO, STATUS_EXPIRADA
 
@@ -96,6 +100,7 @@ def _confirmar(reserva, info):
         )
 
     _registrar_pagamento(reserva, info, "APROVADO", info["valor_pago"])
+    agendar_reserva_confirmada(reserva)
 
     return CONFIRMADA
 
@@ -132,6 +137,7 @@ def _devolver_pagamento(reserva, info):
     )
 
     _registrar_pagamento(reserva, info, "REEMBOLSADO", valor)
+    agendar_pagamento_devolvido(reserva)
 
     return REEMBOLSADA
 

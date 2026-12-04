@@ -18,14 +18,26 @@
             <h1>Nova Reserva</h1>
             <p>Reserve sua data de forma rápida e segura.</p>
 
-            <p id="aviso-visitante" class="aviso-conta" hidden>
-                Já tem conta?
-                <a href="entrar.html?voltar=reservas.html">Entre</a>
-                e reserve sem digitar seus dados de novo.
-            </p>
-
             <p id="aviso-logado" class="aviso-conta" hidden></p>
         </header>
+
+        <!-- Sem login: as reservas são feitas pela conta (e-mail confirmado) -->
+        <section id="exige-conta" class="exige-conta" hidden>
+            <h2>Entre na sua conta para reservar</h2>
+            <p>
+                As reservas são feitas pela sua conta. Assim o seu e-mail
+                fica confirmado, você recebe a confirmação da reserva por
+                e-mail e acompanha tudo em "Minha conta".
+            </p>
+            <div class="exige-conta-acoes">
+                <a class="btn-exige" href="entrar.html?voltar=reservas.html">Entrar</a>
+                <a class="btn-exige btn-exige-secundario" href="cadastro.html">Criar conta</a>
+            </div>
+            <p class="exige-conta-dica">
+                Criar a conta leva um minuto: você recebe um link no e-mail
+                para confirmar e criar sua senha.
+            </p>
+        </section>
 
         <!-- Progresso -->
         <section class="progress-section">

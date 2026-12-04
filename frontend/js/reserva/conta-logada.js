@@ -42,11 +42,21 @@ async function sairDaConta() {
 
 }
 
+// Sem login não dá para reservar: mostra o convite para entrar ou criar
+// conta e esconde o passo a passo da reserva.
 function mostrarComoVisitante() {
 
-    const aviso = document.getElementById("aviso-visitante");
+    const convite = document.getElementById("exige-conta");
 
-    if (aviso) aviso.hidden = false;
+    if (convite) convite.hidden = false;
+
+    document
+        .querySelectorAll(
+            ".progress-section, .wizard-content, .wizard-footer, .reservation-summary"
+        )
+        .forEach((parte) => {
+            parte.style.display = "none";
+        });
 
 }
 
