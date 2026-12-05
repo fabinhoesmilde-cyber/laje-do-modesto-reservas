@@ -1791,3 +1791,137 @@ body{
 .wizard-container:has(#step-resumo.active) .reservation-summary{
     display:none;
 }
+
+/* =========================================================
+   PADRÃO DOS CARTÕES (o mesmo do "Confirme sua Reserva")
+   borda clara, cantos 16px, sombra leve, seleção em azul
+========================================================= */
+
+.reservation-summary{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:16px;
+    padding:20px 22px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+}
+
+.reservation-summary h2{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:0 0 10px;
+    font-size:17px;
+    color:#111827;
+}
+
+.summary-item{
+    align-items:baseline;
+    gap:12px;
+    padding:9px 0;
+    border-bottom:1px solid #f1f5f9;
+}
+
+.summary-item strong{
+    font-weight:400;
+    font-size:14px;
+    color:#6b7280;
+}
+
+.summary-item span{
+    font-weight:600;
+    color:#111827;
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+}
+
+.reservation-summary hr{
+    border:0;
+    border-top:1px solid #e5e7eb;
+    margin:4px 0;
+}
+
+.reservation-summary .summary-item.total{
+    margin-top:8px;
+    padding:12px 14px;
+    border:0;
+    border-radius:12px;
+    background:#0d6efd;
+}
+
+.reservation-summary .summary-item.total strong,
+.reservation-summary .summary-item.total span{
+    color:#fff;
+    font-weight:700;
+    font-size:16px;
+}
+
+.horario-card,
+.hora-extra-card{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+    color:#111827;
+    font-weight:600;
+    transition:border-color .15s, background .15s, box-shadow .15s;
+}
+
+.horario-card:hover,
+.hora-extra-card:hover{
+    border-color:#93c5fd;
+    background:#f8fbff;
+    box-shadow:0 4px 14px rgba(13,110,253,.10);
+}
+
+.horario-card.selected,
+.hora-extra-card.selected{
+    background:#0d6efd;
+    border-color:#0d6efd;
+    color:#fff;
+    box-shadow:0 4px 14px rgba(13,110,253,.25);
+}
+
+.horario-card.disabled{
+    background:#f3f4f6;
+    border-style:dashed;
+    color:#9ca3af;
+    box-shadow:none;
+}
+
+.adicional-card{
+    border:1px solid #e5e7eb;
+    border-radius:16px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+}
+
+.adicional-card:hover{
+    border-color:#93c5fd;
+}
+
+.adicional-card.selecionado{
+    border-color:#0d6efd;
+    background:#eff6ff;
+    box-shadow:0 0 0 1px #0d6efd, 0 4px 14px rgba(13,110,253,.15);
+}
+
+.adicional-card.bloqueado:hover{
+    border-color:#e5e7eb;
+}
+
+.adicionais-resumo{
+    background:#f8fafc;
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+}
+
+.termo-cartao{
+    border-radius:16px;
+    padding:18px 20px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+}
+
+@media (max-width:768px){
+    .summary-item span{ text-align:left; }
+    .reservation-summary .summary-item.total span{ text-align:right; }
+    .reservation-summary h2{ font-size:16px; }
+}

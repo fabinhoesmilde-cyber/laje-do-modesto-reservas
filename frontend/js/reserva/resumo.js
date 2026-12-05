@@ -13,11 +13,22 @@ function atualizarResumo() {
 
     const configuracoes = reserva.getConfiguracoes();
 
-    document.getElementById("summary-data").textContent =
-        reserva.getData() || "—";
+    // Data curta ("sáb., 26/12/2026") e horário com o fim da festa.
+    const data = reserva.getData();
+    let dataTexto = data || "—";
+    if (data) {
+        const [ano, mes, dia] = data.split("-").map(Number);
+        dataTexto = new Date(ano, mes - 1, dia).toLocaleDateString("pt-BR", {
+            weekday: "short", day: "2-digit", month: "2-digit", year: "numeric"
+        });
+    }
+    document.getElementById("summary-data").textContent = dataTexto;
 
+    const horario = reserva.getHorario();
     document.getElementById("summary-horario").textContent =
-        reserva.getHorario() || "—";
+        horario && typeof faixaDeHorario === "function"
+            ? faixaDeHorario(horario, resumo.duracao).replace(" (do dia seguinte)", "")
+            : (horario || "—");
 
     document.getElementById("summary-duracao").textContent =
         `${configuracoes.duracaoReserva + reserva.getHorasExtras()} horas`;
