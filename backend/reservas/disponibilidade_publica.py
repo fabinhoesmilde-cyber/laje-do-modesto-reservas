@@ -11,7 +11,10 @@ from rest_framework.throttling import AnonRateThrottle
 
 from dias_bloqueados.models import DiaBloqueado
 
-from .disponibilidade import reservas_que_ocupam_a_agenda
+from .disponibilidade import (
+    pedidos_que_seguram_datas,
+    reservas_que_ocupam_a_agenda,
+)
 
 
 class DisponibilidadeThrottle(AnonRateThrottle):
@@ -40,10 +43,16 @@ def disponibilidade(request):
         data_reserva__gte=hoje
     ).values_list("data_reserva", flat=True)
 
+    pedidas = pedidos_que_seguram_datas().filter(
+        nova_data__gte=hoje
+    ).values_list("nova_data", flat=True)
+
     bloqueadas = DiaBloqueado.objects.filter(
         data__gte=hoje
     ).values_list("data", flat=True)
 
-    datas = sorted({data.isoformat() for data in [*reservadas, *bloqueadas]})
+    datas = sorted({
+        data.isoformat() for data in [*reservadas, *pedidas, *bloqueadas]
+    })
 
     return Response({"datas_indisponiveis": datas})

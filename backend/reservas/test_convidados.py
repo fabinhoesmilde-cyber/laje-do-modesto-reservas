@@ -7,7 +7,7 @@ from rest_framework.authtoken.models import Token
 
 from clientes.models import Cliente
 from configuracao_laje.models import ConfiguracaoReserva
-from reservas.apoio_testes import criar_login_do_cliente
+from reservas.apoio_testes import criar_login_do_cliente, postar_reserva
 from reservas.models import Reserva, StatusReserva
 from reservas.regras import MAX_CONVIDADOS, convidados_validos
 
@@ -68,12 +68,8 @@ class BaseConvidados(TestCase):
         )
 
     def enviar(self, dados, **cabecalho):
-        return self.client.post(
-            "/api/criar-reserva/",
-            dados,
-            content_type="application/json",
-            **cabecalho,
-        )
+        # Sem login no teste, entra com a conta do cliente de corpo_visitante.
+        return postar_reserva(self.client, dados, **cabecalho)
 
 
 class TesteConvidadosNaReserva(BaseConvidados):
@@ -169,7 +165,19 @@ class TesteReservaComCliente(BaseConvidados):
         self.assertEqual(resposta.status_code, 401)
         self.assertEqual(Reserva.objects.count(), 0)
 
-    def test_admin_logado_continua_precisando_dos_dados_do_cliente(self):
+    def test_sem_login_nao_reserva(self):
+        resposta = self.client.post(
+            "/api/criar-reserva/",
+            self.corpo_visitante(convidados=10),
+            content_type="application/json",
+        )
+
+        self.assertEqual(resposta.status_code, 401)
+        self.assertTrue(resposta.json()["login_necessario"])
+        self.assertEqual(Reserva.objects.count(), 0)
+        self.assertFalse(Cliente.objects.filter(cpf="52998224725").exists())
+
+    def test_admin_logado_nao_reserva_por_aqui(self):
         admin = get_user_model().objects.create_user(
             username="chefe",
             password="Senha-De-Teste-2026!",
@@ -182,7 +190,7 @@ class TesteReservaComCliente(BaseConvidados):
             HTTP_AUTHORIZATION=f"Token {token.key}",
         )
 
-        self.assertEqual(resposta.status_code, 400)
+        self.assertEqual(resposta.status_code, 401)
         self.assertEqual(Reserva.objects.count(), 0)
 
     def test_minhas_reservas_mostra_os_convidados(self):

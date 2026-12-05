@@ -16,12 +16,13 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from .auth_views import admin_login
+from .auth_views import admin_login, admin_logout
 
 urlpatterns = [
     path('admin/', admin.site.urls),
 
     path('api/admin-login/', admin_login, name='admin_login'),
+    path('api/admin-logout/', admin_logout, name='admin_logout'),
 
     path('api/', include('clientes.urls')),
     path('api/', include('reservas.urls')),
@@ -29,12 +30,6 @@ urlpatterns = [
     path('api/', include('adicionais.urls')),
     path('api/', include('pagamentos.urls')),
     path('api/', include('users.urls')),
-
-    # App antiga de configurações
-    path(
-        'api/configuracoes/',
-        include('configuracoes.urls')
-    ),
 
     # Valores da reserva
     path(

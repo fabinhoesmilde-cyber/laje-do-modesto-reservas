@@ -2,7 +2,7 @@ import logging
 
 from django.conf import settings
 from rest_framework import status, viewsets
-from rest_framework.authentication import TokenAuthentication
+from config.autenticacao import TokenComValidade
 from rest_framework.decorators import (
     api_view,
     authentication_classes,
@@ -21,11 +21,13 @@ from .serializers import PagamentoSerializer
 logger = logging.getLogger(__name__)
 
 
-class PagamentoViewSet(viewsets.ModelViewSet):
-    queryset = Pagamento.objects.all()
+class PagamentoViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Pagamento.objects.select_related(
+        "reserva__cliente", "reserva__status"
+    )
     serializer_class = PagamentoSerializer
 
-    authentication_classes = [TokenAuthentication]
+    authentication_classes = [TokenComValidade]
     permission_classes = [IsAdminUser]
 
 

@@ -1,15 +1,16 @@
 
 from rest_framework import viewsets
-from rest_framework.authentication import TokenAuthentication
+from config.autenticacao import TokenComValidade
+from historico.registro import RegistraCadastro
 
 from config.permissions import IsAdminUser
 from .models import Cupom
 from .serializers import CupomSerializer
 
 
-class CupomViewSet(viewsets.ModelViewSet):
+class CupomViewSet(RegistraCadastro, viewsets.ModelViewSet):
     queryset = Cupom.objects.all()
     serializer_class = CupomSerializer
 
-    authentication_classes = [TokenAuthentication]
+    authentication_classes = [TokenComValidade]
     permission_classes = [IsAdminUser]

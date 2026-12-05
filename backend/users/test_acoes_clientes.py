@@ -235,12 +235,14 @@ class TesteAlterarPelaConta(BaseAcoes):
 
         self.assertEqual(resposta.status_code, 400)
 
-    def test_campos_ausentes_sao_recusados(self):
+    def test_pedido_sem_nenhuma_mudanca_e_recusado(self):
         reserva = self.criar()
 
-        resposta = self.alterar(reserva, {"nova_data": self.nova_data()})
+        # O que não vem continua como está; sem mudança nenhuma, recusa.
+        resposta = self.alterar(reserva, {})
 
         self.assertEqual(resposta.status_code, 400)
+        self.assertIn("Nenhuma mudança", resposta.json()["erro"])
 
     def test_formato_invalido_da_400(self):
         reserva = self.criar()

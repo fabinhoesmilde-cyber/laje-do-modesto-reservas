@@ -12,6 +12,8 @@ let abaAtual = "proximas";
 
 const NOMES_STATUS = {
     CONFIRMADA: "Confirmada",
+    AGUARDANDO_PAGAMENTO: "Aguardando pagamento",
+    EXPIRADA: "Prazo de pagamento encerrado",
     CANCELADA: "Cancelada",
     CANCELAMENTO_SOLICITADO: "Cancelamento aguardando aprovação",
     ALTERACAO_SOLICITADA: "Alteração aguardando aprovação"
@@ -19,7 +21,7 @@ const NOMES_STATUS = {
 
 function classeDoStatus(status) {
     if (status === "CONFIRMADA") return "st-confirmada";
-    if (status === "CANCELADA") return "st-cancelada";
+    if (status === "CANCELADA" || status === "EXPIRADA") return "st-cancelada";
     return "st-pendente";
 }
 
@@ -97,16 +99,8 @@ function montarCartao(reserva) {
     );
     cartao.append(linhaStatus);
 
-    if (reserva.alteracao_solicitada) {
-        const pedido = reserva.alteracao_solicitada;
-        const hora = pedido.novo_horario_inicio
-            ? ` às ${pedido.novo_horario_inicio}`
-            : "";
-        cartao.append(linha(
-            "Alteração pedida",
-            `${formatarData(pedido.nova_data)}${hora}`
-        ));
-    }
+    // Pedido de alteração (alteracao.js)
+    mostrarPedidoDeAlteracao(cartao, reserva);
 
     if (reserva.taxa_cancelamento !== undefined) {
         cartao.append(linha(
@@ -123,7 +117,7 @@ function montarCartao(reserva) {
         const acoes = criar("div", null, "acoes-reserva");
 
         if (reserva.pode_alterar) {
-            const botao = criar("button", "Alterar data ou horário", "btn-alterar");
+            const botao = criar("button", "Alterar reserva", "btn-alterar");
             botao.type = "button";
             botao.addEventListener("click", () => abrirAlteracao(cartao, reserva));
             acoes.append(botao);
@@ -198,85 +192,6 @@ function abrirCancelamento(cartao, reserva) {
     acoes.append(confirmar, voltar);
     caixa.append(aviso, acoes);
     cartao.append(caixa);
-}
-
-function abrirAlteracao(cartao, reserva) {
-    fecharCaixas(cartao);
-
-    const caixa = criar("div", null, "caixa-acao");
-    caixa.append(criar(
-        "p",
-        "Escolha a nova data e o horário de início. A duração da sua festa " +
-        "é mantida. O pedido depende de aprovação, e o seu horário atual " +
-        "continua reservado até lá."
-    ));
-
-    const form = document.createElement("form");
-
-    const rotuloData = criar("label", "Nova data");
-    const campoData = document.createElement("input");
-    campoData.type = "date";
-    campoData.min = dataDeHoje();
-    campoData.required = true;
-
-    const rotuloHora = criar("label", "Novo horário de início");
-    const campoHora = document.createElement("select");
-    campoHora.required = true;
-    campoHora.className = "campo-select";
-
-    for (let hora = 8; hora <= 21; hora++) {
-        const texto = `${String(hora).padStart(2, "0")}:00`;
-        const opcao = criar("option", texto);
-        opcao.value = texto;
-        campoHora.append(opcao);
-    }
-
-    const aviso = criar("p", null, "msg");
-    const acoes = criar("div", null, "acoes-reserva");
-
-    const enviar = criar("button", "Enviar pedido", "btn-alterar");
-    enviar.type = "submit";
-
-    const voltar = criar("button", "Voltar", "btn-secundario");
-    voltar.type = "button";
-    voltar.addEventListener("click", () => caixa.remove());
-
-    acoes.append(enviar, voltar);
-    form.append(rotuloData, campoData, rotuloHora, campoHora, aviso, acoes);
-    caixa.append(form);
-    cartao.append(caixa);
-
-    form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-
-        enviar.disabled = true;
-        mostrarMensagem(aviso, "Enviando...", "");
-
-        const resultado = await chamarApi(
-            `/cliente/minhas-reservas/${encodeURIComponent(reserva.codigo_reserva)}/alterar/`,
-            {
-                metodo: "POST",
-                autenticado: true,
-                corpo: {
-                    nova_data: campoData.value,
-                    novo_horario_inicio: campoHora.value
-                }
-            }
-        );
-
-        if (!resultado.ok) {
-            enviar.disabled = false;
-            mostrarMensagem(
-                aviso,
-                resultado.dados.erro || "Não foi possível enviar o pedido.",
-                "erro"
-            );
-            return;
-        }
-
-        await carregarReservas();
-        mostrarMensagem(mensagemConta, resultado.dados.mensagem, "ok");
-    });
 }
 
 // ---------- abas e próxima reserva ----------

@@ -19,13 +19,13 @@
             <p>Reserve sua data de forma rápida e segura.</p>
 
             <p id="aviso-visitante" class="aviso-conta" hidden>
-                Já tem conta?
-                <a href="entrar.html?voltar=reservas.html">Entre</a>
-                e reserve sem digitar seus dados de novo.
+                Monte sua reserva. No final, antes de pagar, você entra na
+                sua conta ou cria uma.
             </p>
 
             <p id="aviso-logado" class="aviso-conta" hidden></p>
         </header>
+
 
         <!-- Progresso -->
         <section class="progress-section">
@@ -158,7 +158,7 @@
                     <!-- ETAPA 5 -->
             <section class="step" id="step-cliente">
 
-                    <h2 id="cliente-titulo">👤 Dados do Cliente</h2>
+                    <h2 id="cliente-titulo">👥 Convidados</h2>
 
                 <div id="cliente-logado" class="cliente-logado" hidden></div>
 
@@ -407,6 +407,7 @@
 
     </main>
 
+<script src="../js/config.js"></script>
 <script src="../js/reserva/estado.js"></script>
 <script src="../js/reserva/reserva-service.js"></script>
 <script src="../js/reserva/configuracao-service.js"></script>
@@ -414,7 +415,7 @@
 <script src="../js/reserva/controller.js"></script>
 
 <!-- FullCalendar PRIMEIRO -->
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.18/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.18/index.global.min.js" integrity="sha384-w+/36vzr+9muA3AD1xeLMQQj4GbMTCfzuUVqeZfjlk8S6UXWT5WMKuO8j+lxmtiH" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
 <!-- Depois o calendário -->
 <script src="../js/reserva/calendario.js"></script>
@@ -430,6 +431,7 @@
 <script src="../js/reserva/wizard.js"></script>
 
 <script src="../js/reserva/app.js"></script>
+<script src="../js/reserva/rascunho.js"></script>
 
 <!-- ===========================
      MODAL DE SUCESSO

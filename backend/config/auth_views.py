@@ -1,8 +1,15 @@
 
 from django.contrib.auth import authenticate
-from rest_framework.decorators import api_view
+from rest_framework.decorators import (
+    api_view,
+    authentication_classes,
+    permission_classes,
+)
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.authtoken.models import Token
+
+from config.autenticacao import TokenComValidade, novo_token
+from config.permissions import IsAdminUser
 from rest_framework import status
 from rest_framework.decorators import throttle_classes
 from rest_framework.throttling import AnonRateThrottle
@@ -14,6 +21,8 @@ class AdminLoginThrottle(AnonRateThrottle):
 
 
 @api_view(['POST'])
+@authentication_classes([])
+@permission_classes([AllowAny])
 @throttle_classes([AdminLoginThrottle])
 def admin_login(request):
     username = request.data.get('username')
@@ -37,9 +46,19 @@ def admin_login(request):
             status=status.HTTP_403_FORBIDDEN
         )
 
-    token, created = Token.objects.get_or_create(user=user)
+    # Cada login gera um token novo (o anterior deixa de valer).
+    token = novo_token(user)
 
     return Response({
         'token': token.key,
         'username': user.username
     })
+
+
+@api_view(['POST'])
+@authentication_classes([TokenComValidade])
+@permission_classes([IsAdminUser])
+def admin_logout(request):
+    """Sair do painel: o token é apagado no servidor."""
+    request.auth.delete()
+    return Response({'mensagem': 'Você saiu do painel.'})

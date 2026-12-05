@@ -1,14 +1,14 @@
 import logging
 from decimal import Decimal
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Prefetch
 from config.permissions import IsAdminUser
 
 
 
 
 from rest_framework import viewsets, status
-from rest_framework.decorators import api_view
+from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 
 from rest_framework.decorators import (
@@ -17,7 +17,7 @@ from rest_framework.decorators import (
     throttle_classes,
 )
 from rest_framework.permissions import AllowAny, IsAuthenticated
-from rest_framework.authentication import TokenAuthentication
+from config.autenticacao import TokenComValidade
 from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle
 
 from datetime import datetime, timedelta
@@ -28,12 +28,21 @@ from cupons.models import Cupom
 from pagamentos import mercadopago
 from pagamentos.mercadopago import MercadoPagoNaoConfigurado
 from clientes.models import Cliente
-from clientes.utils import formatar_cpf, somente_digitos
 from adicionais.models import Adicional
 from .models import ReservaAdicional
 from configuracao_laje.models import ConfiguracaoReserva
 
 from .models import StatusReserva, Reserva
+from .emails import agendar_reserva_confirmada
+from .acoes import (
+    ErroDeRegra,
+    devolver_ao_cliente,
+    resumo_devolucao,
+    texto_da_devolucao,
+)
+from . import alteracao
+from historico.models import Registro
+from historico.registro import data_e_hora, dinheiro, registrar
 from .serializers import StatusReservaSerializer, ReservaSerializer
 from .disponibilidade import (
     existe_conflito,
@@ -54,6 +63,7 @@ from .regras import (
     convidados_validos,
     horario_inicio_valido,
     horas_extras_maximas,
+    texto_faixa_de_inicio,
 )
 
 logger = logging.getLogger(__name__)
@@ -81,79 +91,53 @@ class CriarReservaThrottle(SimpleRateThrottle):
         }
 
 
-class StatusReservaViewSet(viewsets.ModelViewSet):
+# Reservas, pagamentos e status só se leem pela API. Toda mudança passa
+# pelas ações (aprovar, rejeitar, cancelar, nova reserva...), que conferem
+# as regras e gravam o histórico.
+class StatusReservaViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = StatusReserva.objects.all()
     serializer_class = StatusReservaSerializer
-    authentication_classes = [TokenAuthentication]
+    authentication_classes = [TokenComValidade]
     permission_classes = [IsAdminUser]
 
 
-class ReservaViewSet(viewsets.ModelViewSet):
-    queryset = Reserva.objects.all()
-    serializer_class = ReservaSerializer
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsAdminUser]
-
-class ConsultaReservaThrottle(AnonRateThrottle):
-    """
-    Limita as consultas por CPF e código por endereço (IP). Sem isso, alguém
-    poderia testar milhares de combinações para descobrir reservas alheias.
-    """
-    scope = 'consulta_reserva'
-    rate = '30/hour'
-
-
-@api_view(['POST'])
-@authentication_classes([])
-@permission_classes([AllowAny])
-@throttle_classes([ConsultaReservaThrottle])
-def consultar_reserva(request):
-    dados = request.data
-    cpf = dados.get('cpf') if isinstance(dados, dict) else None
-    codigo_reserva = (
-        dados.get('codigo_reserva') if isinstance(dados, dict) else None
+class ReservaViewSet(viewsets.ReadOnlyModelViewSet):
+    # Tudo o que o serializer mostra vem em poucas consultas, não importa
+    # quantas reservas existam.
+    queryset = Reserva.objects.select_related(
+        "cliente", "status", "cupom"
+    ).prefetch_related(
+        Prefetch(
+            "reservaadicional_set",
+            queryset=ReservaAdicional.objects.select_related("adicional"),
+        ),
+        "pedidos_alteracao",
+        "pagamento_set",
     )
+    serializer_class = ReservaSerializer
+    authentication_classes = [TokenComValidade]
+    permission_classes = [IsAdminUser]
 
-    if not cpf or not codigo_reserva:
-        return Response(
-            {'erro': 'CPF e código da reserva são obrigatórios.'},
-            status=status.HTTP_400_BAD_REQUEST
-        )
+    @action(detail=True, methods=["get"])
+    def historico(self, request, pk=None):
+        reserva = self.get_object()
+        registros = reserva.historico.order_by("-criado_em", "-id")
 
-    # Só texto: números, listas ou objetos no lugar do CPF/código são recusados
-    if not isinstance(cpf, str) or not isinstance(codigo_reserva, str):
-        return Response(
-            {'erro': 'CPF e código da reserva inválidos.'},
-            status=status.HTTP_400_BAD_REQUEST
-        )
-
-    digitos = somente_digitos(cpf)
-
-    # O CPF pode estar gravado com ou sem pontuação
-    reserva = Reserva.objects.filter(
-        cliente__cpf__in=[formatar_cpf(digitos), digitos],
-        codigo_reserva=codigo_reserva.strip()
-    ).first() if len(digitos) == 11 else None
-
-    # Mesma resposta para CPF errado, código errado ou reserva de outra pessoa
-    if not reserva:
-        return Response(
-            {'erro': 'Reserva não encontrada.'},
-            status=status.HTTP_404_NOT_FOUND
-        )
-
-    return Response({
-        'codigo_reserva': reserva.codigo_reserva,
-        'data_reserva': reserva.data_reserva,
-        'hora_inicio': reserva.hora_inicio,
-        'hora_fim': reserva.hora_fim,
-        'status': reserva.status.nome,
-    })
-
+        return Response([
+            {
+                "quando": registro.criado_em,
+                "acao": registro.acao,
+                "titulo": registro.get_acao_display(),
+                "origem": registro.origem,
+                "quem": registro.usuario_nome or registro.get_origem_display(),
+                "descricao": registro.descricao,
+            }
+            for registro in registros
+        ])
 
 
 @api_view(['POST'])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsAdminUser])
 @transaction.atomic
 def aprovar_alteracao(request):
@@ -165,7 +149,7 @@ def aprovar_alteracao(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    reserva = Reserva.objects.filter(
+    reserva = Reserva.objects.select_for_update().filter(
         codigo_reserva=codigo_reserva
     ).first()
 
@@ -174,6 +158,42 @@ def aprovar_alteracao(request):
             {'erro': 'Reserva não encontrada.'},
             status=status.HTTP_404_NOT_FOUND
         )
+
+    pedido = alteracao.pedido_pendente(reserva)
+
+    if pedido is not None and reserva.status.nome == 'ALTERACAO_SOLICITADA':
+        try:
+            devolucao = alteracao.aprovar(reserva, pedido)
+        except ErroDeRegra as erro:
+            transaction.set_rollback(True)
+            return Response({'erro': erro.mensagem}, status=erro.codigo)
+
+        resposta = {
+            'mensagem': 'Alteração aprovada com sucesso.',
+            'codigo_reserva': reserva.codigo_reserva,
+            'status': reserva.status.nome,
+            'valor_total': str(reserva.valor_total),
+        }
+
+        if devolucao is not None:
+            resposta['devolucao'] = resumo_devolucao(devolucao)
+
+            if devolucao['manual'] > 0:
+                resposta['mensagem'] += (
+                    f" Devolva manualmente R$ {devolucao['manual']} "
+                    'ao cliente.'
+                )
+
+        texto = f"Alteração aprovada. {alteracao.resumo_do_pedido(pedido)}"
+        if devolucao is not None:
+            texto += " " + texto_da_devolucao(devolucao)
+        registrar(
+            Registro.ALTERACAO_APROVADA, texto,
+            reserva=reserva, usuario=request.user,
+        )
+
+        alteracao.agendar_email_decisao(reserva, pedido)
+        return Response(resposta)
 
     # Só dá para aprovar uma alteração que foi solicitada
     if (
@@ -237,6 +257,12 @@ def aprovar_alteracao(request):
     reserva.status = status_confirmada
     reserva.save()
 
+    registrar(
+        Registro.ALTERACAO_APROVADA,
+        f"Alteração aprovada. Nova data: {data_e_hora(nova_data, novo_inicio)}.",
+        reserva=reserva, usuario=request.user,
+    )
+
     return Response({
         'mensagem': 'Alteração aprovada com sucesso.',
         'codigo_reserva': reserva.codigo_reserva,
@@ -244,8 +270,9 @@ def aprovar_alteracao(request):
     })
 
 @api_view(['POST'])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsAdminUser])
+@transaction.atomic
 def rejeitar_alteracao(request):
     codigo_reserva = request.data.get('codigo_reserva')
 
@@ -255,7 +282,7 @@ def rejeitar_alteracao(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    reserva = Reserva.objects.filter(
+    reserva = Reserva.objects.select_for_update().filter(
         codigo_reserva=codigo_reserva
     ).first()
 
@@ -271,6 +298,39 @@ def rejeitar_alteracao(request):
             {'erro': 'Esta reserva não possui alteração solicitada.'},
             status=status.HTTP_400_BAD_REQUEST
         )
+
+    pedido = alteracao.pedido_pendente(reserva)
+
+    if pedido is not None:
+        try:
+            devolvido = alteracao.rejeitar(reserva, pedido)
+        except ErroDeRegra as erro:
+            transaction.set_rollback(True)
+            return Response({'erro': erro.mensagem}, status=erro.codigo)
+
+        mensagem = 'Alteração rejeitada com sucesso.'
+
+        if devolvido > 0:
+            mensagem += (
+                f' A diferença de R$ {devolvido} foi devolvida ao cliente '
+                'pelo Mercado Pago.'
+            )
+
+        texto = f"Alteração rejeitada. {alteracao.resumo_do_pedido(pedido)}"
+        if devolvido > 0:
+            texto += f" Diferença de {dinheiro(devolvido)} devolvida pelo Mercado Pago."
+        registrar(
+            Registro.ALTERACAO_REJEITADA, texto,
+            reserva=reserva, usuario=request.user,
+        )
+
+        alteracao.agendar_email_decisao(reserva, pedido)
+        return Response({
+            'mensagem': mensagem,
+            'codigo_reserva': reserva.codigo_reserva,
+            'status': reserva.status.nome,
+            'diferenca_devolvida': str(devolvido),
+        })
 
     status_confirmada = StatusReserva.objects.filter(
         nome='CONFIRMADA'
@@ -289,6 +349,11 @@ def rejeitar_alteracao(request):
     reserva.status = status_confirmada
     reserva.save()
 
+    registrar(
+        Registro.ALTERACAO_REJEITADA, "Alteração rejeitada.",
+        reserva=reserva, usuario=request.user,
+    )
+
     return Response({
         'mensagem': 'Alteração rejeitada com sucesso.',
         'codigo_reserva': reserva.codigo_reserva,
@@ -296,8 +361,9 @@ def rejeitar_alteracao(request):
     })
 
 @api_view(['POST'])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsAdminUser])
+@transaction.atomic
 def aprovar_cancelamento(request):
     codigo_reserva = request.data.get('codigo_reserva')
 
@@ -344,20 +410,45 @@ def aprovar_cancelamento(request):
         reserva.taxa_cancelamento = calculo['taxa']
         reserva.valor_reembolso = calculo['reembolso']
 
+    # Devolve pelo Mercado Pago antes de gravar: se falhar, nada muda.
+    try:
+        devolucao = devolver_ao_cliente(
+            reserva, reserva.valor_reembolso, f'cancelamento:{reserva.id}'
+        )
+    except ErroDeRegra as erro:
+        return Response({'erro': erro.mensagem}, status=erro.codigo)
+
+    alteracao.cancelar_pedidos_da_reserva(reserva)
     reserva.status = status_cancelada
     reserva.cancelado_em = timezone.now()
     reserva.save()
 
+    registrar(
+        Registro.CANCELAMENTO_APROVADO,
+        f"Cancelamento aprovado. Taxa de {dinheiro(reserva.taxa_cancelamento)}. "
+        + texto_da_devolucao(devolucao),
+        reserva=reserva, usuario=request.user,
+    )
+
+    mensagem = 'Cancelamento aprovado com sucesso.'
+
+    if devolucao['manual'] > 0:
+        mensagem += (
+            f' Atenção: R$ {devolucao["manual"]} não foram pagos pelo '
+            'Mercado Pago e precisam ser devolvidos manualmente.'
+        )
+
     return Response({
-        'mensagem': 'Cancelamento aprovado com sucesso.',
+        'mensagem': mensagem,
         'codigo_reserva': reserva.codigo_reserva,
         'status': reserva.status.nome,
         'taxa_cancelamento': str(reserva.taxa_cancelamento),
         'valor_reembolso': str(reserva.valor_reembolso),
+        'devolucao': resumo_devolucao(devolucao),
     })
 
 @api_view(['POST'])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsAdminUser])
 def rejeitar_cancelamento(request):
     codigo_reserva = request.data.get('codigo_reserva')
@@ -404,6 +495,12 @@ def rejeitar_cancelamento(request):
     reserva.status = status_confirmada
     reserva.save()
 
+    registrar(
+        Registro.CANCELAMENTO_REJEITADO,
+        "Cancelamento rejeitado. A reserva continua confirmada.",
+        reserva=reserva, usuario=request.user,
+    )
+
     return Response({
         'mensagem': 'Cancelamento rejeitado com sucesso.',
         'codigo_reserva': reserva.codigo_reserva,
@@ -411,7 +508,16 @@ def rejeitar_cancelamento(request):
     })
 
 
+class ValidarCupomThrottle(AnonRateThrottle):
+    """Sem limite, daria para descobrir cupons testando códigos."""
+    scope = 'validar_cupom'
+    rate = '30/hour'
+
+
 @api_view(['POST'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([ValidarCupomThrottle])
 def validar_cupom(request):
     codigo_cupom = request.data.get("cupom_codigo")
     subtotal_recebido = request.data.get("subtotal")
@@ -468,17 +574,18 @@ def validar_cupom(request):
 
 
 @api_view(['POST'])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([AllowAny])
 @throttle_classes([CriarReservaThrottle])
 @transaction.atomic
 def criar_reserva(request):
     dados = request.data
 
-    # Cliente logado: a reserva vai para a conta dele e o site não precisa
-    # pedir nome, CPF, telefone e e-mail de novo. Sem login (visitante),
-    # esses dados continuam obrigatórios. Admin (equipe) é tratado como
-    # visitante aqui.
+    # Só quem tem conta pode reservar. A conta só existe depois que o
+    # cliente confirma o e-mail pelo link do cadastro, então toda reserva
+    # fica ligada a um e-mail verificado. Nome, CPF, telefone e e-mail vêm
+    # da conta, nunca do corpo da requisição. Admin (equipe) não reserva
+    # por aqui.
     cliente_logado = None
     usuario = request.user
 
@@ -490,15 +597,18 @@ def criar_reserva(request):
     ):
         cliente_logado = Cliente.objects.filter(user=usuario).first()
 
+    if cliente_logado is None:
+        return Response(
+            {
+                "erro": "Entre na sua conta para fazer uma reserva.",
+                "login_necessario": True,
+            },
+            status=status.HTTP_401_UNAUTHORIZED
+        )
+
     try:
         # 1. Validar os dados básicos
-        if cliente_logado:
-            campos_obrigatorios = ["data", "hora_inicio"]
-        else:
-            campos_obrigatorios = [
-                "cpf", "nome", "telefone", "email",
-                "data", "hora_inicio"
-            ]
+        campos_obrigatorios = ["data", "hora_inicio"]
 
         for campo in campos_obrigatorios:
             if not dados.get(campo):
@@ -541,7 +651,7 @@ def criar_reserva(request):
         # O início precisa ser um dos horários oferecidos pelo site
         if not horario_inicio_valido(hora_inicio):
             return Response(
-                {"erro": "Horário de início inválido. Escolha uma hora cheia entre 08:00 e 21:00."},
+                {"erro": "Horário de início inválido. " + texto_faixa_de_inicio()},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -559,7 +669,7 @@ def criar_reserva(request):
         # Se nem as 8 horas base cabem, o horário de início é inválido
         if max_horas_extras < 0:
             return Response(
-                {"erro": "Horário de início inválido: a festa passaria das 05:00."},
+                {"erro": "Horário de início inválido: a festa passaria do horário limite."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -659,15 +769,11 @@ def criar_reserva(request):
         online = pagamento_online_ativo()
 
         if online:
-            cliente_existente = cliente_logado or Cliente.objects.filter(
-                cpf=dados["cpf"]
-            ).first()
+            pendente = pendente_valida_do_cliente(cliente_logado)
 
-            pendente = pendente_valida_do_cliente(cliente_existente)
-
-            if pendente and cliente_logado:
-                # Cliente logado: devolve a reserva pendente dele mesmo,
-                # com o mesmo link, em vez de criar outra.
+            if pendente:
+                # Devolve a reserva pendente do próprio cliente, com o
+                # mesmo link, em vez de criar outra.
                 return Response({
                     "sucesso": True,
                     "reaproveitada": True,
@@ -681,20 +787,6 @@ def criar_reserva(request):
                         "valor_total": str(pendente.valor_total),
                     },
                 }, status=status.HTTP_200_OK)
-
-            if pendente:
-                # Visitante: não devolvemos dados da reserva de outra
-                # pessoa (o CPF pode ter sido digitado por qualquer um).
-                return Response(
-                    {
-                        "erro": (
-                            "Já existe uma reserva aguardando pagamento "
-                            "para estes dados. Conclua o pagamento ou "
-                            "aguarde 30 minutos para tentar de novo."
-                        )
-                    },
-                    status=status.HTTP_400_BAD_REQUEST
-                )
 
         # Só passa pelo Mercado Pago quando há valor a cobrar
         exige_pagamento = online and valor_total > 0
@@ -732,19 +824,7 @@ def criar_reserva(request):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-        # Cliente logado usa o próprio cadastro; visitante é buscado
-        # (ou cadastrado) pelo CPF.
-        if cliente_logado:
-            cliente = cliente_logado
-        else:
-            cliente, _ = Cliente.objects.get_or_create(
-                cpf=dados["cpf"],
-                defaults={
-                    "nome": dados["nome"],
-                    "telefone": dados["telefone"],
-                    "email": dados["email"]
-                }
-            )
+        cliente = cliente_logado
 
         # 8. Criar a reserva com os valores calculados no servidor
         reserva = Reserva.objects.create(
@@ -823,6 +903,20 @@ def criar_reserva(request):
             reserva.save(
                 update_fields=["pagamento_order_id", "pagamento_link"]
             )
+
+        # Sem pagamento online (ou valor zero) a reserva já nasce
+        # confirmada: o e-mail de confirmação sai agora.
+        if not exige_pagamento:
+            agendar_reserva_confirmada(reserva)
+
+        registrar(
+            Registro.RESERVA_CRIADA,
+            f"Reserva criada pelo cliente para {data_e_hora(data, hora_inicio)}, "
+            f"no valor de {dinheiro(valor_total)}. "
+            + ("Aguardando pagamento." if exige_pagamento else "Confirmada."),
+            reserva=reserva,
+            usuario=request.user,
+        )
 
         # 12. Retornar os valores calculados
         return Response({

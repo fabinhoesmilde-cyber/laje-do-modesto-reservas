@@ -21,7 +21,11 @@ class ReservaService {
 
         const horaInicio = parseInt(horario.split(":")[0], 10);
         const horaFim = horaInicio + 8;
-        const limite = 29;
+
+        // Fim máximo no dia seguinte (padrão 05:00 = 24 + 5)
+        const config = window.configHorarios || {};
+        const horaLimite = parseInt(String(config.hora_limite_fim || "05:00").split(":")[0], 10);
+        const limite = 24 + (Number.isNaN(horaLimite) ? 5 : horaLimite);
 
         return Math.max(0, limite - horaFim);
     }

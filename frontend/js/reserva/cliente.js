@@ -14,6 +14,10 @@ class Cliente {
         this.camposPessoais = document.getElementById("cliente-campos-pessoais");
         this.blocoLogado = document.getElementById("cliente-logado");
 
+        // Nome, CPF, telefone e e-mail vêm sempre da conta: o formulário
+        // só pede a quantidade de convidados.
+        if (this.camposPessoais) this.camposPessoais.hidden = true;
+
         this.nome = document.getElementById("cliente-nome");
         this.cpf = document.getElementById("cliente-cpf");
         this.telefone = document.getElementById("cliente-telefone");
@@ -198,24 +202,6 @@ class Cliente {
     validar() {
 
         const erros = [];
-
-        if (!this.conta) {
-
-            if (this.nome.value.trim().length < 3)
-                erros.push("Nome deve possuir pelo menos 3 caracteres.");
-
-            if (!this.validarCPF(this.cpf.value))
-                erros.push("CPF inválido.");
-
-            if (!this.validarEmail(this.email.value))
-                erros.push("E-mail inválido.");
-
-            const telefone = this.telefone.value.replace(/\D/g, "");
-
-            if (telefone.length < 10)
-                erros.push("Telefone inválido.");
-
-        }
 
         const quantidade = Number(this.convidados.value);
 

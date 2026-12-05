@@ -12,6 +12,8 @@
     <link
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css"
+        integrity="sha512-5Hs3dF2AEPkpNAR7UiOHba+lRSJNeM2ECkwxUIxC1Q/FLycGTbNapWXB4tP889k5T5Ju8fs4b1P5z/iB4nMfSQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"
     >
 
 </head>
@@ -35,7 +37,11 @@
 
             <a href="#" onclick="abrirModalClientes(); return false;"><i class="fa-solid fa-users"></i> Clientes</a>
 
-            <a href="#"><i class="fa-solid fa-chart-column"></i> Relatórios</a>
+            <a href="#" onclick="abrirPagamentos(); return false;"><i class="fa-solid fa-credit-card"></i> Pagamentos</a>
+
+            <a href="#" onclick="abrirRelatorios(); return false;"><i class="fa-solid fa-chart-column"></i> Relatórios</a>
+
+            <a href="#" onclick="abrirHistorico(); return false;"><i class="fa-solid fa-clock-rotate-left"></i> Histórico</a>
 
             <a href="#" onclick="abrirConfiguracoes(); return false;"><i class="fa-solid fa-gear"></i> Configurações</a>
 
@@ -71,7 +77,7 @@
 
             <div class="acoes-topo">
 
-                <button class="btn-nova-reserva">
+                <button class="btn-nova-reserva" type="button" onclick="abrirNovaReserva()">
 
                     <i class="fa-solid fa-plus"></i>
 
@@ -83,58 +89,46 @@
 
         </header>
 
-        <!-- DASHBOARD -->
+        <!-- INDICADORES -->
 
-        <section class="dashboard-admin">
+        <section class="dashboard-admin" aria-label="Indicadores">
 
-            <div class="dashboard-card" data-status="TODAS">
-
+            <div class="dashboard-card" data-ir="proximas" role="button" tabindex="0">
                 <i class="fa-solid fa-calendar-days"></i>
-
-                <span>Total Reservas</span>
-
-                <strong id="totalReservas">0</strong>
-
+                <span>Próximas reservas</span>
+                <strong id="indProximas">0</strong>
             </div>
 
-            <div class="dashboard-card" data-status="CONFIRMADA">
-
-                <i class="fa-solid fa-circle-check"></i>
-
-                <span>Confirmadas</span>
-
-                <strong id="totalConfirmadas">0</strong>
-
+            <div class="dashboard-card card-receita">
+                <i class="fa-solid fa-sack-dollar"></i>
+                <span>Recebido no mês</span>
+                <strong id="indReceita">R$ 0,00</strong>
+                <small id="indReceitaMes" class="dashboard-detalhe"></small>
             </div>
 
-            <div class="dashboard-card" data-status="CANCELADA">
-
-                <i class="fa-solid fa-ban"></i>
-
-                <span>Canceladas</span>
-
-                <strong id="totalCanceladas">0</strong>
-
-            </div>
-
-            <div class="dashboard-card" data-status="ALTERACAO_SOLICITADA">
-
+            <div class="dashboard-card" data-ir="proximas:ALTERACAO_SOLICITADA" data-contador="indAlteracoes" role="button" tabindex="0">
                 <i class="fa-solid fa-arrows-rotate"></i>
-
-                <span>Alterações</span>
-
-                <strong id="totalAlteracoes">0</strong>
-
+                <span>Pedidos de alteração</span>
+                <strong id="indAlteracoes">0</strong>
             </div>
 
-            <div class="dashboard-card" data-status="CANCELAMENTO_SOLICITADO">
-
+            <div class="dashboard-card" data-ir="proximas:CANCELAMENTO_SOLICITADO" data-contador="indCancelamentos" role="button" tabindex="0">
                 <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Pedidos de cancelamento</span>
+                <strong id="indCancelamentos">0</strong>
+            </div>
 
-                <span>Cancelamentos</span>
+            <div class="dashboard-card" data-ir="proximas:AGUARDANDO_PAGAMENTO" role="button" tabindex="0">
+                <i class="fa-solid fa-hourglass-half"></i>
+                <span>Aguardando pagamento</span>
+                <strong id="indAguardando">0</strong>
+            </div>
 
-                <strong id="totalCancelamentos">0</strong>
-
+            <div class="dashboard-card" data-ir="devolucoes" data-contador="indDevolucoes" role="button" tabindex="0">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+                <span>Devoluções pendentes</span>
+                <strong id="indDevolucoes">0</strong>
+                <small id="indDevolucoesValor" class="dashboard-detalhe"></small>
             </div>
 
         </section>
@@ -167,7 +161,7 @@
                     <i class="fa-solid fa-calendar-xmark"></i>
 
                     <p>
-                        Carregando próxima reserva...
+                        Carregando...
                     </p>
 
                 </div>
@@ -182,7 +176,7 @@
 
             <h2>Reservas</h2>
 
-            <p>Gerencie todas as reservas cadastradas.</p>
+            <p>Na frente ficam só as reservas que ainda vão acontecer, da mais próxima para a mais distante.</p>
 
         </div>
 
@@ -193,7 +187,8 @@
             <input
                 type="text"
                 id="campoBuscaReserva"
-                placeholder="Buscar por código da reserva..."
+                placeholder="Buscar por código ou nome do cliente..."
+                aria-label="Buscar reserva por código ou nome do cliente"
             >
 
             <button onclick="buscarReservaPorCodigo()">
@@ -214,26 +209,45 @@
 
         <section id="reservas" class="lista-reservas">
 
-            <div class="filtros-status">
+            <div class="abas-lista" role="tablist" aria-label="Reservas">
 
-                <button class="filtro ativo" data-status="TODAS">
+                <button class="aba-reservas ativo" type="button" role="tab" data-aba="proximas" aria-selected="true">
+                    <i class="fa-solid fa-calendar-day"></i> Próximas
+                    <span class="aba-conta">0</span>
+                </button>
+
+                <button class="aba-reservas" type="button" role="tab" data-aba="realizadas" aria-selected="false">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Já realizadas
+                    <span class="aba-conta">0</span>
+                </button>
+
+                <button class="aba-reservas" type="button" role="tab" data-aba="canceladas" aria-selected="false">
+                    <i class="fa-solid fa-ban"></i> Canceladas e expiradas
+                    <span class="aba-conta">0</span>
+                </button>
+
+            </div>
+
+            <div class="filtros-status" id="filtrosProximas">
+
+                <button class="filtro ativo" type="button" data-status="TODAS">
                     Todas
                 </button>
 
-                <button class="filtro" data-status="CONFIRMADA">
+                <button class="filtro" type="button" data-status="CONFIRMADA">
                     Confirmadas
                 </button>
 
-                <button class="filtro" data-status="ALTERACAO_SOLICITADA">
+                <button class="filtro" type="button" data-status="ALTERACAO_SOLICITADA">
                     Alterações
                 </button>
 
-                <button class="filtro" data-status="CANCELAMENTO_SOLICITADO">
+                <button class="filtro" type="button" data-status="CANCELAMENTO_SOLICITADO">
                     Cancelamentos
                 </button>
 
-                <button class="filtro" data-status="CANCELADA">
-                    Canceladas
+                <button class="filtro" type="button" data-status="AGUARDANDO_PAGAMENTO">
+                    Aguardando pagamento
                 </button>
 
             </div>
@@ -323,6 +337,18 @@
 
 </div>
 
+<div id="modalPainel" class="modal">
+
+    <div class="modal-conteudo modal-painel">
+
+        <span class="fechar" onclick="fecharModalPainel()">&times;</span>
+
+        <div id="conteudoPainel"></div>
+
+    </div>
+
+</div>
+
 <div id="modalConfiguracoes" class="modal">
 
     <div class="modal-conteudo modal-configuracoes">
@@ -379,7 +405,7 @@
                 </div>
             </button>
 
-                <button class="card-configuracao">
+                <button class="card-configuracao" onclick="abrirHorarios()">
                     <i class="fa-solid fa-clock"></i>
 
                     <div>
@@ -434,8 +460,12 @@
 
 </div>
 
+<script src="../js/config.js"></script>
+<script src="../js/avisos.js"></script>
 <script src="../js/admin.js"></script>
 <script src="../js/modal-reserva.js"></script>
+<script src="../js/admin-extra.js"></script>
+<script src="../js/admin-gestao.js"></script>
 
 </body>
 

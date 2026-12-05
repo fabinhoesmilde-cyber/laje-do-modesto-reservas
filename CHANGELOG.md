@@ -4,6 +4,35 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Revisão geral (etapas 1 a 7)
+
+## Segurança e regras
+
+* Login com prazo de validade (administrador 12 horas, cliente 7 dias) e
+  "Sair" que invalida o token no servidor.
+* Reservas e pagamentos só mudam pelas ações com regra (sem edição "por fora").
+* Histórico de tudo o que acontece, com quem fez.
+* Rota pública de consulta por CPF e código removida.
+
+## Painel
+
+* Reservas por vir na frente; já realizadas e canceladas separadas por mês.
+* Indicadores do mês, ficha do cliente, devoluções pendentes, histórico e
+  exportação CSV.
+* Cancelar e editar reserva pelo painel.
+* Avisos no lugar das caixas do navegador e ajustes para celular.
+
+## Produção
+
+* Configurações de HTTPS, CORS, CSRF, cache e logs pelo `.env`
+  (modelo em `backend/.env.example`).
+* PostgreSQL pelo `.env`, com guia de migração dos dados.
+* Comando `tarefas_periodicas`: confere pagamentos pendentes no Mercado Pago
+  e expira reservas vencidas.
+* Documentação atualizada (API, deploy, roadmap, README).
+
+---
+
 # Versão 1.0
 
 ## Backend

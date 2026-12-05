@@ -4,7 +4,7 @@
 // ======================================
 
 const CHAVE_TOKEN_CLIENTE = "clienteToken";
-const API_CLIENTE = "http://127.0.0.1:8000/api/cliente";
+const API_CLIENTE = `${API_URL}/cliente`;
 
 function lerTokenCliente() {
     try {
@@ -42,11 +42,30 @@ async function sairDaConta() {
 
 }
 
+// Sem login a pessoa monta a reserva normalmente; o login (ou a criação
+// da conta) acontece no fim, antes do pagamento (ver rascunho.js).
 function mostrarComoVisitante() {
 
     const aviso = document.getElementById("aviso-visitante");
 
     if (aviso) aviso.hidden = false;
+
+    const bloco = document.getElementById("cliente-logado");
+
+    if (bloco) {
+
+        const titulo = document.createElement("strong");
+        titulo.textContent = "Seus dados vêm da sua conta";
+
+        const texto = document.createElement("span");
+        texto.textContent =
+            "No final, antes do pagamento, você entra na sua conta " +
+            "(ou cria uma em um minuto).";
+
+        bloco.replaceChildren(titulo, texto);
+        bloco.hidden = false;
+
+    }
 
 }
 
@@ -125,4 +144,5 @@ async function iniciarContaLogada() {
 
 }
 
-iniciarContaLogada();
+// rascunho.js espera saber se a pessoa está logada
+window.contaPronta = iniciarContaLogada();

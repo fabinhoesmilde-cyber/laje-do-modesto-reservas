@@ -1,4 +1,3 @@
-const API_URL = "http://127.0.0.1:8000/api";
 const adminToken = localStorage.getItem("adminToken");
 
 if (!adminToken) {
@@ -15,9 +14,16 @@ async function carregarReservas() {
             headers: { "Authorization": `Token ${adminToken || ""}` }
         });
 
-        reservas = await resposta.json();
+        // Login vencido (12 horas) ou encerrado
+        if (resposta.status === 401) {
+            localStorage.removeItem("adminToken");
+            localStorage.removeItem("adminUsername");
+            alert("Sua sessão expirou. Entre novamente.");
+            window.location.href = "admin-login.html";
+            return;
+        }
 
-        console.log(reservas);
+        reservas = await resposta.json();
 
     } catch (erro) {
 

@@ -9,7 +9,27 @@ const AVISOS = {
     "conta-criada": "Conta criada com sucesso! Entre com o seu e-mail e a senha que você escolheu."
 };
 
+function temReservaEmAndamento() {
+    try {
+        const rascunho = JSON.parse(localStorage.getItem("reservaRascunho"));
+        return Boolean(
+            rascunho &&
+            rascunho.data &&
+            Date.now() - Number(rascunho.salvoEm || 0) < 3 * 60 * 60 * 1000
+        );
+    } catch (erro) {
+        return false;
+    }
+}
+
 const avisoDaUrl = new URLSearchParams(window.location.search).get("aviso");
+
+if (!avisoDaUrl && temReservaEmAndamento()) {
+    avisoEntrar.textContent =
+        "Sua reserva está guardada. Entre na sua conta para ir ao pagamento. " +
+        "Ainda não tem conta? Clique em Criar conta: depois de confirmar o e-mail, é só entrar aqui.";
+    avisoEntrar.hidden = false;
+}
 
 if (avisoDaUrl && AVISOS[avisoDaUrl]) {
     avisoEntrar.textContent = AVISOS[avisoDaUrl];
@@ -43,7 +63,14 @@ formEntrar.addEventListener("submit", async function (event) {
 
     guardarToken(resultado.dados.token);
 
-    // Quem veio da tela de reserva volta para ela depois do login.
+    // Quem montou uma reserva antes de entrar volta para ela e segue
+    // direto para o pagamento (ver reserva/rascunho.js). Vale também para
+    // quem acabou de criar a conta pelo link do e-mail.
+    if (temReservaEmAndamento()) {
+        window.location.href = "reservas.html?continuar=1";
+        return;
+    }
+
     const voltar = new URLSearchParams(window.location.search).get("voltar");
 
     window.location.href =

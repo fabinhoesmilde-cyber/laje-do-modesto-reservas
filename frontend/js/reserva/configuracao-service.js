@@ -3,7 +3,7 @@ class ConfiguracaoService {
     async carregarConfiguracoes() {
 
         const resposta = await fetch(
-            "http://127.0.0.1:8000/api/configuracao-laje/reserva/"
+            `${API_URL}/configuracao-laje/reserva/`
         );
 
         if (!resposta.ok) {

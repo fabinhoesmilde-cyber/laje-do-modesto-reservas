@@ -10,7 +10,7 @@ from clientes.models import Cliente
 from configuracao_laje.models import ConfiguracaoReserva
 from cupons.models import Cupom
 from pagamentos.mercadopago import MercadoPagoErro, MercadoPagoNaoConfigurado
-from reservas.apoio_testes import criar_login_do_cliente
+from reservas.apoio_testes import criar_login_do_cliente, postar_reserva
 from reservas.models import Reserva, ReservaAdicional, StatusReserva
 from reservas.views import CriarReservaThrottle
 
@@ -49,11 +49,9 @@ class BasePagamento(TestCase):
         return corpo
 
     def reservar(self, cabecalho=None, **alteracoes):
-        return self.client.post(
-            "/api/criar-reserva/",
-            self.dados(**alteracoes),
-            content_type="application/json",
-            **(cabecalho or {}),
+        # Sem cabecalho, entra com a conta do cliente descrito em dados().
+        return postar_reserva(
+            self.client, self.dados(**alteracoes), **(cabecalho or {})
         )
 
     def criar_cupom(self, valor, tipo="fixo", codigo="PAGAMENTO"):
@@ -159,7 +157,6 @@ class TesteReservaComPagamentoOnline(BasePagamento):
         self.assertEqual(resposta.status_code, 502)
         self.assertEqual(Reserva.objects.count(), 0)
         self.assertEqual(ReservaAdicional.objects.count(), 0)
-        self.assertEqual(Cliente.objects.count(), 0)
 
         cupom.refresh_from_db()
         self.assertEqual(cupom.uso_atual, 0)
@@ -221,22 +218,50 @@ class TesteReservaComPagamentoOnline(BasePagamento):
 @override_settings(PAGAMENTO_ONLINE_ATIVO=True)
 class TesteUmaPendentePorPessoa(BasePagamento):
     @patch("pagamentos.mercadopago.criar_order", return_value=ORDER)
-    def test_visitante_com_pendente_nao_recebe_dados_da_reserva(
+    def test_sem_login_nao_cria_reserva_nem_cobranca(self, criar_order):
+        resposta = self.client.post(
+            "/api/criar-reserva/",
+            self.dados(),
+            content_type="application/json",
+        )
+
+        self.assertEqual(resposta.status_code, 401)
+        self.assertTrue(resposta.json()["login_necessario"])
+        self.assertEqual(Reserva.objects.count(), 0)
+        criar_order.assert_not_called()
+
+    @patch("pagamentos.mercadopago.criar_order", return_value=ORDER)
+    def test_outra_pessoa_com_o_mesmo_cpf_no_corpo_nao_ve_a_pendente(
         self, criar_order
     ):
         primeira = self.reservar()
         self.assertEqual(primeira.status_code, 201)
 
-        segunda = self.reservar(data=(self.data + timedelta(days=3)).isoformat())
+        # Outra conta mandando o CPF da Maria no corpo: o servidor ignora o
+        # corpo e usa a conta de quem está logado.
+        outro = Cliente.objects.create(
+            nome="Outra Pessoa",
+            cpf="98765432100",
+            telefone="21977776666",
+            email="outra@teste.com",
+        )
+        segunda_order = {
+            "order_id": "ORDTST3", "checkout_url": LINK, "status": "created"
+        }
 
-        self.assertEqual(segunda.status_code, 400)
-        self.assertIn("aguardando pagamento", segunda.json()["erro"])
+        with patch(
+            "pagamentos.mercadopago.criar_order", return_value=segunda_order
+        ):
+            segunda = self.reservar(
+                cabecalho=criar_login_do_cliente(outro),
+                cpf="12345678901",
+                data=(self.data + timedelta(days=3)).isoformat(),
+            )
 
-        texto = segunda.content.decode()
+        self.assertEqual(segunda.status_code, 201, segunda.content)
 
-        self.assertNotIn(primeira.json()["codigo_reserva"], texto)
-        self.assertNotIn(LINK, texto)
-        self.assertEqual(Reserva.objects.count(), 1)
+        self.assertNotIn(primeira.json()["codigo_reserva"], segunda.content.decode())
+        self.assertEqual(Reserva.objects.filter(cliente=outro).count(), 1)
 
     @patch("pagamentos.mercadopago.criar_order", return_value=ORDER)
     def test_cliente_logado_recebe_a_mesma_reserva_pendente(

@@ -143,6 +143,153 @@ label {
   border: 1px solid #e0e0e0;
 }
 
+.pedido-alteracao {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fff8e6;
+  border: 1px solid #f0d58c;
+  text-align: left;
+}
+
+.pedido-alteracao.pedido-aprovado {
+  background: #eaf7ee;
+  border-color: #9fd3ae;
+}
+
+.pedido-alteracao.pedido-rejeitado {
+  background: #fdecec;
+  border-color: #efb0b0;
+}
+
+.pedido-alteracao ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  line-height: 1.6;
+}
+
+.pedido-alteracao p {
+  margin: 8px 0;
+}
+
+.mini-calendario {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 10px;
+  max-width: 340px;
+}
+
+.mini-cal-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.mini-cal-nav {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 20px;
+}
+
+.mini-cal-grade {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.mini-cal-semana {
+  text-align: center;
+  font-size: 12px;
+  color: #777;
+}
+
+.mini-cal-dia {
+  padding: 0;
+  height: 36px;
+  font-size: 14px;
+  background: #f2f2f2;
+  color: #222;
+  border: 1px solid transparent;
+}
+
+.mini-cal-dia:disabled {
+  background: #fafafa;
+  color: #bbb;
+  cursor: not-allowed;
+}
+
+.mini-cal-dia.dia-ocupado {
+  background: #f6d4d4;
+  color: #a33;
+  text-decoration: line-through;
+}
+
+.mini-cal-dia.dia-reserva {
+  border-color: #2f7d4f;
+}
+
+.mini-cal-dia.dia-escolhido {
+  background: #2f7d4f;
+  color: #fff;
+}
+
+.mini-cal-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.leg::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+.leg-reserva::before { border: 2px solid #2f7d4f; }
+.leg-escolhido::before { background: #2f7d4f; }
+.leg-ocupado::before { background: #f6d4d4; }
+
+.lista-adicionais {
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.opcao-adicional {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: normal;
+  margin: 4px 0;
+}
+
+.opcao-adicional input {
+  width: auto;
+}
+
+.resumo-alteracao {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.diferenca-alteracao {
+  font-weight: bold;
+  font-size: 16px;
+}
+
 .caixa-acao p {
   text-align: left;
   margin: 0 0 12px;

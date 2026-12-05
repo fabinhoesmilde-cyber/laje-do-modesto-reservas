@@ -4,23 +4,19 @@ class App {
 
         try {
 
-            console.log("Iniciando sistema...");
-
             const configuracoes =
                 await configuracaoService.carregarConfiguracoes();
 
             reserva.setConfiguracoes(configuracoes);
 
+            // Horários de início e limite da festa (configurados no painel)
+            window.configHorarios = configuracoes;
+            carregarHorarios(configuracoes);
+
             const adicionais =
                 await adicionalService.carregarAdicionais();
 
             reserva.setAdicionaisDisponiveis(adicionais);
-
-            console.log("Adicionais:");
-
-            console.table(adicionais);
-
-            console.log("Sistema iniciado com sucesso!");
 
         } catch (erro) {
 
@@ -38,6 +34,7 @@ const app = new App();
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    app.iniciar();
+    // rascunho.js espera o sistema carregar para retomar a reserva
+    window.appPronto = app.iniciar();
 
 });

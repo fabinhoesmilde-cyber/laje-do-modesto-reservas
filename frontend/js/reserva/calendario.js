@@ -20,7 +20,7 @@ async function carregarDatasBloqueadas() {
     try {
 
         const resposta = await fetch(
-            "http://127.0.0.1:8000/api/disponibilidade/"
+            `${API_URL}/disponibilidade/`
         );
 
         if (!resposta.ok) {

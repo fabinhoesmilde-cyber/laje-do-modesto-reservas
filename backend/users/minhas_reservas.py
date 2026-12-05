@@ -1,6 +1,6 @@
 from django.utils import timezone
 from rest_framework import status
-from rest_framework.authentication import TokenAuthentication
+from config.autenticacao import TokenComValidade
 from rest_framework.decorators import (
     api_view,
     authentication_classes,
@@ -9,7 +9,9 @@ from rest_framework.decorators import (
 from rest_framework.response import Response
 
 from clientes.models import Cliente
-from reservas.models import Reserva, ReservaAdicional
+from reservas import alteracao
+from reservas.models import PedidoAlteracao, Reserva, ReservaAdicional
+from reservas.pagamento_reserva import chave_de_acompanhamento
 from reservas.regras import calcular_cancelamento
 
 from .permissoes import IsCliente
@@ -36,6 +38,28 @@ def previa_do_cancelamento(reserva):
     }
 
 
+def _pedido_para_mostrar(reserva):
+    """
+    Pedido de alteração em andamento (aguardando pagamento ou o adm) ou o
+    último já decidido, para o cliente ver o que aconteceu.
+    """
+    pedidos = list(reserva.pedidos_alteracao.all())  # do mais novo ao mais antigo
+
+    ativo = alteracao.pedido_ativo(reserva, pedidos)
+    if ativo is not None:
+        return ativo
+
+    return next(
+        (
+            p for p in pedidos
+            if p.situacao not in (
+                PedidoAlteracao.EXPIRADO, PedidoAlteracao.CANCELADO
+            )
+        ),
+        None,
+    )
+
+
 def dados_da_reserva(reserva, detalhado=False):
     nome_status = reserva.status.nome
 
@@ -60,6 +84,20 @@ def dados_da_reserva(reserva, detalhado=False):
     if futura_confirmada:
         dados["previa_cancelamento"] = previa_do_cancelamento(reserva)
 
+    pedido = _pedido_para_mostrar(reserva)
+
+    if pedido is not None:
+        dados["alteracao"] = alteracao.dados_do_pedido(
+            pedido, list(reserva.pagamento_set.all())
+        )
+
+        # Chave para a página de retorno do Mercado Pago acompanhar o
+        # pagamento da diferença (só o dono da reserva vê isto).
+        if "pagamento" in dados["alteracao"]:
+            dados["alteracao"]["pagamento"]["acompanhamento"] = (
+                chave_de_acompanhamento(reserva)
+            )
+
     if nome_status == "ALTERACAO_SOLICITADA":
         dados["alteracao_solicitada"] = {
             "nova_data": reserva.nova_data_solicitada,
@@ -82,6 +120,7 @@ def dados_da_reserva(reserva, detalhado=False):
             "horas_extras": reserva.horas_extras,
             "adicionais": [
                 {
+                    "id": item.adicional_id,
                     "nome": item.adicional.nome,
                     "quantidade": item.quantidade,
                     "valor_total": dinheiro(item.valor_total),
@@ -96,20 +135,22 @@ def dados_da_reserva(reserva, detalhado=False):
 
 
 @api_view(["GET"])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsCliente])
 def minhas_reservas(request):
     cliente = Cliente.objects.get(user=request.user)
 
     reservas = Reserva.objects.filter(cliente=cliente).select_related(
         "status"
+    ).prefetch_related(
+        "pedidos_alteracao", "pagamento_set"
     ).order_by("-data_reserva", "-hora_inicio")
 
     return Response([dados_da_reserva(reserva) for reserva in reservas])
 
 
 @api_view(["GET"])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsCliente])
 def detalhe_reserva(request, codigo):
     cliente = Cliente.objects.get(user=request.user)

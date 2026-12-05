@@ -10,11 +10,7 @@ class ReservaController {
 
     selecionarData(data) {
 
-        console.log("Data recebida:", data);
-
         reserva.setData(data);
-
-        console.log("Data salva:", reserva.getData());
 
     }
 

@@ -1,7 +1,11 @@
 from django.urls import path
 
 from .cadastro import cadastro_cliente, confirmar_cadastro
-from .acoes_cliente import alterar_minha_reserva, cancelar_minha_reserva
+from .acoes_cliente import (
+    alterar_minha_reserva,
+    cancelar_minha_reserva,
+    previa_da_alteracao,
+)
 from .login import login_cliente, logout_cliente, meus_dados
 from .senha import esqueci_senha, redefinir_senha
 from .minhas_reservas import detalhe_reserva, minhas_reservas
@@ -51,6 +55,11 @@ urlpatterns = [
         'cliente/minhas-reservas/<str:codigo>/alterar/',
         alterar_minha_reserva,
         name='cliente-alterar-reserva'
+    ),
+    path(
+        'cliente/minhas-reservas/<str:codigo>/alterar/previa/',
+        previa_da_alteracao,
+        name='cliente-previa-alteracao'
     ),
     path(
         'cliente/esqueci-senha/',

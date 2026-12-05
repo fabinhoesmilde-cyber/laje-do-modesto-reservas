@@ -1,65 +1,84 @@
-# laje-do-modesto-reservas
-
 # Sistema de Reservas - Laje do Modesto
 
-Sistema completo para gerenciamento de reservas da Laje do Modesto.
-
-## Objetivo
-
-O sistema tem como objetivo automatizar o gerenciamento de reservas, pagamentos, adicionais e controle de agenda da Laje do Modesto.
+Sistema para gerenciar as reservas da Laje do Modesto: agenda, pagamento
+online, pedidos de alteração e cancelamento, área do cliente e painel do
+administrador.
 
 ---
 
 ## Funcionalidades
 
-- Cadastro de usuários
-- Login e autenticação
-- Cadastro de clientes
-- Sistema de reservas
-- Controle de pagamentos
-- Cupons de desconto
-- Adicionais da reserva
-- Datas bloqueadas
-- Painel administrativo
+**Cliente**
+
+- Reserva pelo site com calendário de datas livres, horário, horas extras,
+  adicionais e cupom.
+- Pagamento pelo Mercado Pago (Pix ou cartão), com confirmação automática.
+- Área do cliente: cadastro com confirmação por e-mail, login, minhas
+  reservas, pedido de alteração (pagando a diferença, se houver) e de
+  cancelamento, recuperação de senha.
+
+**Administrador**
+
+- Painel com indicadores, reservas por vir na frente e as já realizadas
+  separadas por mês.
+- Aprovar ou rejeitar pedidos; cancelar (devolução integral ou pela regra
+  do prazo) e editar data/horário pelo painel.
+- Agenda, nova reserva por telefone/balcão, clientes com ficha completa.
+- Pagamentos, relatórios, exportação CSV, devoluções pendentes e histórico
+  de tudo o que aconteceu.
+- Configuração de valores, horários, adicionais, cupons e dias bloqueados.
 
 ---
 
-## Tecnologias Utilizadas
+## Tecnologias
 
-### Back-end
-- Python
-- Django
-- Django REST Framework
-
-### Front-end
-- React
-
-### Banco de Dados
-- PostgreSQL
-
-### Versionamento
-- Git
-- GitHub
-
-### Organização
-- ClickUp
+- **Back-end:** Python, Django 5, Django REST Framework
+- **Front-end:** HTML, CSS e JavaScript (sem framework)
+- **Banco:** SQLite no desenvolvimento, PostgreSQL em produção
+- **Pagamentos:** Mercado Pago (Orders API e webhook)
 
 ---
 
-## Estrutura do Projeto
+## Rodar no computador
 
-```text
-backend/
-frontend/
-database/
-docs/
+```bash
+cd backend
+python -m venv venv
+venv\Scripts\activate          # Windows  (Linux/Mac: source venv/bin/activate)
+pip install -r requirements.txt
+copy .env.example .env          # e preencha a SECRET_KEY
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Abra `frontend/pages/index.html` com o Live Server do VS Code (porta 5500).
+O painel fica em `frontend/pages/admin-login.html`.
+
+Testes:
+
+```bash
+python manage.py test --parallel 4
 ```
 
 ---
 
-## Status do Projeto
+## Estrutura
 
-Em desenvolvimento.
+```text
+backend/    API Django (apps: reservas, pagamentos, clientes, cupons,
+            adicionais, configuracao_laje, dias_bloqueados, historico, users)
+frontend/   páginas, CSS e JavaScript
+docs/       documentação (requisitos, regras, API, manuais, deploy)
+postman/    coleção para testar a API
+```
+
+---
+
+## Publicar
+
+Ver [docs/08-Deploy.md](docs/08-Deploy.md): variáveis do `.env`,
+PostgreSQL, HTTPS, tarefas automáticas, Mercado Pago, logs e backup.
 
 ---
 

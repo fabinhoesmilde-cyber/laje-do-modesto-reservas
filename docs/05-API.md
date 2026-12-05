@@ -123,36 +123,21 @@ GET /reservas/{id}/
 
 ---
 
-## Atualizar Reserva
-
-```
-PUT /reservas/{id}/
-```
-
----
-
-## Excluir Reserva
-
-```
-DELETE /reservas/{id}/
-```
+Reservas, pagamentos e status são somente leitura pela API: criar,
+editar ou excluir diretamente responde `405`. Toda mudança passa pelas
+ações (criar reserva, cancelar, alterar, aprovar/rejeitar, nova reserva
+do painel), que conferem as regras e gravam o histórico.
 
 ---
 
-# Consulta Pública (somente leitura)
-
-Consultar reserva utilizando:
-
-* CPF
-* Código da Reserva
+## Histórico da reserva (administrador)
 
 ```
-POST /consultar-reserva/
+GET /reservas/{id}/historico/
 ```
 
-Retorna código, data, horário e status. Não permite cancelar nem alterar.
-
-O CPF pode ser enviado com ou sem pontuação. CPF errado, código errado e reserva de outra pessoa dão a mesma resposta (`404`). Limite de 30 consultas por hora por endereço; passando disso responde `429`.
+Lista do mais novo ao mais antigo: `quando`, `acao`, `titulo`, `origem`
+(ADMIN, CLIENTE, SISTEMA, MERCADO_PAGO), `quem` e `descricao`.
 
 ---
 
@@ -288,52 +273,178 @@ Retorna:
 * Token
 * Nome do administrador
 
----
-
-# Dashboard
+Cada login gera um token novo (o anterior deixa de valer). O token do
+administrador vale 12 horas; o do cliente, 7 dias. Token vencido
+responde `401` com "Sua sessão expirou".
 
 ```
-GET /dashboard/
+POST /admin-logout/
 ```
 
-Retorna:
-
-* Total de reservas
-* Confirmadas
-* Pendentes
-* Cancelamentos
-* Alterações
+Apaga o token no servidor.
 
 ---
 
-# Cupons
+# Painel do administrador
+
+Todas as rotas abaixo exigem o token de administrador
+(`Authorization: Token <token>`). Datas no formato `AAAA-MM-DD`.
+Onde houver período, use `?inicio=AAAA-MM-DD&fim=AAAA-MM-DD`.
+
+## Indicadores do topo
 
 ```
-GET /cupons/
-POST /cupons/
-PUT /cupons/{id}/
-DELETE /cupons/{id}/
+GET /painel/indicadores/
 ```
+
+Recebido no mês (líquido de devoluções), reservas do mês, próximas
+reservas, pendências (pedidos de alteração e de cancelamento, aguardando
+pagamento, devoluções manuais) e fins de semana ocupados no mês.
+
+## Pagamentos e relatório
+
+```
+GET /painel/pagamentos/?inicio=&fim=
+GET /painel/relatorio/?inicio=&fim=
+```
+
+## Nova reserva pelo administrador
+
+```
+POST /painel/nova-reserva/
+```
+
+Reserva feita por telefone ou no balcão. Já nasce confirmada, sem passar
+pelo Mercado Pago, e o cliente recebe o e-mail de confirmação.
+
+## Cancelar reserva
+
+```
+POST /painel/reservas/{codigo}/cancelar/
+```
+
+Corpo:
+
+```json
+{ "devolucao": "INTEGRAL", "motivo": "texto opcional", "simular": false }
+```
+
+* `devolucao`: `INTEGRAL` (devolve tudo) ou `REGRA` (aplica a taxa do prazo,
+  a mesma de quando o cliente cancela).
+* `simular: true` só calcula (`pago`, `taxa`, `devolver`) e não muda nada.
+* O que foi pago pelo Mercado Pago volta automaticamente; o que foi pago por
+  fora fica em **Devoluções pendentes**.
+
+## Editar data e horário
+
+```
+POST /painel/reservas/{codigo}/editar/
+```
+
+Corpo: `nova_data`, `novo_horario_inicio`, `motivo` (opcional) e
+`simular`. Só vale quando o valor não muda. Mudanças com diferença de valor
+continuam pelo pedido de alteração do cliente.
+
+## Devoluções manuais
+
+```
+GET  /painel/devolucoes-pendentes/
+POST /painel/reservas/{codigo}/devolucao-manual-feita/
+```
+
+Corpo do POST: `{ "como": "Pix para o CPF" }` (opcional).
+
+## Ficha do cliente
+
+```
+GET /painel/clientes/{id}/
+```
+
+Dados do cliente, resumo (reservas, ativas, canceladas, total pago),
+reservas e pagamentos.
+
+## Histórico geral
+
+```
+GET /painel/historico/?inicio=&fim=&tipo=&origem=&busca=
+```
+
+* `tipo`: `reservas` ou `cadastros`.
+* `origem`: `ADMIN`, `CLIENTE`, `SISTEMA` ou `MERCADO_PAGO`.
+* Devolve no máximo 300 registros (`total` diz quantos existem).
+
+## Exportar CSV
+
+```
+GET /painel/exportar/reservas/?inicio=&fim=
+GET /painel/exportar/pagamentos/?inicio=&fim=
+```
+
+Arquivo separado por `;`, com vírgula nos decimais, para abrir direto no
+Excel.
 
 ---
 
-# Adicionais
+# Cupons, adicionais, configuração e dias bloqueados (administrador)
 
 ```
-GET /adicionais/
-POST /adicionais/
-PUT /adicionais/{id}/
-DELETE /adicionais/{id}/
+GET|POST /cupons/                 GET|PUT|PATCH|DELETE /cupons/{id}/
+GET|POST /adicionais/             GET|PUT|PATCH|DELETE /adicionais/{id}/
+GET|PUT  /configuracao-laje/reserva/
+GET|POST /dias-bloqueados/        GET|PUT|PATCH|DELETE /dias-bloqueados/{id}/
 ```
+
+A listagem de adicionais ativos e a configuração de horários também são
+lidas pela página pública de reserva.
 
 ---
 
 # Pagamentos
 
 ```
-GET /pagamentos/
-POST /pagamentos/
+GET /pagamentos/             (administrador, só leitura)
+GET /pagamentos/{id}/
 ```
+
+Pagamentos não são criados nem editados à mão pela API: nascem da
+confirmação do Mercado Pago, do cadastro manual do administrador e das
+devoluções.
+
+## Aviso do Mercado Pago (webhook)
+
+```
+POST /pagamentos/webhook/
+```
+
+Chamado pelo Mercado Pago. A assinatura (`x-signature`) é conferida com
+`MERCADOPAGO_WEBHOOK_SECRET`; sem ela, o aviso é recusado. O sistema nunca
+confia no conteúdo do aviso: consulta a order no Mercado Pago e só então
+confirma, expira ou devolve.
+
+## Situação do pagamento (cliente)
+
+```
+GET /situacao-pagamento/?chave=...
+```
+
+Usada pela página de retorno do Mercado Pago. A `chave` vem na resposta da
+criação da reserva e é assinada pelo servidor.
+
+---
+
+# Tarefas automáticas
+
+Não é rota da API: é um comando para o agendador do servidor rodar a cada
+5 minutos (ver `08-Deploy.md`).
+
+```
+python manage.py tarefas_periodicas
+```
+
+1. Confere no Mercado Pago as cobranças pendentes, caso algum aviso do
+   webhook tenha se perdido.
+2. Expira as reservas e os pedidos de alteração que passaram do prazo de
+   pagamento.
 
 ---
 
@@ -374,6 +485,6 @@ Erro:
 
 ---
 
-**Versão:** 1.1
+**Versão:** 1.2 (painel, pagamentos e tarefas automáticas)
 
 **Status:** Em desenvolvimento

@@ -1,0 +1,41 @@
+"""
+Tarefas que precisam rodar sozinhas, de tempos em tempos.
+
+Agende para rodar a cada 5 minutos (ver docs/08-Deploy.md):
+    python manage.py tarefas_periodicas
+
+1. Confere no Mercado Pago as cobranças pendentes (caso o aviso do
+   webhook tenha se perdido). Vem primeiro: um pagamento aprovado no
+   último minuto confirma a reserva em vez de ela expirar.
+2. Expira reservas e pedidos de alteração que passaram do prazo de
+   pagamento, liberando a data.
+"""
+import logging
+
+from django.core.management.base import BaseCommand
+
+from pagamentos.conferencia import conferir_pendentes
+from reservas.pagamento_reserva import expirar_vencidas
+
+logger = logging.getLogger("reservas.tarefas")
+
+
+class Command(BaseCommand):
+    help = (
+        "Confere pagamentos pendentes no Mercado Pago e expira reservas "
+        "vencidas. Agende para rodar a cada 5 minutos."
+    )
+
+    def handle(self, *args, **options):
+        conferidos = conferir_pendentes()
+        expiradas = expirar_vencidas()
+
+        texto = f"Pagamentos conferidos: {sum(conferidos.values())}"
+        if conferidos:
+            detalhe = ", ".join(f"{k}: {v}" for k, v in sorted(conferidos.items()))
+            texto += f" ({detalhe})"
+        texto += f". Reservas expiradas agora: {expiradas}."
+
+        if expiradas or conferidos:
+            logger.info(texto)
+        self.stdout.write(texto)

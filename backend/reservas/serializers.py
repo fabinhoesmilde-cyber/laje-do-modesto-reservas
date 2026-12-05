@@ -68,6 +68,65 @@ class ReservaSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    alteracao = serializers.SerializerMethodField()
+    pagamentos = serializers.SerializerMethodField()
+
+    def get_alteracao(self, reserva):
+        """Pedido de alteração aguardando decisão, ou o último decidido."""
+        from .alteracao import dados_do_pedido
+        from .models import PedidoAlteracao
+
+        # .all() usa o que a lista já carregou (prefetch): sem consulta
+        # por reserva. Vem do mais novo ao mais antigo.
+        pedidos = list(reserva.pedidos_alteracao.all())
+
+        pedido = next(
+            (p for p in pedidos if p.situacao == PedidoAlteracao.PENDENTE),
+            None,
+        )
+
+        if pedido is None:
+            decididos = [
+                p for p in pedidos
+                if p.situacao in (
+                    PedidoAlteracao.APROVADO, PedidoAlteracao.REJEITADO
+                )
+            ]
+            pedido = max(
+                decididos,
+                key=lambda p: (
+                    p.decidido_em is not None,
+                    p.decidido_em.timestamp() if p.decidido_em else 0,
+                ),
+                default=None,
+            )
+
+        if pedido is None:
+            return None
+
+        return dados_do_pedido(pedido, self._pagamentos(reserva))
+
+    @staticmethod
+    def _pagamentos(reserva):
+        return sorted(
+            reserva.pagamento_set.all(),
+            key=lambda p: (p.data_pagamento is None, p.data_pagamento or 0),
+        )
+
+    def get_pagamentos(self, reserva):
+        return [
+            {
+                "id": p.id,
+                "forma": p.forma_pagamento,
+                "status": p.status_pagamento,
+                "valor_pago": str(p.valor_pago),
+                "valor_reembolsado": str(p.valor_reembolsado),
+                "data": p.data_pagamento,
+                "codigo_transacao": p.codigo_transacao,
+            }
+            for p in self._pagamentos(reserva)
+        ]
+
     class Meta:
         model = Reserva
         fields = "__all__"

@@ -7,7 +7,7 @@ class AdicionalService {
     async carregarAdicionais() {
 
         const resposta =
-            await fetch("http://127.0.0.1:8000/api/adicionais/");
+            await fetch(`${API_URL}/adicionais/`);
 
         if (!resposta.ok) {
             throw new Error("Erro ao carregar adicionais.");

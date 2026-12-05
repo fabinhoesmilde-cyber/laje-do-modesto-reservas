@@ -79,7 +79,7 @@ class ResumoFinal {
         try {
 
             const resposta = await fetch(
-                "http://127.0.0.1:8000/api/validar-cupom/",
+                `${API_URL}/validar-cupom/`,
                 {
                     method: "POST",
                     headers: {

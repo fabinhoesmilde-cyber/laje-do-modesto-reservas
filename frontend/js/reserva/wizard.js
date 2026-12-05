@@ -25,7 +25,7 @@ const titles = [
     "Horário",
     "Horas adicionais",
     "Adicionais",
-    "Dados do Cliente",
+    "Convidados",
     "Termos",
     "Resumo"
 ];
@@ -206,7 +206,7 @@ function updateWizard() {
 
     if (currentStep === steps.length - 1) {
 
-        btnNext.textContent = "Finalizar Reserva";
+        btnNext.textContent = textoBotaoFinal();
 
     } else {
 
@@ -220,7 +220,49 @@ function updateWizard() {
 // Finalizar Reserva
 // ===============================
 
+// Evita enviar a mesma reserva duas vezes (duplo clique).
+let enviandoReserva = false;
+
 async function finalizarReserva() {
+
+    if (enviandoReserva) {
+        return;
+    }
+
+    enviandoReserva = true;
+    btnNext.disabled = true;
+    btnNext.textContent = "Enviando...";
+
+    try {
+
+        await enviarReserva();
+
+    } finally {
+
+        enviandoReserva = false;
+        btnNext.disabled = false;
+        btnNext.textContent = textoBotaoFinal();
+
+    }
+
+}
+
+// Sem login, o último botão leva para entrar e depois ao pagamento.
+function textoBotaoFinal() {
+
+    return reserva.getCliente().logado
+        ? "Finalizar Reserva"
+        : "Entrar e finalizar";
+
+}
+
+async function enviarReserva() {
+
+    // Login no fim: guarda as escolhas e vai para "Entrar".
+    if (!reserva.getCliente().logado) {
+        irParaLoginComRascunho();
+        return;
+    }
 
     const resumo = reservaService.calcularResumo();
     const cliente = reserva.getCliente();
@@ -277,7 +319,7 @@ async function finalizarReserva() {
     try {
 
         const resposta = await fetch(
-            "http://127.0.0.1:8000/api/criar-reserva/",
+            `${API_URL}/criar-reserva/`,
             {
                 method: "POST",
                 headers: cabecalhos,
@@ -285,13 +327,13 @@ async function finalizarReserva() {
             }
         );
 
-        if (resposta.status === 401 && cliente.logado) {
+        if (resposta.status === 401) {
 
             limparTokenCliente();
 
             alert("Sua sessão expirou. Entre de novo para concluir a reserva.");
 
-            window.location.href = "entrar.html?voltar=reservas.html";
+            irParaLoginComRascunho();
             return;
 
         }
@@ -305,15 +347,67 @@ async function finalizarReserva() {
 
         }
 
-        mostrarSucesso(resultado.codigo_reserva);
+        // Pagamento online: guarda a chave para a página de retorno e
+        // leva o cliente para pagar no Mercado Pago.
+        const pagamento = resultado.pagamento || {};
+        const linkPagamento = pagamento.necessario
+            ? linkDoMercadoPago(pagamento.link)
+            : null;
 
-        console.log(resultado);
+        if (linkPagamento) {
+
+            try {
+                localStorage.setItem("pagamentoPendente", JSON.stringify({
+                    codigo: resultado.codigo_reserva,
+                    chave: pagamento.acompanhamento
+                }));
+            } catch (erro) {
+                // sem armazenamento: a reserva aparece em "Minha conta"
+            }
+
+            window.location.href = linkPagamento;
+            return;
+
+        }
+
+        if (pagamento.necessario) {
+
+            alert("Não foi possível abrir o pagamento. Tente novamente em instantes.");
+            return;
+
+        }
+
+        mostrarSucesso(resultado.codigo_reserva);
 
     } catch (erro) {
 
         console.error(erro);
 
         alert("Não foi possível conectar ao servidor.");
+
+    }
+
+}
+
+
+// Só aceita link https do próprio Mercado Pago.
+function linkDoMercadoPago(link) {
+
+    try {
+
+        const url = new URL(link);
+        const host = url.hostname;
+        const doMercadoPago =
+            host === "mercadopago.com.br" ||
+            host.endsWith(".mercadopago.com.br") ||
+            host === "mercadopago.com" ||
+            host.endsWith(".mercadopago.com");
+
+        return url.protocol === "https:" && doMercadoPago ? url.href : null;
+
+    } catch (erro) {
+
+        return null;
 
     }
 

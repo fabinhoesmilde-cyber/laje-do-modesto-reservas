@@ -7,6 +7,7 @@ from clientes.models import Cliente
 from configuracao_laje.models import ConfiguracaoReserva
 from reservas.apoio_testes import criar_login_do_cliente
 from reservas.models import Reserva, StatusReserva
+from reservas.apoio_testes import postar_reserva
 
 
 class TesteAlteracaoComConflito(TestCase):
@@ -131,8 +132,8 @@ class TesteAlteracaoComConflito(TestCase):
     def test_horario_original_continua_bloqueado_durante_a_alteracao(self):
         self.alterar(self.outra_data, "18:00")
 
-        resposta = self.client.post(
-            "/api/criar-reserva/",
+        resposta = postar_reserva(
+            self.client,
             {
                 "nome": "Outro Cliente",
                 "cpf": "44444444444",

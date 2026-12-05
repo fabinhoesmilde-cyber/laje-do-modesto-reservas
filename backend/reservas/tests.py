@@ -9,6 +9,7 @@ from configuracao_laje.models import ConfiguracaoReserva
 from cupons.models import Cupom
 from reservas.apoio_testes import criar_login_do_cliente
 from reservas.models import StatusReserva, Reserva, ReservaAdicional
+from reservas.apoio_testes import postar_reserva
 
 
 class TesteValidacaoCupom(TestCase):
@@ -145,8 +146,8 @@ class TesteCriacaoReservaComCupom(TestCase):
             "update",
             simular_falha_no_incremento,
         ):
-            resposta = self.client.post(
-                "/api/criar-reserva/",
+            resposta = postar_reserva(
+                self.client,
                 {
                     "nome": "Cliente Teste",
                     "cpf": "12345678903",
@@ -172,8 +173,8 @@ class TesteCriacaoReservaComCupom(TestCase):
     def test_criar_reserva_com_cupom_registra_desconto_e_uso(self):
         data_reserva = date.today() + timedelta(days=20)
 
-        resposta = self.client.post(
-            "/api/criar-reserva/",
+        resposta = postar_reserva(
+            self.client,
             {
                 "nome": "Cliente Teste",
                 "cpf": "12345678901",
@@ -205,8 +206,8 @@ class TesteCriacaoReservaComCupom(TestCase):
         self.cupom.uso_atual = self.cupom.uso_maximo
         self.cupom.save()
 
-        resposta = self.client.post(
-            "/api/criar-reserva/",
+        resposta = postar_reserva(
+            self.client,
             {
                 "nome": "Cliente Teste",
                 "cpf": "12345678902",

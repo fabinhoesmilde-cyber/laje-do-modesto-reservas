@@ -1,7 +1,9 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.authentication import TokenAuthentication
+from django.db import transaction
+from config.autenticacao import TokenComValidade
+from historico.registro import fotografia, registrar_alteracao
 
 from config.permissions import IsAdminOrReadOnly
 
@@ -11,7 +13,7 @@ from .serializers import ConfiguracaoReservaSerializer
 
 class ConfiguracaoReservaView(APIView):
 
-    authentication_classes = [TokenAuthentication]
+    authentication_classes = [TokenComValidade]
     permission_classes = [IsAdminOrReadOnly]
 
     def get(self, request):
@@ -44,7 +46,13 @@ class ConfiguracaoReservaView(APIView):
 
         if serializer.is_valid():
 
-            serializer.save()
+            with transaction.atomic():
+                antes = fotografia(configuracao)
+                serializer.save()
+                registrar_alteracao(
+                    configuracao, request.user, antes,
+                    objeto="Valores e horários da reserva",
+                )
 
             return Response(serializer.data)
 
