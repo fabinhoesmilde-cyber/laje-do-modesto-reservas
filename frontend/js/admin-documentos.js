@@ -217,6 +217,11 @@ function abrirEditorDocumento(info, doc, vigente) {
     const situacao = elx("p", "painel-dica doc-situacao", "", form);
     situacao.setAttribute("aria-live", "polite");
 
+    // Pontos "[A CONFIRMAR" dos rascunhos sugeridos: o servidor não
+    // publica enquanto houver algum (mesma contagem de Documento.pontos_a_confirmar).
+    const pendencias = elx("p", "doc-pendencias", "", form);
+    pendencias.setAttribute("aria-live", "polite");
+
     const botoes = elx("div", "painel-botoes", undefined, form);
     const salvar = botaoPainel(botoes, "Salvar rascunho", "fa-floppy-disk");
     salvar.type = "submit";
@@ -236,8 +241,18 @@ function abrirEditorDocumento(info, doc, vigente) {
         };
     }
 
+    function pontosAConfirmar() {
+        const tudo = `${titulo.value}\n${texto.value}`.toUpperCase();
+        return tudo.split("[A CONFIRMAR").length - 1;
+    }
+
     function marcarSituacao() {
         situacao.textContent = alterado() ? "Alterações ainda não salvas." : "Rascunho salvo.";
+        const n = pontosAConfirmar();
+        pendencias.hidden = n === 0;
+        pendencias.textContent = n === 1
+            ? "Falta resolver 1 ponto marcado com [A CONFIRMAR]. Ele precisa ser resolvido e a marca apagada antes de publicar."
+            : `Faltam resolver ${n} pontos marcados com [A CONFIRMAR]. Eles precisam ser resolvidos e as marcas apagadas antes de publicar.`;
     }
     [titulo, resumo, texto].forEach((c) => c.addEventListener("input", marcarSituacao));
     exige.addEventListener("change", marcarSituacao);
@@ -276,6 +291,11 @@ function abrirEditorDocumento(info, doc, vigente) {
     publicar.addEventListener("click", async () => {
         if (!titulo.value.trim() || !texto.value.trim()) {
             avisar("Preencha o título e o texto antes de publicar.", "erro");
+            return;
+        }
+        if (pontosAConfirmar() > 0) {
+            avisar("O texto ainda tem pontos marcados com [A CONFIRMAR]. Resolva e apague as marcas antes de publicar.", "erro");
+            pendencias.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
         }
 

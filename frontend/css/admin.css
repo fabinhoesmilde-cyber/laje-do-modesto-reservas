@@ -3570,6 +3570,16 @@ i.cfg-titulo-icone {
 .doc-ajuda summary { cursor: pointer; }
 .doc-ajuda ul { margin: 6px 0 0; padding-left: 20px; }
 .doc-situacao { margin: 4px 0 0; }
+.doc-pendencias {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border-left: 4px solid #d97706;
+    border-radius: 6px;
+    background: #fffbeb;
+    color: #78350f;
+    font-size: 0.92rem;
+    text-align: left;
+}
 
 .doc-aceites {
     display: flex;

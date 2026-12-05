@@ -334,3 +334,85 @@ class TesteApi(Base):
 
     def test_aceites_so_para_admin(self):
         self.assertIn(self.client.get("/api/painel/aceites/").status_code, (401, 403))
+
+
+class TesteRascunhosSugeridos(Base):
+    """Textos sugeridos (documentos/rascunhos) e a trava "[A CONFIRMAR"."""
+
+    def comando(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        saida = StringIO()
+        call_command("criar_rascunhos_documentos", stdout=saida)
+        return saida.getvalue()
+
+    def test_nao_publica_com_ponto_a_confirmar(self):
+        doc = Documento.objects.create(
+            tipo=Documento.LOCACAO, versao=1, titulo="T",
+            conteudo="Locador: [A CONFIRMAR: nome].\nOutro [a confirmar: prazo].",
+        )
+        self.assertEqual(doc.pontos_a_confirmar(), 2)
+        with self.assertRaises(ValidationError):
+            doc.publicar()
+        doc.refresh_from_db()
+        self.assertFalse(doc.publicado)
+
+        doc.conteudo = "Locador: Fulano."
+        doc.save()
+        self.assertTrue(doc.publicar().publicado)
+
+    def test_marca_no_titulo_tambem_trava(self):
+        doc = Documento.objects.create(
+            tipo=Documento.LOCACAO, versao=1, titulo="[A CONFIRMAR] Termos", conteudo="Texto",
+        )
+        with self.assertRaises(ValidationError):
+            doc.publicar()
+
+    def test_api_recusa_publicar_com_marca(self):
+        admin = User.objects.create_user("admin", password="x", is_staff=True)
+        cab = {"HTTP_AUTHORIZATION": f"Token {novo_token(admin).key}"}
+        doc = Documento.objects.create(
+            tipo=Documento.LOCACAO, versao=1, titulo="T", conteudo="[A CONFIRMAR: nome]",
+        )
+        resposta = self.client.post(f"/api/painel/documentos/{doc.pk}/publicar/", **cab)
+        self.assertEqual(resposta.status_code, 409)
+        self.assertIn("A CONFIRMAR", resposta.json()["erro"])
+        self.assertEqual(Documento.objects.get(pk=doc.pk).situacao, Documento.RASCUNHO)
+
+    def test_comando_cria_os_quatro_rascunhos(self):
+        self.comando()
+        docs = Documento.objects.order_by("tipo")
+        self.assertEqual(
+            sorted(d.tipo for d in docs), sorted(t for t, _ in Documento.TIPOS)
+        )
+        for doc in docs:
+            self.assertEqual(doc.situacao, Documento.RASCUNHO)
+            self.assertEqual(doc.versao, 1)
+            self.assertTrue(doc.titulo)
+            self.assertFalse(doc.conteudo.startswith("# "))
+            # Todo rascunho sugerido traz o aviso e não pode ser publicado assim.
+            self.assertGreater(doc.pontos_a_confirmar(), 0)
+            with self.assertRaises(ValidationError):
+                doc.publicar()
+        self.assertEqual(Aceite.objects.count(), 0)
+
+    def test_comando_nao_mexe_no_que_existe(self):
+        vigente = publicar(Documento.PRIVACIDADE, "Texto do dono")
+        rascunho = Documento.objects.create(
+            tipo=Documento.LOCACAO, versao=1, titulo="Meu", conteudo="meu rascunho",
+        )
+        saida = self.comando()
+
+        self.assertIn("já existe versão", saida)
+        self.assertEqual(Documento.objects.filter(tipo=Documento.PRIVACIDADE).count(), 1)
+        self.assertEqual(Documento.objects.get(pk=vigente.pk).conteudo, "Texto do dono")
+        self.assertEqual(Documento.objects.filter(tipo=Documento.LOCACAO).count(), 1)
+        self.assertEqual(Documento.objects.get(pk=rascunho.pk).conteudo, "meu rascunho")
+        self.assertTrue(Documento.objects.filter(tipo=Documento.COOKIES).exists())
+
+        # Rodar de novo não duplica.
+        total = Documento.objects.count()
+        self.comando()
+        self.assertEqual(Documento.objects.count(), total)

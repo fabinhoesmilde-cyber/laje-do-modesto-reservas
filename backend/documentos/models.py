@@ -107,6 +107,14 @@ class Documento(models.Model):
     def publicado(self):
         return self.situacao == self.PUBLICADO
 
+    # Marca usada nos rascunhos sugeridos pelo sistema para o que depende
+    # de decisão do dono. Texto com a marca não pode ser publicado.
+    MARCA_A_CONFIRMAR = "[A CONFIRMAR"
+
+    def pontos_a_confirmar(self):
+        texto = f"{self.titulo}\n{self.conteudo}".upper()
+        return texto.count(self.MARCA_A_CONFIRMAR)
+
     def calcular_hash(self):
         texto = f"{self.tipo}\n{self.versao}\n{self.titulo}\n{self.conteudo}"
         return hashlib.sha256(texto.encode("utf-8")).hexdigest()
@@ -143,6 +151,12 @@ class Documento(models.Model):
             raise ValidationError("Esta versão já foi publicada.")
         if not self.titulo.strip() or not self.conteudo.strip():
             raise ValidationError("Título e conteúdo são obrigatórios para publicar.")
+        pendentes = self.pontos_a_confirmar()
+        if pendentes:
+            raise ValidationError(
+                f"O texto ainda tem {pendentes} ponto(s) marcado(s) com "
+                f"\"{self.MARCA_A_CONFIRMAR}\". Resolva e apague as marcas antes de publicar."
+            )
         vigente = Documento.vigente(self.tipo)
         if vigente and vigente.versao > self.versao:
             raise ValidationError("Já existe uma versão publicada mais nova.")
