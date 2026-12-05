@@ -22,7 +22,9 @@ logger = logging.getLogger(__name__)
 
 
 class PagamentoViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Pagamento.objects.all()
+    queryset = Pagamento.objects.select_related(
+        "reserva__cliente", "reserva__status"
+    )
     serializer_class = PagamentoSerializer
 
     authentication_classes = [TokenComValidade]

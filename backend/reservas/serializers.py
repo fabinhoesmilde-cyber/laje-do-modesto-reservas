@@ -76,17 +76,42 @@ class ReservaSerializer(serializers.ModelSerializer):
         from .alteracao import dados_do_pedido
         from .models import PedidoAlteracao
 
-        pedidos = reserva.pedidos_alteracao.all()
-        pedido = (
-            pedidos.filter(situacao=PedidoAlteracao.PENDENTE).first()
-            or pedidos.filter(
-                situacao__in=(
-                    PedidoAlteracao.APROVADO, PedidoAlteracao.REJEITADO
-                )
-            ).order_by("-decidido_em").first()
+        # .all() usa o que a lista já carregou (prefetch): sem consulta
+        # por reserva. Vem do mais novo ao mais antigo.
+        pedidos = list(reserva.pedidos_alteracao.all())
+
+        pedido = next(
+            (p for p in pedidos if p.situacao == PedidoAlteracao.PENDENTE),
+            None,
         )
 
-        return dados_do_pedido(pedido) if pedido else None
+        if pedido is None:
+            decididos = [
+                p for p in pedidos
+                if p.situacao in (
+                    PedidoAlteracao.APROVADO, PedidoAlteracao.REJEITADO
+                )
+            ]
+            pedido = max(
+                decididos,
+                key=lambda p: (
+                    p.decidido_em is not None,
+                    p.decidido_em.timestamp() if p.decidido_em else 0,
+                ),
+                default=None,
+            )
+
+        if pedido is None:
+            return None
+
+        return dados_do_pedido(pedido, self._pagamentos(reserva))
+
+    @staticmethod
+    def _pagamentos(reserva):
+        return sorted(
+            reserva.pagamento_set.all(),
+            key=lambda p: (p.data_pagamento is None, p.data_pagamento or 0),
+        )
 
     def get_pagamentos(self, reserva):
         return [
@@ -99,7 +124,7 @@ class ReservaSerializer(serializers.ModelSerializer):
                 "data": p.data_pagamento,
                 "codigo_transacao": p.codigo_transacao,
             }
-            for p in reserva.pagamento_set.order_by("data_pagamento")
+            for p in self._pagamentos(reserva)
         ]
 
     class Meta:

@@ -38,6 +38,28 @@ def previa_do_cancelamento(reserva):
     }
 
 
+def _pedido_para_mostrar(reserva):
+    """
+    Pedido de alteração em andamento (aguardando pagamento ou o adm) ou o
+    último já decidido, para o cliente ver o que aconteceu.
+    """
+    pedidos = list(reserva.pedidos_alteracao.all())  # do mais novo ao mais antigo
+
+    ativo = alteracao.pedido_ativo(reserva, pedidos)
+    if ativo is not None:
+        return ativo
+
+    return next(
+        (
+            p for p in pedidos
+            if p.situacao not in (
+                PedidoAlteracao.EXPIRADO, PedidoAlteracao.CANCELADO
+            )
+        ),
+        None,
+    )
+
+
 def dados_da_reserva(reserva, detalhado=False):
     nome_status = reserva.status.nome
 
@@ -62,17 +84,12 @@ def dados_da_reserva(reserva, detalhado=False):
     if futura_confirmada:
         dados["previa_cancelamento"] = previa_do_cancelamento(reserva)
 
-    # Pedido de alteração em andamento (aguardando pagamento ou o adm) ou
-    # o último já decidido, para o cliente ver o que aconteceu.
-    pedido = (
-        alteracao.pedido_ativo(reserva)
-        or reserva.pedidos_alteracao.exclude(
-            situacao__in=(PedidoAlteracao.EXPIRADO, PedidoAlteracao.CANCELADO)
-        ).order_by("-criado_em").first()
-    )
+    pedido = _pedido_para_mostrar(reserva)
 
     if pedido is not None:
-        dados["alteracao"] = alteracao.dados_do_pedido(pedido)
+        dados["alteracao"] = alteracao.dados_do_pedido(
+            pedido, list(reserva.pagamento_set.all())
+        )
 
         # Chave para a página de retorno do Mercado Pago acompanhar o
         # pagamento da diferença (só o dono da reserva vê isto).
@@ -125,6 +142,8 @@ def minhas_reservas(request):
 
     reservas = Reserva.objects.filter(cliente=cliente).select_related(
         "status"
+    ).prefetch_related(
+        "pedidos_alteracao", "pagamento_set"
     ).order_by("-data_reserva", "-hora_inicio")
 
     return Response([dados_da_reserva(reserva) for reserva in reservas])

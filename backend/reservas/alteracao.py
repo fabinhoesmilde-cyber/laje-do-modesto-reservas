@@ -331,13 +331,25 @@ def previa(reserva, dados):
 # Pedido
 # --------------------------------------------------------------------------
 
-def pedido_ativo(reserva):
-    """Pedido em andamento (vencidos sem pagamento não contam)."""
+def pedido_ativo(reserva, pedidos=None):
+    """
+    Pedido em andamento (vencidos sem pagamento não contam).
+
+    `pedidos`: lista já carregada dos pedidos da reserva (do mais novo ao
+    mais antigo), para listas de reservas não consultarem uma a uma.
+    """
     agora = timezone.now()
 
-    for pedido in reserva.pedidos_alteracao.filter(
-        situacao__in=PedidoAlteracao.ATIVOS
-    ):
+    if pedidos is None:
+        candidatos = reserva.pedidos_alteracao.filter(
+            situacao__in=PedidoAlteracao.ATIVOS
+        )
+    else:
+        candidatos = [
+            p for p in pedidos if p.situacao in PedidoAlteracao.ATIVOS
+        ]
+
+    for pedido in candidatos:
         if pedido.pagamento_vencido(agora):
             pedido.situacao = PedidoAlteracao.EXPIRADO
             pedido.save(update_fields=["situacao"])
@@ -482,7 +494,7 @@ def pedir(reserva, dados, usuario=None):
     return resposta
 
 
-def dados_do_pedido(pedido):
+def dados_do_pedido(pedido, pagamentos=None):
     """Antes e depois do pedido, para o cliente e para o administrador."""
     dados = {
         "id": pedido.id,
@@ -504,7 +516,7 @@ def dados_do_pedido(pedido):
         "adicionais_incluidos": pedido.adicionais_incluidos,
         "adicionais_removidos": pedido.adicionais_removidos,
         "diferenca": _dinheiro(pedido.diferenca),
-        "diferenca_paga": diferenca_ja_paga(pedido),
+        "diferenca_paga": diferenca_ja_paga(pedido, pagamentos),
         "criado_em": pedido.criado_em,
     }
 
@@ -520,9 +532,17 @@ def dados_do_pedido(pedido):
     return dados
 
 
-def diferenca_ja_paga(pedido):
+def diferenca_ja_paga(pedido, pagamentos=None):
+    """`pagamentos`: lista já carregada dos pagamentos da reserva."""
     if not pedido.pagamento_order_id:
         return False
+
+    if pagamentos is not None:
+        return any(
+            p.codigo_transacao == pedido.pagamento_order_id
+            and p.status_pagamento in ("APROVADO", "REEMBOLSADO_PARCIAL")
+            for p in pagamentos
+        )
 
     return Pagamento.objects.filter(
         codigo_transacao=pedido.pagamento_order_id,

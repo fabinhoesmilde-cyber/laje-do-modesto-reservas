@@ -1,7 +1,7 @@
 import logging
 from decimal import Decimal
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Prefetch
 from config.permissions import IsAdminUser
 
 
@@ -103,7 +103,18 @@ class StatusReservaViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class ReservaViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Reserva.objects.all()
+    # Tudo o que o serializer mostra vem em poucas consultas, não importa
+    # quantas reservas existam.
+    queryset = Reserva.objects.select_related(
+        "cliente", "status", "cupom"
+    ).prefetch_related(
+        Prefetch(
+            "reservaadicional_set",
+            queryset=ReservaAdicional.objects.select_related("adicional"),
+        ),
+        "pedidos_alteracao",
+        "pagamento_set",
+    )
     serializer_class = ReservaSerializer
     authentication_classes = [TokenComValidade]
     permission_classes = [IsAdminUser]
