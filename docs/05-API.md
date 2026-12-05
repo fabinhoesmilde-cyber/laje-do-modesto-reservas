@@ -123,36 +123,21 @@ GET /reservas/{id}/
 
 ---
 
-## Atualizar Reserva
-
-```
-PUT /reservas/{id}/
-```
-
----
-
-## Excluir Reserva
-
-```
-DELETE /reservas/{id}/
-```
+Reservas, pagamentos e status são somente leitura pela API: criar,
+editar ou excluir diretamente responde `405`. Toda mudança passa pelas
+ações (criar reserva, cancelar, alterar, aprovar/rejeitar, nova reserva
+do painel), que conferem as regras e gravam o histórico.
 
 ---
 
-# Consulta Pública (somente leitura)
-
-Consultar reserva utilizando:
-
-* CPF
-* Código da Reserva
+## Histórico da reserva (administrador)
 
 ```
-POST /consultar-reserva/
+GET /reservas/{id}/historico/
 ```
 
-Retorna código, data, horário e status. Não permite cancelar nem alterar.
-
-O CPF pode ser enviado com ou sem pontuação. CPF errado, código errado e reserva de outra pessoa dão a mesma resposta (`404`). Limite de 30 consultas por hora por endereço; passando disso responde `429`.
+Lista do mais novo ao mais antigo: `quando`, `acao`, `titulo`, `origem`
+(ADMIN, CLIENTE, SISTEMA, MERCADO_PAGO), `quem` e `descricao`.
 
 ---
 
@@ -287,6 +272,16 @@ Retorna:
 
 * Token
 * Nome do administrador
+
+Cada login gera um token novo (o anterior deixa de valer). O token do
+administrador vale 12 horas; o do cliente, 7 dias. Token vencido
+responde `401` com "Sua sessão expirou".
+
+```
+POST /admin-logout/
+```
+
+Apaga o token no servidor.
 
 ---
 

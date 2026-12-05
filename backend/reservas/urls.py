@@ -7,7 +7,6 @@ from . import painel
 from .views import (
     StatusReservaViewSet,
     ReservaViewSet,
-    consultar_reserva,
     aprovar_alteracao,
     rejeitar_alteracao,
     aprovar_cancelamento,
@@ -28,12 +27,6 @@ urlpatterns = router.urls + [
         name='disponibilidade'
     ),
     
-    path(
-        'consultar-reserva/',
-        consultar_reserva,
-        name='consultar-reserva'
-    ),
-
     path(
         'aprovar-alteracao/',
         aprovar_alteracao,

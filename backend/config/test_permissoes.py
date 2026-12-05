@@ -27,7 +27,6 @@ ROTAS = [
     ("get", "/api/disponibilidade/", "publico"),
     ("get", "/api/situacao-pagamento/", "publico"),
     ("post", "/api/validar-cupom/", "publico"),
-    ("post", "/api/consultar-reserva/", "publico"),
     ("post", "/api/cliente/cadastro/", "publico"),
     ("post", "/api/cliente/confirmar-cadastro/", "publico"),
     ("post", "/api/cliente/login/", "publico"),
@@ -136,10 +135,14 @@ class TesteMatrizDePermissoes(TestCase):
                         f"{resposta.status_code}",
                     )
 
-    def test_rota_antiga_de_configuracoes_foi_desligada(self):
-        resposta = self.client.get("/api/configuracoes/")
-
-        self.assertEqual(resposta.status_code, 404)
+    def test_rotas_antigas_foram_desligadas(self):
+        for metodo, rota in (
+            ("get", "/api/configuracoes/"),
+            ("post", "/api/consultar-reserva/"),
+        ):
+            with self.subTest(rota=rota):
+                resposta = getattr(self.client, metodo)(rota)
+                self.assertEqual(resposta.status_code, 404)
 
     def test_rota_sem_permissao_explicita_fica_fechada(self):
         # A raiz navegável do DRF não declara permissão: vale o padrão.

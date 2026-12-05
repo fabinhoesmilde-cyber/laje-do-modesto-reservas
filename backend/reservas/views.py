@@ -28,7 +28,6 @@ from cupons.models import Cupom
 from pagamentos import mercadopago
 from pagamentos.mercadopago import MercadoPagoNaoConfigurado
 from clientes.models import Cliente
-from clientes.utils import formatar_cpf, somente_digitos
 from adicionais.models import Adicional
 from .models import ReservaAdicional
 from configuracao_laje.models import ConfiguracaoReserva
@@ -135,63 +134,6 @@ class ReservaViewSet(viewsets.ReadOnlyModelViewSet):
             }
             for registro in registros
         ])
-
-class ConsultaReservaThrottle(AnonRateThrottle):
-    """
-    Limita as consultas por CPF e código por endereço (IP). Sem isso, alguém
-    poderia testar milhares de combinações para descobrir reservas alheias.
-    """
-    scope = 'consulta_reserva'
-    rate = '30/hour'
-
-
-@api_view(['POST'])
-@authentication_classes([])
-@permission_classes([AllowAny])
-@throttle_classes([ConsultaReservaThrottle])
-def consultar_reserva(request):
-    dados = request.data
-    cpf = dados.get('cpf') if isinstance(dados, dict) else None
-    codigo_reserva = (
-        dados.get('codigo_reserva') if isinstance(dados, dict) else None
-    )
-
-    if not cpf or not codigo_reserva:
-        return Response(
-            {'erro': 'CPF e código da reserva são obrigatórios.'},
-            status=status.HTTP_400_BAD_REQUEST
-        )
-
-    # Só texto: números, listas ou objetos no lugar do CPF/código são recusados
-    if not isinstance(cpf, str) or not isinstance(codigo_reserva, str):
-        return Response(
-            {'erro': 'CPF e código da reserva inválidos.'},
-            status=status.HTTP_400_BAD_REQUEST
-        )
-
-    digitos = somente_digitos(cpf)
-
-    # O CPF pode estar gravado com ou sem pontuação
-    reserva = Reserva.objects.filter(
-        cliente__cpf__in=[formatar_cpf(digitos), digitos],
-        codigo_reserva=codigo_reserva.strip()
-    ).first() if len(digitos) == 11 else None
-
-    # Mesma resposta para CPF errado, código errado ou reserva de outra pessoa
-    if not reserva:
-        return Response(
-            {'erro': 'Reserva não encontrada.'},
-            status=status.HTTP_404_NOT_FOUND
-        )
-
-    return Response({
-        'codigo_reserva': reserva.codigo_reserva,
-        'data_reserva': reserva.data_reserva,
-        'hora_inicio': reserva.hora_inicio,
-        'hora_fim': reserva.hora_fim,
-        'status': reserva.status.nome,
-    })
-
 
 
 @api_view(['POST'])
