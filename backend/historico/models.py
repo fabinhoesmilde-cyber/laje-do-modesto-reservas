@@ -38,6 +38,9 @@ class Registro(models.Model):
     ALTERACAO_REJEITADA = "ALTERACAO_REJEITADA"
     ALTERACAO_EXPIRADA = "ALTERACAO_EXPIRADA"
     ALTERACAO_DEVOLVIDA = "ALTERACAO_DEVOLVIDA"
+    RESERVA_EDITADA = "RESERVA_EDITADA"
+    DEVOLUCAO_MANUAL_FEITA = "DEVOLUCAO_MANUAL_FEITA"
+    DADOS_CORRIGIDOS = "DADOS_CORRIGIDOS"
 
     # Cadastros do painel (cupons, adicionais, dias bloqueados, clientes,
     # valores e horários)
@@ -60,6 +63,9 @@ class Registro(models.Model):
         (ALTERACAO_REJEITADA, "Alteração rejeitada"),
         (ALTERACAO_EXPIRADA, "Alteração não paga a tempo"),
         (ALTERACAO_DEVOLVIDA, "Diferença da alteração devolvida"),
+        (RESERVA_EDITADA, "Reserva editada pelo administrador"),
+        (DEVOLUCAO_MANUAL_FEITA, "Devolução manual feita"),
+        (DADOS_CORRIGIDOS, "Dados antigos corrigidos"),
         (CRIADO, "Cadastro criado"),
         (ALTERADO, "Cadastro alterado"),
         (EXCLUIDO, "Cadastro excluído"),

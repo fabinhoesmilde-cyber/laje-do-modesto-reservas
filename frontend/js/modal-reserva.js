@@ -1,7 +1,7 @@
 function abrirReserva(codigoReserva) {
     const listaReservas = typeof todasReservas !== 'undefined' ? todasReservas : (typeof reservas !== 'undefined' ? reservas : []);
     const reserva = listaReservas.find(r => r.codigo_reserva === codigoReserva);
-    if (!reserva) { alert('Reserva não encontrada.'); return; }
+    if (!reserva) { avisar('Reserva não encontrada.'); return; }
     const modal = document.getElementById('modalReserva');
     const conteudo = document.getElementById('conteudoModal');
     const el=(tag,cls,text,parent)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;parent?.appendChild(n);return n;};
@@ -23,6 +23,7 @@ function abrirReserva(codigoReserva) {
     box=section(grid,'💳 Pagamentos',true);if(reserva.pagamentos?.length){reserva.pagamentos.forEach(pg=>{const item=el('div','item-adicional',undefined,box),left=el('div','',undefined,item);el('strong','',`${pg.forma} — ${pg.status}`,left);el('p','',`${pg.data?new Date(pg.data).toLocaleString('pt-BR'):''}${Number(pg.valor_reembolsado)>0?` · devolvido R$ ${pg.valor_reembolsado}`:''}`,left);const right=el('div','',undefined,item);el('strong','',`R$ ${pg.valor_pago}`,right);});}else el('div','sem-adicionais','Nenhum pagamento online registrado.',box);
     box=section(grid,'📝 Observações',true);field(box,'',reserva.observacao||'Nenhuma observação cadastrada.');
     box=section(grid,'🕘 Histórico',true);carregarHistorico(reserva.id,box);
+    if(typeof window.acoesDaReservaNoModal==='function') window.acoesDaReservaNoModal(reserva,conteudo);
     modal.style.display='flex';
 }
 // Quem fez o quê nesta reserva, do mais novo ao mais antigo.

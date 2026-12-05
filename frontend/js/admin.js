@@ -60,12 +60,6 @@ const campoBuscaReserva = document.getElementById("campoBuscaReserva");
 
 const listaReservas = document.getElementById("listaReservas");
 
-const totalReservas = document.getElementById("totalReservas");
-const totalConfirmadas = document.getElementById("totalConfirmadas");
-const totalCanceladas = document.getElementById("totalCanceladas");
-const totalAlteracoes = document.getElementById("totalAlteracoes");
-const totalCancelamentos = document.getElementById("totalCancelamentos");
-
 let todasReservas = [];
 let filtroAtual = "TODAS";
 let clientesEncontrados = [];
@@ -87,7 +81,7 @@ async function carregarReservas() {
 
         todasReservas = await resposta.json();
 
-        atualizarDashboard();
+        carregarIndicadores();
 
         carregarProximaReserva();
 
@@ -111,69 +105,281 @@ async function carregarReservas() {
 
 }
 
-function atualizarDashboard() {
+/* ===========================
+   LISTA DE RESERVAS EM ABAS
+   - Próximas: o que ainda vai acontecer (e pedidos esperando decisão),
+     da mais perto para a mais longe.
+   - Já realizadas: datas que já passaram, por mês, mais recentes primeiro.
+   - Canceladas e expiradas: por mês, mais recentes primeiro.
+=========================== */
 
-    totalReservas.textContent =
-        todasReservas.length;
+const NOMES_STATUS = {
+    CONFIRMADA: "Confirmada",
+    ALTERACAO_SOLICITADA: "Alteração solicitada",
+    CANCELAMENTO_SOLICITADO: "Cancelamento solicitado",
+    AGUARDANDO_PAGAMENTO: "Aguardando pagamento",
+    CANCELADA: "Cancelada",
+    EXPIRADA: "Expirada",
+    PENDENTE: "Pendente"
+};
 
-    totalConfirmadas.textContent =
-        todasReservas.filter(
-            r => r.status_nome === "CONFIRMADA"
-        ).length;
+const CLASSES_STATUS = {
+    CONFIRMADA: "status-confirmada",
+    ALTERACAO_SOLICITADA: "status-alteracao",
+    CANCELAMENTO_SOLICITADO: "status-cancelamento",
+    AGUARDANDO_PAGAMENTO: "status-aguardando",
+    CANCELADA: "status-encerrada",
+    EXPIRADA: "status-encerrada"
+};
 
-    totalCanceladas.textContent =
-        todasReservas.filter(
-            r => r.status_nome === "CANCELADA"
-        ).length;
+// Pedido do cliente esperando decisão fica sempre na frente.
+const STATUS_COM_PEDIDO = ["ALTERACAO_SOLICITADA", "CANCELAMENTO_SOLICITADO"];
+const STATUS_POR_VIR = ["CONFIRMADA", "AGUARDANDO_PAGAMENTO", ...STATUS_COM_PEDIDO];
 
-    totalAlteracoes.textContent =
-        todasReservas.filter(
-            r => r.status_nome === "ALTERACAO_SOLICITADA"
-        ).length;
+let abaAtual = "proximas";
 
-    totalCancelamentos.textContent =
-        todasReservas.filter(
-            r => r.status_nome === "CANCELAMENTO_SOLICITADO"
-        ).length;
+function inicioDaReserva(reserva) {
+    const hora = (reserva.hora_inicio || "00:00").slice(0, 5);
+    return new Date(`${reserva.data_reserva}T${hora}:00`);
+}
 
+function fimDaReserva(reserva) {
+    const hora = (reserva.hora_fim || "23:59").slice(0, 5);
+    const fim = new Date(`${reserva.data_reserva}T${hora}:00`);
+    // Festa que passa da meia-noite termina no dia seguinte.
+    if (fim <= inicioDaReserva(reserva)) fim.setDate(fim.getDate() + 1);
+    return fim;
+}
+
+function abaDaReserva(reserva, agora) {
+    if (STATUS_COM_PEDIDO.includes(reserva.status_nome)) return "proximas";
+    if (!STATUS_POR_VIR.includes(reserva.status_nome)) return "canceladas";
+    if (fimDaReserva(reserva) >= agora) return "proximas";
+    // Aguardando pagamento com data passada não aconteceu: vai expirar.
+    return reserva.status_nome === "CONFIRMADA" ? "realizadas" : "canceladas";
+}
+
+function ordenarPorData(lista, maisRecentesPrimeiro) {
+    const sinal = maisRecentesPrimeiro ? -1 : 1;
+    return [...lista].sort((a, b) => (inicioDaReserva(a) - inicioDaReserva(b)) * sinal);
+}
+
+function dataDaReserva(iso) {
+    if (!iso) return "";
+    const [ano, mes, dia] = iso.split("-");
+    const semana = new Date(Number(ano), Number(mes) - 1, Number(dia))
+        .toLocaleDateString("pt-BR", { weekday: "short" })
+        .replace(".", "");
+    return `${semana}, ${dia}/${mes}/${ano}`;
+}
+
+function quandoE(reserva) {
+    const hoje = new Date();
+    const amanha = new Date();
+    amanha.setDate(hoje.getDate() + 1);
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    if (reserva.data_reserva === iso(hoje)) return "Hoje";
+    if (reserva.data_reserva === iso(amanha)) return "Amanhã";
+    return "";
+}
+
+function emReais(valor) {
+    return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function nomeDoMes(chave) {
+    const [ano, mes] = chave.split("-").map(Number);
+    const texto = new Date(ano, mes - 1, 1)
+        .toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 function criarCardReserva(reserva) {
- const el=(tag,cls,text,parent)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;parent?.appendChild(x);return x;};
- const cls={CONFIRMADA:'status-confirmada',ALTERACAO_SOLICITADA:'status-alteracao',CANCELAMENTO_SOLICITADO:'status-cancelamento'}[reserva.status_nome]||'';
- const card=el('div',`painel-reserva ${cls}`), head=el('div','cabecalho-reserva',undefined,card);
- el('h3','',`👤 ${reserva.cliente_nome||''}`,head);el('span','badge-status',reserva.status_nome||'',head);
- const info=el('div','info-reserva',undefined,card);const row=(label,value)=>{const p=el('p','',undefined,info);el('strong','',label,p);p.appendChild(document.createTextNode(' '+(value??'')));};
- row('📌 Código:',reserva.codigo_reserva);row('📅 Data:',reserva.data_reserva);row('🕒 Horário:',`${reserva.hora_inicio||''} às ${reserva.hora_fim||''}`);row('💰 Total:',`R$ ${reserva.valor_total??''}`);
- const actions=el('div','acoes-reserva',undefined,card), view=el('button','btn-ver','👁 Ver',actions);view.addEventListener('click',()=>abrirReserva(reserva.codigo_reserva));
- const funcs=reserva.status_nome==='ALTERACAO_SOLICITADA'?[['aprovarAlteracao','✅ Aprovar'],['rejeitarAlteracao','❌ Rejeitar']]:reserva.status_nome==='CANCELAMENTO_SOLICITADO'?[['aprovarCancelamento','✅ Aprovar'],['rejeitarCancelamento','❌ Rejeitar']]:[];
- if(reserva.alteracao&&reserva.alteracao.situacao==='PENDENTE'){const box=el('div','alteracao-card',undefined,card);el('strong','','🔁 Pedido de alteração',box);const ul=el('ul','',undefined,box);linhasDaAlteracao(reserva.alteracao).forEach(t=>el('li','',t,ul));card.insertBefore(box,actions);}
- funcs.forEach(([name,label])=>{const button=el('button','',label,actions);button.addEventListener('click',()=>window[name](reserva.codigo_reserva));});return card;
-}
-function renderizarReservas() {
+    const el = (tag, classe, texto, pai) => {
+        const x = document.createElement(tag);
+        if (classe) x.className = classe;
+        if (texto !== undefined) x.textContent = texto;
+        if (pai) pai.appendChild(x);
+        return x;
+    };
 
-    listaReservas.replaceChildren();
+    const card = el("div", `painel-reserva ${CLASSES_STATUS[reserva.status_nome] || ""}`);
+    const cabecalho = el("div", "cabecalho-reserva", undefined, card);
+    el("h3", "", `👤 ${reserva.cliente_nome || ""}`, cabecalho);
+    const etiquetas = el("div", "etiquetas-reserva", undefined, cabecalho);
+    const quando = quandoE(reserva);
+    if (quando && STATUS_POR_VIR.includes(reserva.status_nome)) {
+        el("span", "badge-quando", quando, etiquetas);
+    }
+    el("span", "badge-status", NOMES_STATUS[reserva.status_nome] || reserva.status_nome || "", etiquetas);
 
-    let reservas = todasReservas;
+    const info = el("div", "info-reserva", undefined, card);
+    const linha = (rotulo, valor) => {
+        const p = el("p", "", undefined, info);
+        el("strong", "", rotulo, p);
+        p.appendChild(document.createTextNode(" " + (valor ?? "")));
+    };
+    linha("📌 Código:", reserva.codigo_reserva);
+    linha("📅 Data:", dataDaReserva(reserva.data_reserva));
+    linha("🕒 Horário:", `${(reserva.hora_inicio || "").slice(0, 5)} às ${(reserva.hora_fim || "").slice(0, 5)}`);
+    linha("💰 Total:", emReais(reserva.valor_total));
 
-    if (filtroAtual !== "TODAS") {
+    const acoes = el("div", "acoes-reserva", undefined, card);
+    el("button", "btn-ver", "👁 Ver", acoes)
+        .addEventListener("click", () => abrirReserva(reserva.codigo_reserva));
 
-        reservas = reservas.filter(
-            r => r.status_nome === filtroAtual
-        );
-
+    if (reserva.alteracao && reserva.alteracao.situacao === "PENDENTE") {
+        const caixa = el("div", "alteracao-card");
+        el("strong", "", "🔁 Pedido de alteração", caixa);
+        const ul = el("ul", "", undefined, caixa);
+        linhasDaAlteracao(reserva.alteracao).forEach(t => el("li", "", t, ul));
+        card.insertBefore(caixa, acoes);
     }
 
-    reservas.forEach(reserva => {
+    const decisoes = {
+        ALTERACAO_SOLICITADA: [["aprovarAlteracao", "✅ Aprovar"], ["rejeitarAlteracao", "❌ Rejeitar"]],
+        CANCELAMENTO_SOLICITADO: [["aprovarCancelamento", "✅ Aprovar"], ["rejeitarCancelamento", "❌ Rejeitar"]]
+    }[reserva.status_nome] || [];
 
-        listaReservas.appendChild(criarCardReserva(reserva));
-
+    decisoes.forEach(([funcao, rotulo]) => {
+        el("button", "", rotulo, acoes)
+            .addEventListener("click", () => window[funcao](reserva.codigo_reserva));
     });
 
+    return card;
+}
+
+function mostrarListaVazia(texto) {
+    const vazio = document.createElement("div");
+    vazio.className = "lista-vazia";
+    vazio.textContent = texto;
+    listaReservas.appendChild(vazio);
+}
+
+function separarPorAba() {
+    const agora = new Date();
+    const abas = { proximas: [], realizadas: [], canceladas: [] };
+    todasReservas.forEach(r => abas[abaDaReserva(r, agora)].push(r));
+    return abas;
+}
+
+function renderizarPorMes(lista, mostrarTotal) {
+    const meses = new Map();
+    lista.forEach(r => {
+        const chave = (r.data_reserva || "").slice(0, 7);
+        if (!meses.has(chave)) meses.set(chave, []);
+        meses.get(chave).push(r);
+    });
+
+    let primeiro = true;
+    meses.forEach((reservas, chave) => {
+        const bloco = document.createElement("details");
+        bloco.className = "mes-reservas";
+        bloco.open = primeiro;  // só o mês mais recente vem aberto
+        primeiro = false;
+
+        const titulo = document.createElement("summary");
+        const nome = document.createElement("span");
+        nome.textContent = nomeDoMes(chave);
+        const resumo = document.createElement("small");
+        resumo.textContent = `${reservas.length} ${reservas.length === 1 ? "reserva" : "reservas"}`;
+        if (mostrarTotal) {
+            const total = reservas.reduce((soma, r) => soma + Number(r.valor_total || 0), 0);
+            resumo.textContent += ` · ${emReais(total)}`;
+        }
+        titulo.append(nome, resumo);
+
+        const grade = document.createElement("div");
+        grade.className = "mes-reservas-lista";
+        reservas.forEach(r => grade.appendChild(criarCardReserva(r)));
+
+        bloco.append(titulo, grade);
+        listaReservas.appendChild(bloco);
+    });
+}
+
+function renderizarReservas() {
+    listaReservas.replaceChildren();
+    const abas = separarPorAba();
+
+    document.querySelectorAll(".aba-reservas").forEach(aba => {
+        const ativa = aba.dataset.aba === abaAtual;
+        aba.classList.toggle("ativo", ativa);
+        aba.setAttribute("aria-selected", ativa ? "true" : "false");
+        const conta = aba.querySelector(".aba-conta");
+        if (conta) conta.textContent = abas[aba.dataset.aba].length;
+    });
+
+    // Mesmo número da aba, para o card e a aba nunca discordarem.
+    const cardProximas = document.getElementById("indProximas");
+    if (cardProximas) cardProximas.textContent = abas.proximas.length;
+
+    const filtros = document.getElementById("filtrosProximas");
+    if (filtros) filtros.hidden = abaAtual !== "proximas";
+
+    if (abaAtual === "proximas") {
+        let lista = ordenarPorData(abas.proximas, false);
+        if (filtroAtual !== "TODAS") {
+            lista = lista.filter(r => r.status_nome === filtroAtual);
+        }
+        if (!lista.length) {
+            mostrarListaVazia(filtroAtual === "TODAS"
+                ? "Nenhuma reserva por vir."
+                : "Nenhuma reserva por vir com esta situação.");
+            return;
+        }
+        lista.forEach(r => listaReservas.appendChild(criarCardReserva(r)));
+        return;
+    }
+
+    const lista = ordenarPorData(abas[abaAtual], true);
+    if (!lista.length) {
+        mostrarListaVazia(abaAtual === "realizadas"
+            ? "Nenhuma reserva realizada ainda."
+            : "Nenhuma reserva cancelada ou expirada.");
+        return;
+    }
+    renderizarPorMes(lista, abaAtual === "realizadas");
+}
+
+/* ===========================
+   INDICADORES DO TOPO
+=========================== */
+
+async function carregarIndicadores() {
+    try {
+        const resposta = await fetchAdmin(`${API_URL}/painel/indicadores/`);
+        if (!resposta.ok) return;
+        const dados = await resposta.json();
+        const pendencias = dados.pendencias || {};
+        const fins = dados.fins_de_semana || {};
+        const escrever = (id, texto) => {
+            const alvo = document.getElementById(id);
+            if (alvo) alvo.textContent = texto;
+        };
+
+        escrever("indReceita", emReais(dados.receita));
+        escrever("indReceitaMes", `Mês ${dados.mes || ""} · ${fins.ocupados ?? 0} de ${fins.total ?? 0} fins de semana ocupados`);
+        escrever("indAlteracoes", pendencias.alteracoes ?? 0);
+        escrever("indCancelamentos", pendencias.cancelamentos ?? 0);
+        escrever("indAguardando", pendencias.aguardando_pagamento ?? 0);
+        escrever("indDevolucoes", pendencias.devolucoes_manuais ?? 0);
+        escrever("indDevolucoesValor", Number(pendencias.devolucoes_manuais_valor || 0) > 0
+            ? `${emReais(pendencias.devolucoes_manuais_valor)} a devolver`
+            : "Nada a devolver");
+
+        // Destaca o que precisa de atenção.
+        document.querySelectorAll(".dashboard-card[data-contador]").forEach(card => {
+            const valor = Number(document.getElementById(card.dataset.contador)?.textContent || 0);
+            card.classList.toggle("tem-pendencia", valor > 0);
+        });
+    } catch (erro) {
+        // Os indicadores são extras: a lista continua funcionando sem eles.
+    }
 }
 
 async function executarAcaoReserva(codigo, rota, acao) {
-    if (!confirm(`Confirma ${acao} da reserva ${codigo}?`)) return;
+    if (!(await confirmar(`Confirma ${acao} da reserva ${codigo}?`))) return;
     try {
         const resposta = await fetchAdmin(`${API_URL}/${rota}/`, {
             method: "POST",
@@ -188,13 +394,13 @@ async function executarAcaoReserva(codigo, rota, acao) {
         }
         const mensagem = dados.erro || dados.detail || dados.mensagem || "Operação concluída.";
         if (!resposta.ok) {
-            alert(mensagem);
+            avisar(mensagem);
             return;
         }
-        alert(mensagem);
+        avisar(mensagem);
         await carregarReservas();
     } catch (erro) {
-        alert(erro.message || "Não foi possível concluir a operação.");
+        avisar(erro.message || "Não foi possível concluir a operação.");
     }
 }
 
@@ -255,37 +461,34 @@ async function logoutAdmin() {
 
 }
 
+// A busca procura em todas as reservas (qualquer aba), por código ou nome.
 function buscarReservaPorCodigo() {
 
-    const codigo = campoBuscaReserva.value
-        .trim()
-        .toLowerCase();
+    const termo = campoBuscaReserva.value.trim().toLowerCase();
 
-    if (!codigo) {
-
+    if (!termo) {
         renderizarReservas();
-
         return;
-
     }
 
-    const cards = document.querySelectorAll(".painel-reserva");
+    const achadas = ordenarPorData(
+        todasReservas.filter(r =>
+            (r.codigo_reserva || "").toLowerCase().includes(termo) ||
+            (r.cliente_nome || "").toLowerCase().includes(termo)
+        ),
+        true
+    );
 
-    cards.forEach(card => {
+    listaReservas.replaceChildren();
 
-        const texto = card.textContent.toLowerCase();
+    const resumo = document.createElement("p");
+    resumo.className = "resumo-busca";
+    resumo.textContent = achadas.length
+        ? `${achadas.length} ${achadas.length === 1 ? "reserva encontrada" : "reservas encontradas"} em todas as abas.`
+        : "Nenhuma reserva encontrada com esse código ou nome.";
+    listaReservas.appendChild(resumo);
 
-        if (texto.includes(codigo)) {
-
-            card.style.display = "";
-
-        } else {
-
-            card.style.display = "none";
-
-        }
-
-    });
+    achadas.forEach(r => listaReservas.appendChild(criarCardReserva(r)));
 
 }
 
@@ -296,70 +499,68 @@ function limparBuscaReserva() {
     renderizarReservas();
 
 }
+
 /* ===========================
-   FILTROS
+   ABAS E FILTROS
 =========================== */
 
-const botoesFiltro =
-    document.querySelectorAll(".filtro");
+const botoesFiltro = document.querySelectorAll(".filtro");
+
+function escolherFiltro(status) {
+    filtroAtual = status;
+    botoesFiltro.forEach(btn =>
+        btn.classList.toggle("ativo", btn.dataset.status === status)
+    );
+}
 
 botoesFiltro.forEach(botao => {
-
     botao.addEventListener("click", () => {
-
-        botoesFiltro.forEach(btn =>
-            btn.classList.remove("ativo")
-        );
-
-        botao.classList.add("ativo");
-
-        filtroAtual =
-            botao.dataset.status;
-
+        escolherFiltro(botao.dataset.status);
         renderizarReservas();
-
     });
-
 });
 
+document.querySelectorAll(".aba-reservas").forEach(aba => {
+    aba.addEventListener("click", () => {
+        abaAtual = aba.dataset.aba;
+        campoBuscaReserva.value = "";
+        renderizarReservas();
+    });
+});
+
+function irParaLista(aba, status = "TODAS") {
+    abaAtual = aba;
+    escolherFiltro(status);
+    campoBuscaReserva.value = "";
+    renderizarReservas();
+    document.getElementById("reservas").scrollIntoView({ behavior: "smooth" });
+}
+
+window.irParaLista = irParaLista;
 
 /* ===========================
-   DASHBOARD
+   DASHBOARD (cards clicáveis)
 =========================== */
 
-const cardsDashboard =
-    document.querySelectorAll(".dashboard-card");
+document.querySelectorAll(".dashboard-card[data-ir]").forEach(card => {
 
-cardsDashboard.forEach(card => {
-
-    card.addEventListener("click", () => {
-
-        filtroAtual =
-            card.dataset.status;
-
-        botoesFiltro.forEach(btn =>
-            btn.classList.remove("ativo")
-        );
-
-        const filtro =
-            document.querySelector(
-                `.filtro[data-status="${filtroAtual}"]`
-            );
-
-        if (filtro) {
-
-            filtro.classList.add("ativo");
-
+    const abrir = () => {
+        const [destino, status] = card.dataset.ir.split(":");
+        if (destino === "devolucoes") {
+            if (typeof window.abrirDevolucoesPendentes === "function") {
+                window.abrirDevolucoesPendentes();
+            }
+            return;
         }
+        irParaLista(destino, status || "TODAS");
+    };
 
-        renderizarReservas();
-
-        listaReservas.scrollIntoView({
-
-            behavior: "smooth"
-
-        });
-
+    card.addEventListener("click", abrir);
+    card.addEventListener("keydown", (evento) => {
+        if (evento.key === "Enter" || evento.key === " ") {
+            evento.preventDefault();
+            abrir();
+        }
     });
 
 });
@@ -543,7 +744,7 @@ renderizarClientes(resultado, clientesEncontrados, "cliente-encontrado");
 
 function verCliente(id) {
     const cliente=clientesEncontrados.find(item=>item.id===id);
-    if(!cliente){alert('Cliente não encontrado.');return;}
+    if(!cliente){avisar('Cliente não encontrado.');return;}
     const resultado=document.getElementById('resultadoClientes');
     const el=(tag,cls,text,parent)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;parent?.appendChild(n);return n;};
     const detalhes=el('div','detalhes-cliente',undefined,resultado);const cab=el('div','cabecalho-cliente',undefined,detalhes);const inner=el('div','',undefined,cab);
@@ -553,6 +754,7 @@ function verCliente(id) {
     field(box,'Nome',cliente.nome);field(box,'CPF',cliente.cpf);box=el('div','info-box',undefined,grid);el('h3','','📞 Contato',box);field(box,'Telefone',cliente.telefone);field(box,'E-mail',cliente.email);
     box=el('div','info-box info-box-full',undefined,grid);el('h3','','📅 Cadastro',box);field(box,'Cadastrado em',new Date(cliente.criado_em).toLocaleDateString('pt-BR'));
     const actions=el('div','acoes-cliente',undefined,detalhes);const back=el('button','btn-voltar-cliente','Voltar',actions);back.addEventListener('click',voltarBuscaClientes);const edit=el('button','btn-editar-cliente','Editar cliente',actions);edit.addEventListener('click',()=>editarCliente(cliente.id));
+    const ficha=el('button','btn-editar-cliente','Ficha completa',actions);ficha.addEventListener('click',()=>{fecharModalClientes();abrirFichaCliente(cliente.id);});
 }
 
 function voltarBuscaClientes() {
@@ -580,7 +782,7 @@ function voltarBuscaClientes() {
 }
 
 function editarCliente(id) {
-    const cliente=clientesEncontrados.find(item=>item.id===id);if(!cliente){alert('Cliente não encontrado.');return;}
+    const cliente=clientesEncontrados.find(item=>item.id===id);if(!cliente){avisar('Cliente não encontrado.');return;}
     const resultado=document.getElementById('resultadoClientes');const el=(tag,cls,text,parent)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;parent?.appendChild(n);return n;};
     const detalhes=el('div','detalhes-cliente',undefined,resultado);const cab=el('div','cabecalho-cliente',undefined,detalhes);const inner=el('div','',undefined,cab);el('span','modal-subtitulo','Editando cliente',inner);el('h2','','👤 '+(cliente.nome||''),inner);
     const grid=el('div','grid-modal',undefined,detalhes);let box=el('div','info-box',undefined,grid);el('h3','','👤 Informações pessoais',box);
@@ -598,7 +800,7 @@ async function salvarCliente(id) {
 
     if (!nome || !cpf || !telefone || !email) {
 
-        alert("Preencha todos os campos.");
+        avisar("Preencha todos os campos.");
         return;
 
     }
@@ -629,7 +831,7 @@ async function salvarCliente(id) {
 
             console.error(clienteAtualizado);
 
-            alert(
+            avisar(
                 "Não foi possível atualizar o cliente."
             );
 
@@ -648,7 +850,7 @@ async function salvarCliente(id) {
 
         }
 
-        alert("Cliente atualizado com sucesso!");
+        avisar("Cliente atualizado com sucesso!");
 
         // Volta para a tela de detalhes
         verCliente(id);
@@ -657,7 +859,7 @@ async function salvarCliente(id) {
 
         console.error(erro);
 
-        alert(
+        avisar(
             "Erro ao conectar com o servidor."
         );
 
@@ -901,8 +1103,6 @@ function abrirInformacoesLaje() {
 }
 
 function voltarConfiguracoes() {
-
-    console.log("Tela de configurações carregada");
 
     const conteudo =
         document.getElementById("conteudoConfiguracoes");
@@ -1148,7 +1348,7 @@ async function carregarValoresReserva() {
             erro
         );
 
-        alert(
+        avisar(
             "Não foi possível carregar os valores atuais."
         );
 
@@ -1176,7 +1376,7 @@ async function salvarValoresReserva() {
         isNaN(valorHoraExtra)
     ) {
 
-        alert("Preencha todos os valores corretamente.");
+        avisar("Preencha todos os valores corretamente.");
         return;
 
     }
@@ -1186,7 +1386,7 @@ async function salvarValoresReserva() {
         valorHoraExtra < 0
     ) {
 
-        alert("Os valores não podem ser negativos.");
+        avisar("Os valores não podem ser negativos.");
         return;
 
     }
@@ -1219,12 +1419,7 @@ async function salvarValoresReserva() {
 
         const dados = await resposta.json();
 
-        console.log(
-            "Valores atualizados:",
-            dados
-        );
-
-        alert("Valores da reserva atualizados com sucesso!");
+        avisar("Valores da reserva atualizados com sucesso!");
 
     } catch (erro) {
 
@@ -1233,7 +1428,7 @@ async function salvarValoresReserva() {
             erro
         );
 
-        alert(
+        avisar(
             "Não foi possível salvar os valores."
         );
 
@@ -1445,11 +1640,21 @@ function abrirCupons() {
                 placeholder="Ex.: 50"
             >
 
-            <label for="cupomValidade">Data de validade</label>
+            <label for="cupomInicio">Válido de</label>
             <input
                 type="date"
-                id="cupomValidade"
+                id="cupomInicio"
             >
+
+            <label for="cupomFim">Válido até</label>
+            <input
+                type="date"
+                id="cupomFim"
+            >
+
+            <p class="painel-dica">
+                O cupom só funciona entre essas duas datas (contando a data da compra, não a da festa).
+            </p>
 
             <button
                 class="btn-salvar-config"
@@ -1473,34 +1678,48 @@ window.abrirCupons = abrirCupons;
 
 
 
+// Mostra a primeira mensagem do servidor, sem o JSON cru.
+function mensagemDeErroCupom(dados) {
+    const mensagens = Object.values(dados || {}).flat().filter((m) => typeof m === "string");
+    return mensagens.length
+        ? `Não foi possível salvar o cupom: ${mensagens[0]}`
+        : "Não foi possível salvar o cupom.";
+}
+
 async function salvarCupom() {
     const codigo = document.getElementById("cupomCodigo").value.trim().toUpperCase();
     const tipo = document.getElementById("cupomTipo").value;
     const valor = document.getElementById("cupomValor").value;
     const usoMaximo = document.getElementById("cupomUsoMaximo").value;
-    const validade = document.getElementById("cupomValidade").value;
+    const inicio = document.getElementById("cupomInicio").value;
+    const fim = document.getElementById("cupomFim").value;
 
     const campoId = document.getElementById("cupomIdEdicao");
     const idEdicao = campoId?.value;
     const editando = Boolean(idEdicao);
 
-    if (!codigo || !valor || !usoMaximo || !validade) {
-        alert("Preencha todos os campos do cupom.");
+    if (!codigo || !valor || !usoMaximo || !inicio || !fim) {
+        avisar("Preencha todos os campos do cupom.");
+        return;
+    }
+
+    if (inicio > fim) {
+        avisar("A data final do cupom não pode ser antes da data inicial.");
         return;
     }
 
     if (Number(valor) <= 0 || Number(usoMaximo) < 1) {
-        alert("O desconto e o limite de utilizações devem ser maiores que zero.");
+        avisar("O desconto e o limite de utilizações devem ser maiores que zero.");
         return;
     }
 
     if (!Number.isInteger(Number(usoMaximo))) {
-        alert("O limite de utilizações deve ser um número inteiro.");
+        avisar("O limite de utilizações deve ser um número inteiro.");
         return;
     }
 
     if (tipo === "percentual" && Number(valor) > 100) {
-        alert("O desconto percentual não pode ultrapassar 100%.");
+        avisar("O desconto percentual não pode ultrapassar 100%.");
         return;
     }
 
@@ -1509,7 +1728,9 @@ async function salvarCupom() {
         tipo_desconto: tipo,
         valor: Number(valor).toFixed(2),
         uso_maximo: Number(usoMaximo),
-        validade: validade
+        data_inicio: inicio,
+        data_fim: fim,
+        validade: fim
     };
 
     if (!editando) {
@@ -1534,14 +1755,11 @@ async function salvarCupom() {
 
         if (!resposta.ok) {
             console.error("Erro ao salvar cupom:", dados);
-            alert(
-                "Não foi possível salvar o cupom.\n" +
-                JSON.stringify(dados, null, 2)
-            );
+            avisar(mensagemDeErroCupom(dados), "erro");
             return;
         }
 
-        alert(
+        avisar(
             editando
                 ? "Cupom atualizado com sucesso!"
                 : "Cupom cadastrado com sucesso!"
@@ -1551,7 +1769,8 @@ async function salvarCupom() {
         document.getElementById("cupomTipo").value = "percentual";
         document.getElementById("cupomValor").value = "";
         document.getElementById("cupomUsoMaximo").value = "";
-        document.getElementById("cupomValidade").value = "";
+        document.getElementById("cupomInicio").value = "";
+        document.getElementById("cupomFim").value = "";
 
         if (campoId) {
             campoId.value = "";
@@ -1574,7 +1793,7 @@ async function salvarCupom() {
 
     } catch (erro) {
         console.error("Erro ao conectar com a API:", erro);
-        alert("Não foi possível conectar ao servidor Django.");
+        avisar("Não foi possível conectar ao servidor Django.");
     }
 }
 
@@ -1676,12 +1895,12 @@ async function salvarAdicional() {
     const valor = document.getElementById("adicionalValor").value;
 
     if (!nome) {
-        alert("Informe o nome do adicional.");
+        avisar("Informe o nome do adicional.");
         return;
     }
 
     if (valor === "" || !Number.isFinite(Number(valor)) || Number(valor) < 0) {
-        alert("Informe um valor válido para o adicional.");
+        avisar("Informe um valor válido para o adicional.");
         return;
     }
 
@@ -1728,7 +1947,7 @@ async function salvarAdicional() {
             );
         }
 
-        alert("Adicional cadastrado com sucesso!");
+        avisar("Adicional cadastrado com sucesso!");
 
         document.getElementById("adicionalNome").value = "";
         document.getElementById("adicionalDescricao").value = "";
@@ -1738,7 +1957,7 @@ async function salvarAdicional() {
 
     } catch (erro) {
         console.error("Erro ao salvar adicional:", erro);
-        alert("Não foi possível cadastrar o adicional:\n" + erro.message);
+        avisar("Não foi possível cadastrar o adicional:\n" + erro.message);
     } finally {
         if (botao) {
             botao.disabled = false;
@@ -1755,11 +1974,11 @@ async function alterarStatusAdicional(adicional) {
 
     const acao = novoStatus ? "ativar" : "desativar";
 
-    const confirmar = confirm(
+    const confirmado = await confirmar(
         `Deseja realmente ${acao} o adicional "${adicional.nome}"?`
     );
 
-    if (!confirmar) return;
+    if (!confirmado) return;
 
     try {
         const resposta = await fetchAdmin(
@@ -1783,7 +2002,7 @@ async function alterarStatusAdicional(adicional) {
             );
         }
 
-        alert(
+        avisar(
             `Adicional ${novoStatus ? "ativado" : "desativado"} com sucesso!`
         );
 
@@ -1792,7 +2011,7 @@ async function alterarStatusAdicional(adicional) {
     } catch (erro) {
         console.error("Erro ao alterar status do adicional:", erro);
 
-        alert(
+        avisar(
             "Não foi possível alterar o status do adicional.\n" +
             erro.message
         );
@@ -1803,11 +2022,12 @@ window.alterarStatusAdicional = alterarStatusAdicional;
 
 
 async function excluirAdicional(adicional) {
-    const confirmar = confirm(
-        `Tem certeza que deseja excluir o adicional "${adicional.nome}"?\n\nEssa ação não poderá ser desfeita.`
+    const confirmado = await confirmar(
+        `Tem certeza que deseja excluir o adicional "${adicional.nome}"? Essa ação não poderá ser desfeita.`,
+        { ok: "Excluir", perigo: true }
     );
 
-    if (!confirmar) return;
+    if (!confirmado) return;
 
     try {
         const resposta = await fetchAdmin(
@@ -1825,14 +2045,14 @@ async function excluirAdicional(adicional) {
             );
         }
 
-        alert("Adicional excluído com sucesso!");
+        avisar("Adicional excluído com sucesso!");
 
         await carregarAdicionais();
 
     } catch (erro) {
         console.error("Erro ao excluir adicional:", erro);
 
-        alert(
+        avisar(
             "Não foi possível excluir o adicional.\n" +
             erro.message
         );
@@ -1868,7 +2088,7 @@ async function salvarEdicaoAdicional(id) {
         .value;
 
     if (!nome) {
-        alert("Informe o nome do adicional.");
+        avisar("Informe o nome do adicional.");
         return;
     }
 
@@ -1877,7 +2097,7 @@ async function salvarEdicaoAdicional(id) {
         !Number.isFinite(Number(valor)) ||
         Number(valor) < 0
     ) {
-        alert("Informe um valor válido.");
+        avisar("Informe um valor válido.");
         return;
     }
 
@@ -1914,12 +2134,12 @@ async function salvarEdicaoAdicional(id) {
             );
         }
 
-        alert("Adicional atualizado com sucesso!");
+        avisar("Adicional atualizado com sucesso!");
 
         abrirAdicionais();
     } catch (erro) {
         console.error("Erro ao editar adicional:", erro);
-        alert("Não foi possível atualizar o adicional:\n" + erro.message);
+        avisar("Não foi possível atualizar o adicional:\n" + erro.message);
     }
 }
 
@@ -1984,7 +2204,7 @@ async function salvarDiaBloqueado() {
     const motivo = campoMotivo.value.trim();
 
     if (!data) {
-        alert("Selecione a data que deseja bloquear.");
+        avisar("Selecione a data que deseja bloquear.");
         return;
     }
 
@@ -2007,19 +2227,19 @@ async function salvarDiaBloqueado() {
 
         if (!resposta.ok) {
             if (dados.data) {
-                alert(
+                avisar(
                     "Não foi possível bloquear essa data. " +
                     "Ela pode já estar cadastrada."
                 );
             } else {
-                alert("Erro ao cadastrar o bloqueio.");
+                avisar("Erro ao cadastrar o bloqueio.");
             }
 
             console.error("Erro da API:", dados);
             return;
         }
 
-        alert("Dia bloqueado com sucesso!");
+        avisar("Dia bloqueado com sucesso!");
 
         campoData.value = "";
         campoMotivo.value = "";
@@ -2028,7 +2248,7 @@ async function salvarDiaBloqueado() {
 
     } catch (erro) {
         console.error("Erro ao salvar dia bloqueado:", erro);
-        alert("Não foi possível conectar ao servidor.");
+        avisar("Não foi possível conectar ao servidor.");
     }
 }
 
@@ -2036,11 +2256,12 @@ window.salvarDiaBloqueado = salvarDiaBloqueado;
 
 
 async function excluirDiaBloqueado(id) {
-    const confirmar = confirm(
-        "Tem certeza de que deseja remover este bloqueio?"
+    const confirmado = await confirmar(
+        "Tem certeza de que deseja remover este bloqueio?",
+        { ok: "Remover", perigo: true }
     );
 
-    if (!confirmar) {
+    if (!confirmado) {
         return;
     }
 
@@ -2056,14 +2277,14 @@ async function excluirDiaBloqueado(id) {
             throw new Error("Erro ao remover o bloqueio.");
         }
 
-        alert("Bloqueio removido com sucesso!");
+        avisar("Bloqueio removido com sucesso!");
 
         await carregarDiasBloqueados();
 
     } catch (erro) {
         console.error("Erro ao remover dia bloqueado:", erro);
 
-        alert("Não foi possível remover o bloqueio.");
+        avisar("Não foi possível remover o bloqueio.");
     }
 }
 
@@ -2114,10 +2335,11 @@ async function carregarCupons() {
                 `Utilizações: ${cupom.uso_atual}/${cupom.uso_maximo}`;
 
             const validade = document.createElement("p");
+            const dia = (iso) => iso
+                ? new Date(iso + "T12:00:00").toLocaleDateString("pt-BR")
+                : "?";
             validade.textContent =
-                `Validade: ${new Date(
-                    cupom.validade + "T12:00:00"
-                ).toLocaleDateString("pt-BR")}`;
+                `Válido de ${dia(cupom.data_inicio)} até ${dia(cupom.data_fim || cupom.validade)}`;
 
             const status = document.createElement("p");
             status.textContent = cupom.ativo
@@ -2170,7 +2392,8 @@ function editarCupom(cupom) {
     document.getElementById("cupomTipo").value = cupom.tipo_desconto;
     document.getElementById("cupomValor").value = cupom.valor;
     document.getElementById("cupomUsoMaximo").value = cupom.uso_maximo;
-    document.getElementById("cupomValidade").value = cupom.validade;
+    document.getElementById("cupomInicio").value = cupom.data_inicio || "";
+    document.getElementById("cupomFim").value = cupom.data_fim || cupom.validade || "";
 
     // Guarda o ID do cupom que será editado
     let campoId = document.getElementById("cupomIdEdicao");

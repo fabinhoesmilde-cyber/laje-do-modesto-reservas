@@ -4,6 +4,8 @@ Quem chama decide como achar a reserva; aqui ficam só as regras:
 cancelamento com taxa e devolução do dinheiro. A alteração fica em
 alteracao.py.
 """
+from decimal import Decimal
+
 from django.utils import timezone
 
 from pagamentos import mercadopago, reembolso
@@ -43,6 +45,10 @@ def devolver_ao_cliente(reserva, valor, referencia):
         )
 
     if resultado['manual'] > 0:
+        reserva.devolucao_manual_pendente = (
+            Decimal(reserva.devolucao_manual_pendente or 0)
+            + resultado['manual']
+        )
         texto = (
             f'Devolver manualmente R$ {resultado["manual"]} '
             '(valor não pago pelo Mercado Pago).'

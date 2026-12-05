@@ -115,6 +115,15 @@ class Reserva(models.Model):
         blank=True
     )
 
+    # Valor que não pôde voltar pelo Mercado Pago (pago por fora, por
+    # exemplo) e que o administrador ainda precisa devolver à mão.
+    # Volta a zero quando ele marca a devolução como feita.
+    devolucao_manual_pendente = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+    )
+
     # Só preenchido enquanto a reserva aguarda pagamento: até quando o
     # cliente pode pagar. Depois disso a reserva deixa de ocupar o dia.
     expira_em = models.DateTimeField(

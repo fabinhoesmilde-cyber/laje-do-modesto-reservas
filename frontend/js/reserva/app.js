@@ -4,8 +4,6 @@ class App {
 
         try {
 
-            console.log("Iniciando sistema...");
-
             const configuracoes =
                 await configuracaoService.carregarConfiguracoes();
 
@@ -19,12 +17,6 @@ class App {
                 await adicionalService.carregarAdicionais();
 
             reserva.setAdicionaisDisponiveis(adicionais);
-
-            console.log("Adicionais:");
-
-            console.table(adicionais);
-
-            console.log("Sistema iniciado com sucesso!");
 
         } catch (erro) {
 

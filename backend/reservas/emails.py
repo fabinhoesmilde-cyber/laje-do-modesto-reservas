@@ -138,3 +138,46 @@ def agendar_alteracao_decidida(reserva, aprovada, diferenca):
     transaction.on_commit(
         lambda: enviar_alteracao_decidida(reserva, aprovada, diferenca)
     )
+
+
+def enviar_reserva_cancelada_pelo_admin(reserva, devolvido, manual):
+    nome = (reserva.cliente.nome or "").split(" ")[0] or "cliente"
+    texto = "Sua reserva foi CANCELADA pela Laje do Modesto."
+
+    if Decimal(devolvido) > 0:
+        texto += (
+            f"\n\nO valor de {_reais(devolvido)} será devolvido pelo "
+            "mesmo meio de pagamento."
+        )
+    if Decimal(manual) > 0:
+        texto += (
+            f"\n\nO valor de {_reais(manual)} (pago diretamente) será "
+            "devolvido por nós; entraremos em contato."
+        )
+
+    mensagem = (
+        f"Olá, {nome}!\n\n{texto}\n\n{_detalhes(reserva)}\n"
+        "Em caso de dúvida, responda este e-mail.\n"
+    )
+    _enviar(reserva, "Reserva cancelada - Laje do Modesto", mensagem)
+
+
+def agendar_reserva_cancelada_pelo_admin(reserva, devolvido, manual):
+    transaction.on_commit(
+        lambda: enviar_reserva_cancelada_pelo_admin(reserva, devolvido, manual)
+    )
+
+
+def enviar_reserva_alterada_pelo_admin(reserva):
+    nome = (reserva.cliente.nome or "").split(" ")[0] or "cliente"
+    mensagem = (
+        f"Olá, {nome}!\n\nA data ou o horário da sua reserva foi alterado, "
+        "como combinado com a Laje do Modesto. O valor não mudou. "
+        f"A reserva ficou assim:\n\n{_detalhes(reserva)}\n"
+        f"Veja os detalhes em Minha conta:\n{_link_minha_conta()}\n"
+    )
+    _enviar(reserva, "Reserva alterada - Laje do Modesto", mensagem)
+
+
+def agendar_reserva_alterada_pelo_admin(reserva):
+    transaction.on_commit(lambda: enviar_reserva_alterada_pelo_admin(reserva))

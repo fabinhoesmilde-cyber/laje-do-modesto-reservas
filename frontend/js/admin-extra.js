@@ -377,6 +377,7 @@ function abrirRelatorios() {
     elx("p", "painel-dica", "Considera as reservas com data de evento dentro do período. Reservas confirmadas, com alteração ou cancelamento pedido contam no faturamento.", conteudo);
 
     const periodo = campoPeriodo(conteudo, carregar);
+    if (typeof botoesExportar === "function") botoesExportar(conteudo, periodo);
     const area = elx("div", "", undefined, conteudo);
 
     async function carregar() {
@@ -667,7 +668,7 @@ async function abrirNovaReserva() {
 
     form.addEventListener("submit", async (evento) => {
         evento.preventDefault();
-        if (!confirm(`Criar a reserva de ${dataBr(estado.data)} às ${estado.horario}?`)) return;
+        if (!(await confirmar(`Criar a reserva de ${dataBr(estado.data)} às ${estado.horario}?`, { ok: "Criar reserva" }))) return;
         criarBotao.disabled = true;
         aviso.textContent = "Criando...";
         try {
@@ -681,7 +682,7 @@ async function abrirNovaReserva() {
                 return;
             }
             fecharModalPainel();
-            alert(d.mensagem);
+            avisar(d.mensagem);
             if (typeof carregarReservas === "function") await carregarReservas();
         } catch (erro) {
             aviso.textContent = "❌ Não foi possível criar a reserva.";
