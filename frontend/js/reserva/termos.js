@@ -68,13 +68,15 @@ const termosReserva = (() => {
         const secao = document.getElementById("step-termos");
         if (!secao || !usaDocumentos()) return;
 
+        // O cartão "Regras da Laje" fica; só a caixa de aceite antiga sai.
         const titulo = secao.querySelector("h2");
-        secao.replaceChildren(titulo);
+        const regras = document.getElementById("regrasLaje");
+        secao.replaceChildren(...[titulo, regras].filter(Boolean));
 
         const intro = document.createElement("p");
         intro.className = "termos-intro";
         intro.textContent =
-            "Antes de concluir, leia os documentos abaixo. Eles fazem parte da contratação e valem para esta reserva.";
+            "As regras acima são um resumo. Leia também os documentos completos abaixo: eles fazem parte da contratação e valem para esta reserva.";
 
         const lista = document.createElement("div");
         lista.className = "termos-lista";
@@ -94,7 +96,22 @@ const termosReserva = (() => {
         secao.append(intro, lista, aviso, erro);
     }
 
+    // Horário limite de término vem da configuração (o padrão é 05:00).
+    async function horarioLimite() {
+        try {
+            const config = await configuracaoService.carregarConfiguracoes();
+            const limite = String(config.hora_limite_fim || "").slice(0, 5);
+            if (!limite) return;
+            document.querySelectorAll('#regrasLaje [data-regra="limite"]').forEach((el) => {
+                el.textContent = limite;
+            });
+        } catch (erro) {
+            // Fica o padrão escrito na página.
+        }
+    }
+
     async function carregar() {
+        horarioLimite();
         try {
             const todos = await documentosLeitura.vigentes();
             const ordem = ["locacao", "regulamento", "privacidade"];
