@@ -109,3 +109,19 @@ class TesteZerarDados(TestCase):
     def test_rodar_duas_vezes_nao_da_erro(self):
         self.rodar("--confirmar")
         self.assertIn("Reservas: 0", self.rodar("--confirmar"))
+
+    def test_apaga_aceites_e_mantem_documentos(self):
+        from documentos.models import Aceite, Documento
+
+        documento = Documento.objects.create(
+            tipo=Documento.LOCACAO, versao=1, titulo="Termos", conteudo="Texto"
+        ).publicar()
+        Aceite.objects.create(
+            documento=documento, cliente=Cliente.objects.get(), reserva=Reserva.objects.get(),
+            natureza=Aceite.ACEITE, origem=Aceite.RESERVA_ONLINE,
+        )
+        self.assertIn("Aceites de documentos: 1", self.rodar())
+        self.rodar("--confirmar")
+        self.assertEqual(Aceite.objects.count(), 0)
+        self.assertEqual(Reserva.objects.count(), 0)
+        self.assertTrue(Documento.objects.filter(pk=documento.pk).exists())

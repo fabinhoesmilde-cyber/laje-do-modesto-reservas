@@ -4,11 +4,12 @@ Apaga os dados de teste antes de colocar o sistema no ar.
     python manage.py zerar_dados_de_teste              # só mostra o que apagaria
     python manage.py zerar_dados_de_teste --confirmar  # apaga de verdade
 
-Apaga: reservas (com pagamentos, adicionais escolhidos e pedidos de
-alteração), clientes, contas de cliente (com login e pedidos de nova
-senha), cadastros não concluídos e o histórico.
+Apaga: reservas (com pagamentos, adicionais escolhidos, pedidos de
+alteração e aceites dos documentos), clientes, contas de cliente (com
+login e pedidos de nova senha), cadastros não concluídos e o histórico.
 
-Mantém: configuração da laje (valores, horários, informações), adicionais,
+Mantém: configuração da laje (valores, horários, informações), documentos
+(políticas e termos, com todas as versões), adicionais,
 cupons (o contador de usos volta a zero), dias bloqueados, os status das
 reservas e os administradores (usuários "equipe" ou "superusuário").
 
@@ -20,6 +21,7 @@ from django.db import transaction
 
 from clientes.models import Cliente
 from cupons.models import Cupom
+from documentos.models import Aceite, liberar_exclusao_de_aceites
 from historico.models import Registro
 from pagamentos.models import Pagamento
 from reservas.models import PedidoAlteracao, Reserva, ReservaAdicional
@@ -34,6 +36,7 @@ def o_que_sera_apagado():
     """[(descrição, queryset)] na ordem em que podem ser apagados."""
     contas = _contas_de_cliente()
     return [
+        ("Aceites de documentos", Aceite.objects.all()),
         ("Histórico", Registro.objects.all()),
         ("Pagamentos", Pagamento.objects.all()),
         ("Pedidos de alteração", PedidoAlteracao.objects.all()),
@@ -68,7 +71,7 @@ class Command(BaseCommand):
 
         admins = get_user_model().objects.exclude(pk__in=_contas_de_cliente())
         self.stdout.write(
-            "Ficam: configuração, adicionais, cupons, dias bloqueados e os "
+            "Ficam: configuração, documentos, adicionais, cupons, dias bloqueados e os "
             f"administradores ({', '.join(admins.values_list('username', flat=True)) or 'nenhum'})."
         )
 
@@ -78,7 +81,7 @@ class Command(BaseCommand):
             ))
             return
 
-        with transaction.atomic():
+        with transaction.atomic(), liberar_exclusao_de_aceites():
             for _, consulta in grupos:
                 consulta.delete()
             Cupom.objects.exclude(uso_atual=0).update(uso_atual=0)

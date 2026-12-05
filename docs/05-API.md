@@ -404,6 +404,41 @@ os campos que mudaram.
 
 ---
 
+# Documentos (políticas, termos e regulamentos)
+
+Tipos: `privacidade`, `cookies`, `locacao` (Termos de Locação) e
+`regulamento` (Condições e Regulamento de Reservas).
+
+```
+GET /documentos/                       vigentes de cada tipo, sem o texto (público)
+GET /documentos/{tipo}/                versão vigente, com o texto (público)
+GET /documentos/{tipo}/versoes/        versões publicadas (público)
+GET /documentos/{tipo}/versoes/{n}/    uma versão publicada, com o texto (público)
+```
+
+Só versões publicadas aparecem. Cada uma traz `hash_conteudo` (SHA-256 do
+texto) e `natureza_na_reserva`: `ACEITE` (locação e regulamento),
+`CIENCIA` (privacidade) ou vazio (cookies).
+
+Administrador:
+
+```
+GET|POST         /painel/documentos/              POST cria rascunho (sem texto, copia a vigente)
+GET|PATCH|DELETE /painel/documentos/{id}/         PATCH e DELETE só em rascunho (publicado: 409)
+POST             /painel/documentos/{id}/publicar/
+GET              /painel/aceites/?cliente=&reserva=&tipo=&documento=
+```
+
+* Um rascunho por tipo (o segundo dá 409).
+* Publicado não muda nem é excluído: mudança é uma nova versão. A vigente
+  é a publicada de número mais alto.
+* Criar, editar, excluir e publicar ficam no histórico.
+* Aceites são só leitura: não há rota para alterar ou apagar. Cada aceite
+  guarda cliente, reserva, versão, data e hora, IP, navegador e o hash do
+  texto aceito.
+
+---
+
 # Pagamentos
 
 ```

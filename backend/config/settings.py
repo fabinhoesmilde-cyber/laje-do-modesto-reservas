@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'configuracao_laje',
     'dias_bloqueados',
     'historico',
+    'documentos',
 ]
 
 MIDDLEWARE = [
@@ -262,7 +263,8 @@ if USAR_HTTPS:
 
 # Atrás de um proxy (Nginx, hospedagem) que recebe o HTTPS e repassa em
 # HTTP: o proxy avisa pelo cabeçalho X-Forwarded-Proto.
-if config('ATRAS_DE_PROXY', default=False, cast=bool):
+ATRAS_DE_PROXY = config('ATRAS_DE_PROXY', default=False, cast=bool)
+if ATRAS_DE_PROXY:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
