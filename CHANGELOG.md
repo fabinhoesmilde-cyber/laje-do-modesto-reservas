@@ -4,6 +4,25 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Preparação para abrir
+
+* Janela de Configurações redesenhada: cartões com resumo do que está
+  salvo e telas com formulário e lista lado a lado (e uma coluna no celular).
+* Informações da Laje passaram a funcionar (antes o botão Salvar não fazia
+  nada) e vão no rodapé de todos os e-mails aos clientes.
+* Valores com simulação do preço; horários com exemplo; cupons com
+  situação (ativo, vencido, esgotado, agendado) e barra de usos.
+* Corrigido: o botão de ativar/desativar cupom dava erro; o cartão
+  Horários não abria depois de voltar de outra tela.
+* E-mails de alteração com devolução: a frase da devolução agora vem depois
+  dos dados da reserva.
+* Comandos novos: `testar_emails` (prévia e envio de teste de cada e-mail),
+  `conferir_mercadopago` (de quem é o token, sem mostrá-lo) e
+  `zerar_dados_de_teste` (apaga reservas e clientes de teste e mantém as
+  configurações).
+
+---
+
 # Revisão geral (etapas 1 a 7)
 
 ## Segurança e regras

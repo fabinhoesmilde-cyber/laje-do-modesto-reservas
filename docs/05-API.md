@@ -397,6 +397,11 @@ GET|POST /dias-bloqueados/        GET|PUT|PATCH|DELETE /dias-bloqueados/{id}/
 A listagem de adicionais ativos e a configuração de horários também são
 lidas pela página pública de reserva.
 
+A configuração também guarda as informações da laje (`nome_laje`,
+`telefone`, `email_contato`, `endereco`). Elas vão no rodapé de todos os
+e-mails enviados aos clientes; campos vazios não aparecem. O `PUT` aceita só
+os campos que mudaram.
+
 ---
 
 # Pagamentos

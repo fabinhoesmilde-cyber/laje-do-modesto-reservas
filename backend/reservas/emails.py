@@ -13,6 +13,8 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.db import transaction
 
+from configuracao_laje.contato import com_assinatura
+
 logger = logging.getLogger(__name__)
 
 
@@ -41,7 +43,7 @@ def _enviar(reserva, assunto, mensagem):
     try:
         send_mail(
             subject=assunto,
-            message=mensagem,
+            message=com_assinatura(mensagem),
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[destino],
             fail_silently=False,
@@ -106,12 +108,15 @@ def enviar_alteracao_decidida(reserva, aprovada, diferenca):
     nome = (reserva.cliente.nome or "").split(" ")[0] or "cliente"
     diferenca = Decimal(diferenca)
 
+    # A devolução vem depois dos dados da reserva, para que o
+    # "ficou assim:" seja seguido direto pelos dados.
+    devolucao = ""
     if aprovada:
         texto = "Seu pedido de alteração foi APROVADO. A reserva ficou assim:"
         if diferenca < 0:
-            texto += (
-                f"\n\nA diferença de {_reais(-diferenca)} será devolvida "
-                "pelo mesmo meio de pagamento."
+            devolucao = (
+                f"A diferença de {_reais(-diferenca)} será devolvida "
+                "pelo mesmo meio de pagamento.\n\n"
             )
         assunto = "Alteração aprovada - Laje do Modesto"
     else:
@@ -120,14 +125,15 @@ def enviar_alteracao_decidida(reserva, aprovada, diferenca):
             "continua como estava:"
         )
         if diferenca > 0:
-            texto += (
-                f"\n\nA diferença que você pagou ({_reais(diferenca)}) "
-                "foi devolvida pelo Mercado Pago."
+            devolucao = (
+                f"A diferença que você pagou ({_reais(diferenca)}) "
+                "foi devolvida pelo Mercado Pago.\n\n"
             )
         assunto = "Alteração não aprovada - Laje do Modesto"
 
     mensagem = (
         f"Olá, {nome}!\n\n{texto}\n\n{_detalhes(reserva)}\n"
+        f"{devolucao}"
         f"Veja os detalhes em Minha conta:\n{_link_minha_conta()}\n"
     )
 

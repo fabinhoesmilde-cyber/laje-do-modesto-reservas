@@ -7,6 +7,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
+
+from configuracao_laje.contato import com_assinatura
 from django.db import transaction
 from django.utils import timezone
 from rest_framework import status
@@ -102,7 +104,7 @@ def enviar_email_reinicio(usuario, token):
 
     send_mail(
         subject="Nova senha - Laje do Modesto",
-        message=mensagem,
+        message=com_assinatura(mensagem),
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[usuario.email],
         fail_silently=False,

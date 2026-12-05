@@ -23,6 +23,21 @@ class ConfiguracaoReserva(models.Model):
 
     hora_limite_fim = models.TimeField(default="05:00")
 
+    # Informações da laje (painel > Configurações > Informações da Laje).
+    # Aparecem no rodapé dos e-mails enviados ao cliente.
+    nome_laje = models.CharField(
+        "nome", max_length=100, default="Laje do Modesto"
+    )
+    telefone = models.CharField(
+        "telefone / WhatsApp", max_length=20, blank=True, default=""
+    )
+    email_contato = models.EmailField(
+        "e-mail de contato", blank=True, default=""
+    )
+    endereco = models.CharField(
+        "endereço", max_length=255, blank=True, default=""
+    )
+
     atualizado_em = models.DateTimeField(
         auto_now=True
     )
@@ -35,4 +50,4 @@ class ConfiguracaoReserva(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return "Configuração de Valores da Reserva"
+        return "Configuração da laje"

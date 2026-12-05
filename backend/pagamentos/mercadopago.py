@@ -301,3 +301,19 @@ def reembolsar_order(order_id, payment_id=None, valor=None, referencia=""):
         "status": resposta.get("status"),
         "status_detail": resposta.get("status_detail"),
     }
+
+
+def conta_do_token():
+    """
+    De quem é o Access Token do .env (id, apelido, e-mail e país).
+
+    Serve para conferir, depois de trocar o token, se os pagamentos vão
+    mesmo para a conta do vendedor.
+    """
+    dados = _enviar("GET", "/users/me")
+    return {
+        "id": dados.get("id"),
+        "apelido": dados.get("nickname") or "",
+        "email": dados.get("email") or "",
+        "pais": dados.get("site_id") or "",
+    }

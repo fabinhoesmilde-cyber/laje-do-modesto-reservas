@@ -4,6 +4,8 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core.mail import send_mail
+
+from configuracao_laje.contato import com_assinatura
 from django.utils import timezone
 
 from .models import CadastroPendente
@@ -59,7 +61,7 @@ def enviar_email_confirmacao(email, nome, token):
 
     send_mail(
         subject="Confirme seu cadastro - Laje do Modesto",
-        message=mensagem,
+        message=com_assinatura(mensagem),
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[email],
         fail_silently=False,

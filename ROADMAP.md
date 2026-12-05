@@ -89,6 +89,10 @@ Legenda: ✅ pronto · 🔄 em andamento · ⏳ não começado
 * ✅ Tarefas automáticas (`tarefas_periodicas`)
 * ✅ Suporte a PostgreSQL pelo `.env` e guia de migração dos dados
 * ✅ Dados migrados para o PostgreSQL no computador de desenvolvimento
+* ✅ Comandos para testar os e-mails, conferir a conta do Mercado Pago e
+  zerar os dados de teste
+* ⏳ Trocar para a conta do vendedor no Mercado Pago (passo a passo no guia)
+* ⏳ Zerar os dados de teste na publicação
 * ⏳ Contratar hospedagem e domínio
 * ⏳ Publicar com HTTPS
 * ⏳ Backup automático e monitoramento

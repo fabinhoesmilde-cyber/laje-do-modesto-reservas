@@ -11,6 +11,9 @@ from .models import ConfiguracaoReserva
 from .serializers import ConfiguracaoReservaSerializer
 
 
+CAMPOS_DE_INFORMACAO = {"nome_laje", "telefone", "email_contato", "endereco"}
+
+
 class ConfiguracaoReservaView(APIView):
 
     authentication_classes = [TokenComValidade]
@@ -38,6 +41,11 @@ class ConfiguracaoReservaView(APIView):
             )
         )
 
+        if created:
+            # Recém-criada, os horários padrão ainda estão como texto
+            # ("08:00"); lidos do banco viram horário de verdade.
+            configuracao.refresh_from_db()
+
         serializer = ConfiguracaoReservaSerializer(
             configuracao,
             data=request.data,
@@ -51,7 +59,11 @@ class ConfiguracaoReservaView(APIView):
                 serializer.save()
                 registrar_alteracao(
                     configuracao, request.user, antes,
-                    objeto="Valores e horários da reserva",
+                    objeto=(
+                        "Informações da laje"
+                        if set(request.data) <= CAMPOS_DE_INFORMACAO
+                        else "Valores e horários da reserva"
+                    ),
                 )
 
             return Response(serializer.data)

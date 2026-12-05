@@ -194,16 +194,51 @@ os pagamentos; use o novo.
 
 ---
 
-# 5. Mercado Pago
+# 5. Mercado Pago (conta do vendedor)
 
-1. No painel do Mercado Pago, em **Suas integrações > Webhooks**, cadastre
-   `https://api.seudominio.com.br/api/pagamentos/webhook/` com o evento
-   **Order**.
-2. Copie a **assinatura secreta** para `MERCADOPAGO_WEBHOOK_SECRET`.
-3. Use o **Access Token de produção** (não o de teste).
-4. Faça uma reserva real de valor baixo e confira: reserva confirmada,
-   e-mail recebido, pagamento no painel. Depois cancele pelo painel com
-   devolução integral.
+O dinheiro das reservas vai para a conta dona do **Access Token** que está
+no `.env`. Durante o desenvolvimento esse token é de uma conta de teste;
+antes de abrir, troque pelo da conta do vendedor (a conta da Laje que vai
+receber os pagamentos). Quem faz os passos abaixo é o dono da conta, logado
+nela; o token é uma senha e não deve ser enviado por mensagem.
+
+1. Entre em <https://www.mercadopago.com.br/developers/panel/app> **com a
+   conta do vendedor** e crie uma aplicação (ou abra a que já existe).
+   Os nomes das telas podem mudar um pouco; o que importa são as
+   credenciais de produção e o webhook.
+2. Em **Credenciais de produção**, ative as credenciais (o Mercado Pago
+   pede alguns dados do negócio) e copie o **Access Token** (começa com
+   `APP_USR-`).
+3. Em **Webhooks > Configurar notificações**, no modo **produção**:
+   * URL: `https://api.seudominio.com.br/api/pagamentos/webhook/`
+   * Evento: **Order**
+   * Salve e copie a **assinatura secreta**.
+4. No `backend/.env` do servidor, troque:
+
+   ```ini
+   PAGAMENTO_ONLINE_ATIVO=True
+   MERCADOPAGO_ACCESS_TOKEN=<Access Token de produção do vendedor>
+   MERCADOPAGO_WEBHOOK_SECRET=<assinatura secreta do webhook>
+   ```
+
+5. Reinicie o serviço da API e confira:
+
+   ```bash
+   python manage.py conferir_mercadopago
+   ```
+
+   Ele mostra o e-mail e o apelido da conta que vai receber (sem mostrar o
+   token) e avisa se o token ainda é de teste ou se falta a assinatura do
+   webhook. O e-mail mostrado tem de ser o da conta do vendedor.
+6. Faça uma reserva real de valor baixo (dá para baixar o valor em
+   Configurações > Valores só para esse teste) e confira: reserva
+   confirmada, e-mail recebido, pagamento no painel e o dinheiro na conta
+   do vendedor. Depois cancele pelo painel com devolução integral e volte o
+   valor da reserva.
+
+**Atenção:** reservas e cobranças criadas com o token antigo (de teste)
+não podem ser consultadas nem devolvidas com o token novo. Por isso, zere
+os dados de teste (seção 8) na mesma hora em que trocar o token.
 
 ---
 
@@ -236,6 +271,49 @@ pg_restore -U laje -d laje_teste --clean /srv/backup/laje_AAAA-MM-DD.dump
 
 ---
 
+# 8. Zerar os dados de teste (uma vez, antes de abrir)
+
+Apaga as reservas, os pagamentos, os clientes, as contas de cliente, os
+cadastros não concluídos e o histórico criados nos testes. **Mantém** a
+configuração (valores, horários, informações da laje), os adicionais, os
+cupons (com o contador de usos zerado), os dias bloqueados e os
+administradores.
+
+1. Faça o backup (seção 7) e guarde o arquivo.
+2. Veja o que vai ser apagado (não apaga nada):
+
+   ```bash
+   python manage.py zerar_dados_de_teste
+   ```
+
+3. Se estiver certo, apague:
+
+   ```bash
+   python manage.py zerar_dados_de_teste --confirmar
+   ```
+
+Não tem como desfazer, a não ser voltando o backup. Não rode depois que o
+sistema estiver no ar com clientes de verdade.
+
+---
+
+# 9. Testar os e-mails
+
+Mostra um exemplo de cada e-mail que o cliente recebe (11 ao todo), com uma
+reserva de mentira; nada é gravado no banco.
+
+```bash
+python manage.py testar_emails                     # mostra no terminal
+python manage.py testar_emails --html previa.html  # prévia para abrir no navegador
+python manage.py testar_emails --para seu@email.com
+```
+
+Com `--para`, envia de verdade, pelo SMTP do `.env`, um de cada para esse
+endereço, com `[TESTE]` no assunto. Confira se chegaram (olhe o spam) e se
+o rodapé tem os dados de Configurações > Informações da Laje.
+
+---
+
 # Checklist antes de publicar
 
 * [ ] `DEBUG=False` e `SECRET_KEY` nova.
@@ -244,8 +322,11 @@ pg_restore -U laje -d laje_teste --clean /srv/backup/laje_AAAA-MM-DD.dump
 * [ ] `CORS_ALLOW_ALL_ORIGINS` ausente ou `False`.
 * [ ] HTTPS funcionando e `USAR_HTTPS=True`.
 * [ ] PostgreSQL com `migrate` e `createcachetable` feitos.
-* [ ] E-mail SMTP testado (cadastro de cliente e "esqueci a senha").
-* [ ] Mercado Pago de produção, webhook cadastrado e testado.
+* [ ] E-mails testados com `testar_emails --para` e Informações da Laje
+      preenchidas (Configurações).
+* [ ] Token e webhook da conta do vendedor; `conferir_mercadopago` mostra
+      o e-mail do vendedor e nenhum aviso.
+* [ ] Backup feito e `zerar_dados_de_teste --confirmar` rodado.
 * [ ] `tarefas_periodicas` agendada a cada 5 minutos.
 * [ ] Backup diário agendado.
 * [ ] `python manage.py check --deploy` sem avisos além dos de HSTS
