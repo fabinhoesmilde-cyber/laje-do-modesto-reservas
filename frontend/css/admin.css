@@ -2019,3 +2019,315 @@ body{
     background:#fff8e6;
     border-color:#f0d58c;
 }
+
+/* ===== Painel: pagamentos, relatórios, nova reserva, horários ===== */
+.modal-painel{
+    max-width:1100px;
+    width:95%;
+    max-height:90vh;
+    overflow-y:auto;
+}
+
+.painel-filtros{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    margin:10px 0;
+}
+
+.painel-filtros input,
+.painel-filtros select{
+    padding:8px 10px;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+}
+
+.painel-atalhos{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+}
+
+.btn-atalho{
+    padding:6px 10px;
+    border-radius:999px;
+    border:1px solid #d1d5db;
+    background:#fff;
+    color:#374151;
+    cursor:pointer;
+    font-size:13px;
+}
+
+.btn-atalho:hover{
+    border-color:#2563eb;
+    color:#2563eb;
+}
+
+.painel-numeros{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));
+    gap:12px;
+    margin:14px 0;
+}
+
+.painel-numero{
+    background:#f8fafc;
+    border:1px solid #e5e7eb;
+    border-radius:14px;
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+}
+
+.painel-numero-rotulo{
+    font-size:13px;
+    color:#6b7280;
+}
+
+.painel-numero-valor{
+    font-size:22px;
+    color:#111827;
+}
+
+.painel-numero-detalhe{
+    font-size:12px;
+    color:#6b7280;
+}
+
+.painel-tabela-caixa{
+    overflow-x:auto;
+}
+
+.painel-tabela{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+}
+
+.painel-tabela th,
+.painel-tabela td{
+    padding:8px 10px;
+    border-bottom:1px solid #e5e7eb;
+    text-align:left;
+    color:#111827;
+}
+
+.painel-tabela th{
+    color:#6b7280;
+    font-weight:600;
+    background:#f8fafc;
+}
+
+.painel-tabela .num{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+}
+
+.painel-grade-2{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));
+    gap:16px;
+    margin-top:16px;
+}
+
+.painel-bloco h3,
+.painel-grafico h3{
+    font-size:15px;
+    color:#111827;
+    margin:0 0 8px;
+}
+
+.painel-vazio,
+.painel-dica{
+    color:#6b7280;
+    font-size:14px;
+}
+
+.painel-aviso{
+    color:#b91c1c;
+    font-weight:600;
+}
+
+.painel-grafico{
+    margin-top:16px;
+    position:relative;
+}
+
+.grafico-barras{
+    display:flex;
+    align-items:flex-end;
+    gap:6px;
+    height:180px;
+    padding-bottom:4px;
+    border-bottom:1px solid #d1d5db;
+    margin-bottom:6px;
+}
+
+.grafico-coluna{
+    flex:1;
+    max-width:56px;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    cursor:default;
+    outline:none;
+}
+
+.grafico-trilho{
+    flex:1;
+    width:100%;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+}
+
+.grafico-barra{
+    width:60%;
+    max-width:24px;
+    background:#2563eb;
+    border-radius:4px 4px 0 0;
+}
+
+.grafico-coluna.ativa .grafico-barra,
+.grafico-coluna:focus-visible .grafico-barra{
+    background:#1d4ed8;
+}
+
+.grafico-rotulo{
+    font-size:11px;
+    color:#6b7280;
+    margin-top:4px;
+}
+
+.grafico-dica{
+    position:absolute;
+    top:0;
+    right:0;
+    background:#111827;
+    color:#fff;
+    font-size:13px;
+    padding:6px 10px;
+    border-radius:8px;
+}
+
+.form-nova-reserva label{
+    display:block;
+    margin:8px 0 4px;
+    font-weight:600;
+    color:#374151;
+}
+
+.form-nova-reserva input,
+.form-nova-reserva select,
+.form-nova-reserva textarea,
+.form-configuracoes select{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    box-sizing:border-box;
+}
+
+.form-nova-reserva .opcao-adicional{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    font-weight:normal;
+}
+
+.form-nova-reserva .opcao-adicional input{
+    width:auto;
+}
+
+.painel-previa{
+    margin:16px 0 8px;
+    padding:12px 14px;
+    background:#eff6ff;
+    border:1px solid #bfdbfe;
+    border-radius:12px;
+    color:#1e3a8a;
+}
+
+.mini-cal-admin{
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:10px;
+    background:#fff;
+}
+
+.mini-cal-admin .mini-cal-topo{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+
+.mini-cal-admin .mini-cal-nav{
+    width:32px;
+    height:32px;
+    border:1px solid #d1d5db;
+    border-radius:8px;
+    background:#fff;
+    cursor:pointer;
+}
+
+.mini-cal-admin .mini-cal-grade{
+    display:grid;
+    grid-template-columns:repeat(7, 1fr);
+    gap:4px;
+}
+
+.mini-cal-admin .mini-cal-semana{
+    text-align:center;
+    font-size:12px;
+    color:#6b7280;
+}
+
+.mini-cal-admin .mini-cal-dia{
+    height:34px;
+    border:1px solid transparent;
+    border-radius:8px;
+    background:#f3f4f6;
+    cursor:pointer;
+}
+
+.mini-cal-admin .mini-cal-dia:disabled{
+    background:#fafafa;
+    color:#c0c4cc;
+    cursor:not-allowed;
+}
+
+.mini-cal-admin .mini-cal-dia.dia-ocupado{
+    background:#fde2e2;
+    color:#b91c1c;
+    text-decoration:line-through;
+}
+
+.mini-cal-admin .mini-cal-dia.dia-escolhido{
+    background:#2563eb;
+    color:#fff;
+}
+
+.mini-cal-admin .mini-cal-legenda{
+    display:flex;
+    gap:12px;
+    margin-top:8px;
+    font-size:12px;
+}
+
+.mini-cal-admin .leg::before{
+    content:"";
+    display:inline-block;
+    width:10px;
+    height:10px;
+    margin-right:4px;
+    border-radius:2px;
+    vertical-align:middle;
+}
+
+.mini-cal-admin .leg-escolhido::before{ background:#2563eb; }
+.mini-cal-admin .leg-ocupado::before{ background:#fde2e2; }

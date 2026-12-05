@@ -11,6 +11,10 @@ class App {
 
             reserva.setConfiguracoes(configuracoes);
 
+            // Horários de início e limite da festa (configurados no painel)
+            window.configHorarios = configuracoes;
+            carregarHorarios(configuracoes);
+
             const adicionais =
                 await adicionalService.carregarAdicionais();
 

@@ -35,7 +35,9 @@
 
             <a href="#" onclick="abrirModalClientes(); return false;"><i class="fa-solid fa-users"></i> Clientes</a>
 
-            <a href="#"><i class="fa-solid fa-chart-column"></i> Relatórios</a>
+            <a href="#" onclick="abrirPagamentos(); return false;"><i class="fa-solid fa-credit-card"></i> Pagamentos</a>
+
+            <a href="#" onclick="abrirRelatorios(); return false;"><i class="fa-solid fa-chart-column"></i> Relatórios</a>
 
             <a href="#" onclick="abrirConfiguracoes(); return false;"><i class="fa-solid fa-gear"></i> Configurações</a>
 
@@ -71,7 +73,7 @@
 
             <div class="acoes-topo">
 
-                <button class="btn-nova-reserva">
+                <button class="btn-nova-reserva" type="button" onclick="abrirNovaReserva()">
 
                     <i class="fa-solid fa-plus"></i>
 
@@ -236,6 +238,14 @@
                     Canceladas
                 </button>
 
+                <button class="filtro" data-status="AGUARDANDO_PAGAMENTO">
+                    Aguardando pagamento
+                </button>
+
+                <button class="filtro" data-status="EXPIRADA">
+                    Expiradas
+                </button>
+
             </div>
 
             <div id="listaReservas"></div>
@@ -323,6 +333,18 @@
 
 </div>
 
+<div id="modalPainel" class="modal">
+
+    <div class="modal-conteudo modal-painel">
+
+        <span class="fechar" onclick="fecharModalPainel()">&times;</span>
+
+        <div id="conteudoPainel"></div>
+
+    </div>
+
+</div>
+
 <div id="modalConfiguracoes" class="modal">
 
     <div class="modal-conteudo modal-configuracoes">
@@ -379,7 +401,7 @@
                 </div>
             </button>
 
-                <button class="card-configuracao">
+                <button class="card-configuracao" onclick="abrirHorarios()">
                     <i class="fa-solid fa-clock"></i>
 
                     <div>
@@ -436,6 +458,7 @@
 
 <script src="../js/admin.js"></script>
 <script src="../js/modal-reserva.js"></script>
+<script src="../js/admin-extra.js"></script>
 
 </body>
 

@@ -1,7 +1,7 @@
 from datetime import date, time, timedelta
 from decimal import Decimal
 
-from django.test import SimpleTestCase, TestCase
+from django.test import TestCase
 
 from configuracao_laje.models import ConfiguracaoReserva
 from reservas.models import Reserva, StatusReserva
@@ -9,7 +9,7 @@ from reservas.regras import horas_extras_maximas
 from reservas.apoio_testes import postar_reserva
 
 
-class TesteHorasExtrasMaximas(SimpleTestCase):
+class TesteHorasExtrasMaximas(TestCase):
     def setUp(self):
         self.data = date(2026, 12, 5)
 

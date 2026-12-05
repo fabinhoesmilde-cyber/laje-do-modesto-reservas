@@ -57,6 +57,7 @@ from .regras import (
     convidados_validos,
     horario_inicio_valido,
     horas_extras_maximas,
+    texto_faixa_de_inicio,
 )
 
 logger = logging.getLogger(__name__)
@@ -621,7 +622,7 @@ def criar_reserva(request):
         # O início precisa ser um dos horários oferecidos pelo site
         if not horario_inicio_valido(hora_inicio):
             return Response(
-                {"erro": "Horário de início inválido. Escolha uma hora cheia entre 08:00 e 21:00."},
+                {"erro": "Horário de início inválido. " + texto_faixa_de_inicio()},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -639,7 +640,7 @@ def criar_reserva(request):
         # Se nem as 8 horas base cabem, o horário de início é inválido
         if max_horas_extras < 0:
             return Response(
-                {"erro": "Horário de início inválido: a festa passaria das 05:00."},
+                {"erro": "Horário de início inválido: a festa passaria do horário limite."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 

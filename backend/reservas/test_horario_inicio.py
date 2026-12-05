@@ -1,7 +1,7 @@
 from datetime import date, time, timedelta
 from decimal import Decimal
 
-from django.test import SimpleTestCase, TestCase
+from django.test import TestCase
 
 from configuracao_laje.models import ConfiguracaoReserva
 from reservas.models import Reserva, StatusReserva
@@ -9,7 +9,7 @@ from reservas.regras import horario_inicio_valido
 from reservas.apoio_testes import postar_reserva
 
 
-class TesteHorarioInicioValido(SimpleTestCase):
+class TesteHorarioInicioValido(TestCase):
     def test_primeiro_e_ultimo_horarios_sao_validos(self):
         self.assertTrue(horario_inicio_valido(time(8, 0)))
         self.assertTrue(horario_inicio_valido(time(21, 0)))

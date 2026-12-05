@@ -231,9 +231,18 @@ function criarCalendario(estado, indisponiveis, dataDaReserva, aoEscolher) {
     return caixa;
 }
 
+// Horários configurados no painel (lidos ao abrir a alteração).
+let horariosDaLaje = { primeira: 8, ultima: 21, limite: 5 };
+
+function horaDoTexto(texto, padrao) {
+    const hora = parseInt(String(texto || "").split(":")[0], 10);
+    return Number.isNaN(hora) ? padrao : hora;
+}
+
 function maximoDeHorasExtras(horario) {
-    // A festa (8 horas + extras) tem de acabar até as 05:00.
-    return Math.max(21 - Number(horario.split(":")[0]), 0);
+    // A festa (8 horas + extras) tem de acabar até o horário limite.
+    const fim = Number(horario.split(":")[0]) + 8;
+    return Math.max(24 + horariosDaLaje.limite - fim, 0);
 }
 
 async function abrirAlteracao(cartao, reserva) {
@@ -245,11 +254,20 @@ async function abrirAlteracao(cartao, reserva) {
 
     const codigo = encodeURIComponent(reserva.codigo_reserva);
 
-    const [detalhe, agenda, catalogo] = await Promise.all([
+    const [detalhe, agenda, catalogo, configuracao] = await Promise.all([
         chamarApi(`/cliente/minhas-reservas/${codigo}/`, { autenticado: true }),
         chamarApi("/disponibilidade/"),
-        chamarApi("/adicionais/")
+        chamarApi("/adicionais/"),
+        chamarApi("/configuracao-laje/reserva/")
     ]);
+
+    if (configuracao.ok) {
+        horariosDaLaje = {
+            primeira: horaDoTexto(configuracao.dados.hora_inicio_minima, 8),
+            ultima: horaDoTexto(configuracao.dados.hora_inicio_maxima, 21),
+            limite: horaDoTexto(configuracao.dados.hora_limite_fim, 5)
+        };
+    }
 
     if (!detalhe.ok || !agenda.ok || !catalogo.ok) {
         caixa.replaceChildren(criar(
@@ -291,12 +309,18 @@ async function abrirAlteracao(cartao, reserva) {
     campoHora.id = `alt-hora-${reserva.codigo_reserva}`;
     rotuloHora.htmlFor = campoHora.id;
 
-    for (let hora = 8; hora <= 21; hora++) {
-        const texto = `${String(hora).padStart(2, "0")}:00`;
+    const horas = new Set();
+    for (let hora = horariosDaLaje.primeira; hora <= horariosDaLaje.ultima; hora++) {
+        horas.add(`${String(hora).padStart(2, "0")}:00`);
+    }
+    // O horário atual da reserva sempre aparece, mesmo fora da faixa nova.
+    horas.add(estado.horario);
+
+    [...horas].sort().forEach((texto) => {
         const opcao = criar("option", texto);
         opcao.value = texto;
         campoHora.append(opcao);
-    }
+    });
 
     campoHora.value = estado.horario;
 

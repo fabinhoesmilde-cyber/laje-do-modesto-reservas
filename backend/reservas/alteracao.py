@@ -39,6 +39,7 @@ from .regras import (
     calcular_expiracao,
     horario_inicio_valido,
     horas_extras_maximas,
+    texto_faixa_de_inicio,
 )
 
 logger = logging.getLogger(__name__)
@@ -114,10 +115,11 @@ def _ler_data_e_horario(reserva, nova_data, novo_inicio):
     if data < timezone.localdate():
         raise ErroDeRegra("A nova data não pode ser no passado.")
 
-    if not horario_inicio_valido(inicio):
+    # O horário que a reserva já tem continua valendo mesmo que a faixa
+    # de horários do painel tenha mudado depois.
+    if inicio != reserva.hora_inicio and not horario_inicio_valido(inicio):
         raise ErroDeRegra(
-            "Horário de início inválido. "
-            "Escolha uma hora cheia entre 08:00 e 21:00."
+            "Horário de início inválido. " + texto_faixa_de_inicio()
         )
 
     return data, inicio
@@ -143,8 +145,8 @@ def _ler_horas_extras(reserva, valor, data, inicio):
     if horas > horas_extras_maximas(data, inicio):
         raise ErroDeRegra(
             "Com esse horário de início e essas horas extras, a festa "
-            "passaria das 05:00. Escolha um início mais cedo ou menos "
-            "horas extras."
+            "passaria do horário limite. Escolha um início mais cedo ou "
+            "menos horas extras."
         )
 
     return horas

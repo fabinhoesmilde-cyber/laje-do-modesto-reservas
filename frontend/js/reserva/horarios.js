@@ -2,28 +2,33 @@
 // HORÁRIOS
 // ======================================
 
-const horarios = [
+// Os horários vêm da configuração do painel ("Horários"):
+// de hora_inicio_minima a hora_inicio_maxima, de hora em hora.
+// app.js chama carregarHorarios() depois de ler a configuração.
 
-    "08:00",
-    "09:00",
-    "10:00",
-    "11:00",
-    "12:00",
-    "13:00",
-    "14:00",
-    "15:00",
-    "16:00",
-    "17:00",
-    "18:00",
-    "19:00",
-    "20:00",
-    "21:00"
+function horaInteira(texto, padrao){
 
-];
+    const hora = parseInt(String(texto || "").split(":")[0], 10);
 
-document.addEventListener("DOMContentLoaded", carregarHorarios);
+    return Number.isNaN(hora) ? padrao : hora;
 
-function carregarHorarios(){
+}
+
+function listaDeHorarios(configuracoes){
+
+    const primeira = horaInteira(configuracoes && configuracoes.hora_inicio_minima, 8);
+    const ultima = horaInteira(configuracoes && configuracoes.hora_inicio_maxima, 21);
+    const lista = [];
+
+    for(let hora = primeira; hora <= ultima; hora++){
+        lista.push(`${String(hora).padStart(2, "0")}:00`);
+    }
+
+    return lista;
+
+}
+
+function carregarHorarios(configuracoes){
 
     const container =
         document.getElementById("horarios-container");
@@ -31,6 +36,10 @@ function carregarHorarios(){
     if(!container){
         return;
     }
+
+    container.replaceChildren();
+
+    const horarios = listaDeHorarios(configuracoes);
 
     horarios.forEach(horario=>{
 

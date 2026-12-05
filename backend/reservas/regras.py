@@ -54,12 +54,42 @@ def convidados_validos(valor):
     return None
 
 
-def horario_inicio_valido(hora_inicio):
-    """True se o início é uma hora cheia entre 08:00 e 21:00."""
+def horarios_configurados():
+    """
+    (início mais cedo, início mais tarde, fim máximo), como configurado no
+    painel. Sem configuração, usa os valores padrão acima.
+    """
+    from configuracao_laje.models import ConfiguracaoReserva
+
+    configuracao = ConfiguracaoReserva.objects.filter(pk=1).first()
+
+    if configuracao is None:
+        return HORA_INICIO_MINIMA, HORA_INICIO_MAXIMA, HORA_LIMITE_FIM
+
+    def _hora(valor, padrao):
+        if isinstance(valor, str):
+            return datetime.strptime(valor[:5], "%H:%M").time()
+        return valor or padrao
+
     return (
-        hora_inicio.minute == 0
-        and HORA_INICIO_MINIMA <= hora_inicio <= HORA_INICIO_MAXIMA
+        _hora(configuracao.hora_inicio_minima, HORA_INICIO_MINIMA),
+        _hora(configuracao.hora_inicio_maxima, HORA_INICIO_MAXIMA),
+        _hora(configuracao.hora_limite_fim, HORA_LIMITE_FIM),
     )
+
+
+def texto_faixa_de_inicio():
+    minima, maxima, _ = horarios_configurados()
+    return (
+        "Escolha uma hora cheia entre "
+        f"{minima.strftime('%H:%M')} e {maxima.strftime('%H:%M')}."
+    )
+
+
+def horario_inicio_valido(hora_inicio):
+    """True se o início é uma hora cheia dentro da faixa configurada."""
+    minima, maxima, _ = horarios_configurados()
+    return hora_inicio.minute == 0 and minima <= hora_inicio <= maxima
 
 
 def horas_extras_maximas(data, hora_inicio):
@@ -72,7 +102,7 @@ def horas_extras_maximas(data, hora_inicio):
     inicio = datetime.combine(data, hora_inicio)
     limite = datetime.combine(
         data + timedelta(days=1),
-        HORA_LIMITE_FIM
+        horarios_configurados()[2]
     )
 
     minutos_disponiveis = (limite - inicio).total_seconds() // 60
