@@ -29,8 +29,11 @@ O pagamento é **integral**, feito online pelo Mercado Pago no momento da reserv
 ## 4. Capacidade e horários
 
 - O número máximo é de **100 convidados** por reserva. O locatário informa a quantidade ao reservar.
-- A festa começa no horário escolhido e termina no horário mostrado na reserva. Ela não pode passar do horário limite indicado no site no momento da reserva.
-- [A CONFIRMAR: tolerância para entrada e saída, horário de montagem e desmontagem, e o que acontece se o evento passar do horário contratado. Não crie cobrança nova sem decidir o valor e a regra.]
+- A Laje do Modesto aceita **uma reserva por dia**.
+- A festa começa no horário escolhido e termina no horário mostrado na reserva. Ela não pode passar do horário limite indicado no site no momento da reserva (hoje, **05:00** da manhã seguinte), para dar tempo de limpar e preparar o espaço.
+- **Não é permitida a permanência no espaço depois do horário contratado.**
+- **Entrada antecipada:** o locatário pode entrar antes do horário da reserva para organizar a festa, somente com autorização do locador e quando não houver outra reserva anterior na mesma data.
+- [A CONFIRMAR: o que acontece se o evento passar do horário contratado. Não crie cobrança nova sem decidir o valor e a regra.]
 
 ## 5. Obrigações do locatário
 
@@ -41,7 +44,11 @@ Conforme o art. 569 do Código Civil, o locatário se compromete a:
 - devolver o espaço, ao final, no estado em que o recebeu, ressalvado o desgaste normal do uso;
 - avisar o locador sobre qualquer problema ou dano percebido durante o uso.
 
-Regras de uso do espaço: [A CONFIRMAR: som e volume, horário de silêncio, itens proibidos, uso de fogos ou fumaça, decoração (fitas, pregos, cola), fornecedores externos (buffet, DJ, decoração), presença de menores e responsáveis, consumo de bebidas alcoólicas, animais. Escreva apenas regras que você realmente aplica.]
+Regras de uso do espaço:
+
+- **Som:** é permitido usar equipamentos de som durante todo o período da reserva. [A CONFIRMAR: limite de volume ou horário de silêncio, se você aplica algum.]
+- **Alimentos e bebidas:** o locatário pode levar livremente alimentos e bebidas. O locador não controla esses itens.
+- [A CONFIRMAR: itens proibidos, uso de fogos ou fumaça, decoração (fitas, pregos, cola), fornecedores externos (buffet, DJ, decoração), presença de menores e responsáveis, animais. Escreva apenas regras que você realmente aplica.]
 
 ## 6. Obrigações do locador
 
@@ -53,6 +60,8 @@ O locador se compromete a:
 - [A CONFIRMAR: outras obrigações, como pessoa responsável presente no local durante o evento].
 
 ## 7. Danos ao espaço
+
+**Não é exigida caução.** A reserva é confirmada com o pagamento integral.
 
 [A CONFIRMAR: como os danos são verificados (vistoria antes e depois, fotos), como o locatário é informado e como o valor do reparo é apurado e cobrado. Não use caução, multa ou valor fixo sem antes decidir a regra. Qualquer cobrança deve corresponder ao dano efetivamente causado e ser comprovada.]
 
