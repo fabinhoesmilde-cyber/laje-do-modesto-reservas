@@ -98,12 +98,30 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# Sem DB_ENGINE no .env, usa o SQLite (desenvolvimento).
+# Em produção: DB_ENGINE=postgresql e as variáveis DB_* (ver .env.example).
+if config('DB_ENGINE', default='sqlite').lower() in ('postgresql', 'postgres'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': config('DB_NAME', default='laje_do_modesto'),
+            'USER': config('DB_USER', default='laje'),
+            'PASSWORD': config('DB_PASSWORD', default=''),
+            'HOST': config('DB_HOST', default='localhost'),
+            'PORT': config('DB_PORT', default='5432'),
+            # Reaproveita a conexão por alguns minutos em vez de abrir uma
+            # nova a cada pedido.
+            'CONN_MAX_AGE': config('DB_CONN_MAX_AGE', default=60, cast=int),
+            'CONN_HEALTH_CHECKS': True,
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
@@ -141,6 +159,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+# "python manage.py collectstatic" junta aqui os arquivos do /admin do Django.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -219,6 +239,116 @@ MERCADOPAGO_WEBHOOK_SECRET = config('MERCADOPAGO_WEBHOOK_SECRET', default='')
 PAGAMENTO_ONLINE_ATIVO = config(
     'PAGAMENTO_ONLINE_ATIVO', default=False, cast=bool
 )
+
+
+# --------------------------------------------------------------------------
+# Produção: HTTPS
+# --------------------------------------------------------------------------
+# Com o site publicado em HTTPS, ligue USAR_HTTPS=True no .env. Fica
+# desligado no computador de desenvolvimento (http://127.0.0.1).
+USAR_HTTPS = config('USAR_HTTPS', default=False, cast=bool)
+
+if USAR_HTTPS:
+    SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=True, cast=bool)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # HSTS: o navegador passa a só aceitar HTTPS neste domínio. Comece com
+    # um valor baixo (3600 = 1 hora) e aumente quando estiver tudo certo.
+    SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=3600, cast=int)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = config(
+        'SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False, cast=bool
+    )
+    SECURE_HSTS_PRELOAD = False
+
+# Atrás de um proxy (Nginx, hospedagem) que recebe o HTTPS e repassa em
+# HTTP: o proxy avisa pelo cabeçalho X-Forwarded-Proto.
+if config('ATRAS_DE_PROXY', default=False, cast=bool):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'same-origin'
+X_FRAME_OPTIONS = 'DENY'
+
+# Endereços de onde o /admin do Django pode receber formulários (CSRF).
+CSRF_TRUSTED_ORIGINS = [
+    origem.strip()
+    for origem in config('CSRF_TRUSTED_ORIGINS', default='').split(',')
+    if origem.strip()
+]
+
+
+# --------------------------------------------------------------------------
+# Cache (limite de tentativas de login e cadastro)
+# --------------------------------------------------------------------------
+# Padrão: memória do processo. Com mais de um processo (produção), cada um
+# contaria as tentativas separado; com CACHE_NO_BANCO=True a contagem fica
+# no banco e vale para todos. Depois de ligar, rode uma vez:
+#   python manage.py createcachetable
+if config('CACHE_NO_BANCO', default=False, cast=bool):
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+            'LOCATION': 'cache_compartilhado',
+        }
+    }
+
+
+# --------------------------------------------------------------------------
+# Registro de erros (logs)
+# --------------------------------------------------------------------------
+# Sempre mostra no terminal. Com LOG_ARQUIVO no .env, também grava em
+# arquivo (troca de arquivo a cada 5 MB, guarda os 5 últimos).
+LOG_NIVEL = config('LOG_NIVEL', default='INFO').upper()
+LOG_ARQUIVO = config('LOG_ARQUIVO', default='')
+
+_saidas_de_log = ['terminal']
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'simples': {
+            'format': '{asctime} {levelname} {name}: {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'terminal': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'simples',
+        },
+    },
+    'root': {'handlers': _saidas_de_log, 'level': 'WARNING'},
+    'loggers': {
+        # Pagamentos, reservas e tarefas: o que acontece com dinheiro.
+        'pagamentos': {'handlers': _saidas_de_log, 'level': LOG_NIVEL, 'propagate': False},
+        'reservas': {'handlers': _saidas_de_log, 'level': LOG_NIVEL, 'propagate': False},
+        # Erros 500 do Django (com o rastro do erro).
+        'django.request': {'handlers': _saidas_de_log, 'level': 'ERROR', 'propagate': False},
+    },
+}
+
+if LOG_ARQUIVO:
+    Path(LOG_ARQUIVO).parent.mkdir(parents=True, exist_ok=True)
+    LOGGING['handlers']['arquivo'] = {
+        'class': 'logging.handlers.RotatingFileHandler',
+        'filename': LOG_ARQUIVO,
+        'maxBytes': 5 * 1024 * 1024,
+        'backupCount': 5,
+        'encoding': 'utf-8',
+        'formatter': 'simples',
+    }
+    _saidas_de_log.append('arquivo')
+
+
+# Produção sem os itens essenciais: avisa logo ao iniciar, em vez de
+# descobrir depois com o site no ar.
+if not DEBUG and 'test' not in sys.argv[1:2]:
+    import warnings
+
+    if len(SECRET_KEY) < 40 or SECRET_KEY.startswith('django-insecure'):
+        warnings.warn('SECRET_KEY fraca: gere uma nova para produção.')
+    if CORS_ALLOW_ALL_ORIGINS:
+        warnings.warn('CORS_ALLOW_ALL_ORIGINS=True libera a API para qualquer site.')
 
 
 # Testes automáticos ("python manage.py test") nunca usam o pagamento real

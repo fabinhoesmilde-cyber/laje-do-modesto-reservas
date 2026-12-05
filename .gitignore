@@ -34,3 +34,7 @@ node_modules/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Gerados no servidor
+backend/staticfiles/
+backend/logs/

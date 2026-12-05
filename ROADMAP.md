@@ -4,9 +4,10 @@
 
 ## Objetivo
 
-Este documento apresenta o planejamento oficial do desenvolvimento do sistema **Laje do Modesto Reservas**.
+Planejamento do desenvolvimento do sistema **Laje do Modesto Reservas**:
+o que já está pronto e o que falta.
 
-Cada etapa representa uma versão do projeto e suas principais funcionalidades.
+Legenda: ✅ pronto · 🔄 em andamento · ⏳ não começado
 
 ---
 
@@ -14,138 +15,100 @@ Cada etapa representa uma versão do projeto e suas principais funcionalidades.
 
 **Status:** ✅ Concluída
 
-### Backend
-
-* API REST com Django REST Framework
-* Cadastro de Clientes
-* Cadastro de Reservas
-* Status das Reservas
-* Cupons
-* Adicionais
-* Estrutura de Pagamentos
-
-### Frontend
-
-* Página Inicial
-* Página de Reservas
-* Consulta de Reservas
-* Login Administrativo
-* Painel Administrativo
-
-### Segurança
-
-* Token Authentication
-* Login Administrativo
-* Logout
-* Proteção das rotas administrativas
-
-### Administração
-
-* Dashboard
-* Busca de Reservas
-* Aprovação de Alterações
-* Rejeição de Alterações
-* Aprovação de Cancelamentos
-* Rejeição de Cancelamentos
-
-### Documentação
-
-* Visão do Projeto
-* Requisitos
-* Regras de Negócio
-* Arquitetura
-* Banco de Dados
-* API
-* Manual do Administrador
-* Manual do Cliente
-* Deploy
+* API REST, cadastro de clientes, reservas, status, cupons e adicionais.
+* Página inicial, página de reservas, login e painel administrativo.
+* Login por token, logout e rotas do administrador protegidas.
+* Aprovação e rejeição de alterações e cancelamentos.
+* Documentação inicial.
 
 ---
 
 # Versão 1.1 - Melhorias Administrativas
 
-**Status:** 🔄 Em planejamento
+**Status:** ✅ Concluída
 
-Funcionalidades:
-
-* Calendário Administrativo
-* Filtro por Data
-* Filtro por Status
-* Bloqueio de Datas
-* Cadastro Manual de Reservas
-* Edição de Reservas
-* Exclusão de Reservas
-* Dashboard Financeiro Inicial
+* ✅ Agenda (calendário) do administrador
+* ✅ Filtros por situação, abas por período e busca por código ou nome
+* ✅ Bloqueio de datas
+* ✅ Cadastro manual de reservas (telefone/balcão)
+* ✅ Edição de data e horário pelo painel (quando o valor não muda)
+* ✅ Cancelamento pelo painel, com devolução integral ou pela regra do prazo
+* ✅ Indicadores do mês no topo do painel
+* ✅ Histórico de tudo o que acontece (reservas, pagamentos, cadastros)
+* Exclusão de reservas: **não será feita** de propósito. Reserva é
+  cancelada, nunca apagada, para não perder o histórico e os pagamentos.
 
 ---
 
 # Versão 1.2 - Experiência do Cliente
 
-**Status:** 🔄 Em planejamento
+**Status:** ✅ Concluída (exceto comprovante)
 
-Funcionalidades:
-
-* Calendário Inteligente
-* Datas indisponíveis em tempo real
-* Horários disponíveis
-* Comprovante da Reserva
-* Melhorias na interface mobile
-* Informações completas da reserva
+* ✅ Calendário com datas indisponíveis em tempo real
+* ✅ Horários disponíveis conforme a configuração
+* ✅ Área do cliente: cadastro, login, minhas reservas, alteração,
+  cancelamento e recuperação de senha
+* ✅ Interface ajustada para celular
+* ⏳ Comprovante da reserva para imprimir/baixar
 
 ---
 
 # Versão 1.3 - Pagamentos
 
-**Status:** 🔄 Em planejamento
+**Status:** ✅ Concluída (exceto comprovante)
 
-Funcionalidades:
-
-* Integração PIX
-* Integração Cartão
-* Confirmação automática
-* Webhook de pagamentos
-* Comprovante de pagamento
+* ✅ Pix e cartão pelo Mercado Pago (Orders API)
+* ✅ Confirmação automática pelo webhook, com assinatura conferida
+* ✅ Conferência periódica das cobranças (caso um aviso se perca)
+* ✅ Devolução automática pelo Mercado Pago e controle das devoluções
+  manuais (pagamentos feitos por fora)
+* ✅ Cobrança da diferença em pedidos de alteração
+* ⏳ Comprovante de pagamento
 
 ---
 
 # Versão 1.4 - Relatórios
 
-**Status:** 🔄 Em planejamento
+**Status:** ✅ Concluída (exportação em CSV no lugar de PDF)
 
-Funcionalidades:
-
-* Relatórios Financeiros
-* Relatórios de Reservas
-* Relatórios Mensais
-* Exportação em PDF
+* ✅ Relatório de reservas e faturamento por período
+* ✅ Relatório de pagamentos
+* ✅ Gráfico por mês, adicionais, horários e cupons mais usados
+* ✅ Ficha do cliente
+* ✅ Exportação em CSV (abre no Excel)
+* ⏳ Exportação em PDF
 
 ---
 
 # Versão 2.0 - Produção
 
-**Status:** 🔄 Futuro
+**Status:** 🔄 Em andamento
 
-Funcionalidades:
+* ✅ Configurações de produção pelo `.env` (HTTPS, HSTS, CORS, CSRF)
+* ✅ Registro de erros (logs) em arquivo
+* ✅ Tarefas automáticas (`tarefas_periodicas`)
+* ✅ Suporte a PostgreSQL pelo `.env` e guia de migração dos dados
+* ⏳ Migrar os dados para o PostgreSQL
+* ⏳ Contratar hospedagem e domínio
+* ⏳ Publicar com HTTPS
+* ⏳ Backup automático e monitoramento
 
-* PostgreSQL
-* Deploy em Produção
-* HTTPS
-* Backup Automático
-* Monitoramento
-* Domínio Oficial
+Guia: [docs/08-Deploy.md](docs/08-Deploy.md)
 
 ---
 
-# Objetivo Final
+# Ideias para depois
 
-Disponibilizar um sistema profissional de reservas para a Laje do Modesto, preparado para uso real, seguro, responsivo e de fácil manutenção.
+* Notificações por WhatsApp.
+* Comprovantes em PDF.
+* Dashboard financeiro avançado.
 
 ---
 
 **Projeto:** Laje do Modesto Reservas
 
-**Versão Atual:** 1.0
+**Versão Atual:** 1.4
 
-**Próxima Versão:** 1.1
+**Próxima Versão:** 2.0 (produção)
 
-**Status Geral:** Em Desenvolvimento
+**Status Geral:** Pronto para publicar, faltando hospedagem e PostgreSQL
