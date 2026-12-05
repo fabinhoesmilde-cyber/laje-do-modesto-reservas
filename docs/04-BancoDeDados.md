@@ -36,6 +36,8 @@ Atualmente o sistema é composto pelas seguintes entidades:
 * Conta do Cliente (usuário ligado ao cliente)
 * Cadastro Pendente
 * Reinício de Senha
+* Documento (versões das políticas e termos)
+* Aceite (registro do aceite de um documento)
 
 ---
 
@@ -153,6 +155,31 @@ Exemplos:
 
 ---
 
+# Documento
+
+Uma linha por versão de cada documento (`privacidade`, `cookies`, `locacao`, `regulamento`).
+
+* tipo, versão (única por tipo), título, conteúdo, o que mudou
+* exige novo aceite
+* situação: `RASCUNHO` ou `PUBLICADO` (no máximo um rascunho por tipo)
+* hash do conteúdo (SHA-256), publicado em, publicado por
+
+Versão publicada não pode ser alterada nem excluída, nem pelo ORM.
+
+---
+
+# Aceite
+
+Registro de que um cliente aceitou (ou tomou ciência de) uma versão de um documento.
+
+* cliente, reserva (opcional), documento
+* natureza: `ACEITE` ou `CIENCIA`; origem (reserva, alteração etc.)
+* data e hora, IP, navegador, hash do texto aceito, registrado por
+
+Aceite não pode ser alterado nem apagado (só o `zerar_dados_de_teste` apaga, antes de abrir).
+
+---
+
 # Usuário Administrador
 
 O sistema possuirá apenas um usuário administrador.
@@ -175,6 +202,8 @@ Uma reserva poderá utilizar um cupom.
 
 Uma reserva possuirá um pagamento.
 
+Um cliente e uma reserva podem ter vários aceites; cada aceite aponta para uma versão de documento.
+
 ---
 
 # Objetivo
@@ -183,6 +212,6 @@ A estrutura do banco foi planejada para facilitar futuras expansões do sistema 
 
 ---
 
-**Versão:** 1.1
+**Versão:** 1.2
 
 **Status:** Em desenvolvimento

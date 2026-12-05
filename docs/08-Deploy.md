@@ -297,6 +297,21 @@ sistema estiver no ar com clientes de verdade.
 
 ---
 
+# 8.1 Rascunhos dos documentos
+
+Cadastra como rascunho os textos sugeridos dos quatro documentos (só para
+os tipos que ainda não têm nenhuma versão; nunca altera o que existe):
+
+```bash
+python manage.py criar_rascunhos_documentos
+```
+
+Os textos **não têm revisão jurídica** e trazem pontos `[A CONFIRMAR]`.
+Revise no painel (Documentos e termos), resolva os pontos e publique. O
+`zerar_dados_de_teste` não apaga documentos.
+
+---
+
 # 9. Testar os e-mails
 
 Mostra um exemplo de cada e-mail que o cliente recebe (11 ao todo), com uma
@@ -327,6 +342,8 @@ o rodapé tem os dados de Configurações > Informações da Laje.
 * [ ] Token e webhook da conta do vendedor; `conferir_mercadopago` mostra
       o e-mail do vendedor e nenhum aviso.
 * [ ] Backup feito e `zerar_dados_de_teste --confirmar` rodado.
+* [ ] Documentos revisados e publicados (Termos de Locação, Regulamento,
+      Privacidade e Cookies), sem pontos `[A CONFIRMAR]`.
 * [ ] `tarefas_periodicas` agendada a cada 5 minutos.
 * [ ] Backup diário agendado.
 * [ ] `python manage.py check --deploy` sem avisos além dos de HSTS

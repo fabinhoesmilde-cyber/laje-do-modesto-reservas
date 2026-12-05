@@ -100,6 +100,21 @@ O administrador poderá consultar o status dos pagamentos realizados pelos clien
 
 ---
 
+# Documentos e termos
+
+No menu **Documentos e termos** ficam os quatro documentos do site: Termos de Locação, Condições e Regulamento de Reservas, Política de Privacidade e Política de Cookies.
+
+* **Os textos são de responsabilidade da Laje do Modesto.** Os rascunhos sugeridos pelo sistema não têm revisão jurídica.
+* Para mudar um documento, clique em **Criar nova versão** (o rascunho começa com o texto atual), edite e use **Pré-visualizar**. Depois, **Publicar**.
+* **Uma versão publicada não pode ser alterada nem excluída.** Para corrigir, crie outra versão.
+* Marque **"exige novo aceite"** quando a mudança for relevante: quem já reservou terá de aceitar a versão nova ao pedir uma alteração.
+* Pontos marcados com **[A CONFIRMAR]** precisam ser resolvidos e a marca apagada; enquanto houver algum, o sistema não publica. O editor mostra quantos faltam.
+* Em cada versão, **Aceites** mostra quem aceitou. Os aceites de uma reserva também aparecem na reserva e na ficha do cliente, com data, IP, navegador e o código de verificação do texto. Aceites não podem ser alterados nem apagados.
+
+Os rascunhos sugeridos são cadastrados uma vez com `python manage.py criar_rascunhos_documentos` (ver Deploy).
+
+---
+
 # Logout
 
 Ao finalizar o uso do sistema, o administrador deverá utilizar a opção **Sair**, encerrando a sessão com segurança.
@@ -115,6 +130,6 @@ Ao finalizar o uso do sistema, o administrador deverá utilizar a opção **Sair
 
 ---
 
-**Versão:** 1.0
+**Versão:** 1.1
 
 **Status:** Em desenvolvimento

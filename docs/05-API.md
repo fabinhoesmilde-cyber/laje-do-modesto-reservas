@@ -430,6 +430,8 @@ GET              /painel/aceites/?cliente=&reserva=&tipo=&documento=
 ```
 
 * Um rascunho por tipo (o segundo dá 409).
+* Publicar recusa (409) título ou texto vazios e texto com `[A CONFIRMAR`
+  (marca dos rascunhos sugeridos pelo sistema).
 * Publicado não muda nem é excluído: mudança é uma nova versão. A vigente
   é a publicada de número mais alto.
 * Criar, editar, excluir e publicar ficam no histórico.

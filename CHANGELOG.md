@@ -4,6 +4,29 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Documentos, aceites e LGPD (etapas 1 a 6)
+
+* Documentos com versão: Termos de Locação, Condições e Regulamento de
+  Reservas, Política de Privacidade e Política de Cookies. Versão publicada
+  não muda nem é excluída.
+* Aceite na reserva (termos e regulamento) e ciência da privacidade, com
+  data, IP, navegador e hash do texto. Aceites não podem ser alterados nem
+  apagados. Mudança relevante pede novo aceite no pedido de alteração.
+* Cliente vê os documentos aceitos em cada reserva; administrador vê na
+  reserva, na ficha do cliente e por versão.
+* Painel "Documentos e termos": rascunho, prévia, publicação e aceites.
+* Página pública "Documentos e políticas", links no rodapé e aviso de
+  cookies informativo (o site não usa cookies opcionais).
+* Rascunhos sugeridos dos 4 documentos (`criar_rascunhos_documentos`), sem
+  revisão jurídica, com pontos `[A CONFIRMAR]`; o sistema não publica texto
+  com essa marca.
+* Reserva: cartões redesenhados, resumo final novo e preço da hora extra.
+* Página inicial com visual novo.
+* Documentação atualizada: regras RN-202, RN-203, RN-206, RN-207, RN-304,
+  RN-501 e as novas RN-600; manuais, banco, API e deploy.
+
+---
+
 # Preparação para abrir
 
 * Janela de Configurações redesenhada: cartões com resumo do que está

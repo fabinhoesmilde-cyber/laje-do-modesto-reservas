@@ -91,6 +91,10 @@ Legenda: ✅ pronto · 🔄 em andamento · ⏳ não começado
 * ✅ Dados migrados para o PostgreSQL no computador de desenvolvimento
 * ✅ Comandos para testar os e-mails, conferir a conta do Mercado Pago e
   zerar os dados de teste
+* ✅ Documentos versionados (termos, regulamento, privacidade, cookies),
+  aceites imutáveis, página "Documentos e políticas" e aviso de cookies
+* ⏳ Revisar e publicar os documentos (pontos `[A CONFIRMAR]`), incluindo a
+  decisão sobre o arrependimento de 7 dias (art. 49 do CDC) e a taxa de 20%
 * ⏳ Trocar para a conta do vendedor no Mercado Pago (passo a passo no guia)
 * ⏳ Zerar os dados de teste na publicação
 * ⏳ Contratar hospedagem e domínio

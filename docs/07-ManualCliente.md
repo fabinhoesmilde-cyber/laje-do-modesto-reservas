@@ -35,23 +35,19 @@ Para realizar uma reserva o cliente deverá:
 2. Informar o horário de início (hora cheia, entre 08:00 e 21:00).
 3. Escolher horas extras, se quiser (a festa termina, no máximo, às 05:00).
 4. Escolher adicionais (quando disponíveis), tocando nos cartões.
-5. Informar a quantidade de convidados (máximo de 100). Quem está logado informa só isso, porque os dados vêm da conta. Quem não está logado preenche também nome, CPF, telefone e e-mail.
-6. Aceitar os termos da locação.
+5. Informar a quantidade de convidados (máximo de 100). Os seus dados vêm da conta.
+6. Ler e aceitar os Termos de Locação e as Condições e Regulamento de Reservas, e declarar ciência da Política de Privacidade.
 7. Conferir o resumo, aplicar cupom de desconto (opcional) e confirmar.
-8. Pagar (forma de pagamento: em implantação).
+8. Entrar na conta (ou criar uma), se ainda não entrou. As suas escolhas ficam guardadas e a reserva continua de onde parou.
+9. Pagar pelo Mercado Pago em até **30 minutos**.
 
-Após a confirmação do pagamento, o sistema gerará automaticamente um **Código da Reserva**.
-
-Esse código deverá ser guardado pelo cliente.
+Após a confirmação do pagamento, a reserva recebe um **Código da Reserva** e você recebe a confirmação por e-mail. Tudo fica em **Minha Conta**.
 
 ---
 
 # Formas de Pagamento
 
-O sistema aceitará:
-
-* PIX
-* Cartão
+O pagamento é feito no site do **Mercado Pago** (PIX ou cartão, conforme o que ele oferecer). Não recebemos dados do seu cartão.
 
 A reserva somente será confirmada após a confirmação do pagamento integral.
 
@@ -59,12 +55,7 @@ A reserva somente será confirmada após a confirmação do pagamento integral.
 
 # Consulta da Reserva
 
-Sem login, você pode consultar uma reserva informando:
-
-* CPF
-* Código da Reserva
-
-O sistema mostra o código, a data, o horário e o status. Para cancelar ou alterar, use a sua conta.
+As reservas são consultadas em **Minha Conta**, depois de entrar. A página "Consultar reserva" leva você até lá.
 
 ---
 
@@ -91,16 +82,19 @@ Na **Minha Conta** você vê:
 
 * Seus dados (você pode alterar nome e telefone).
 * Todas as suas reservas, com data, horário, valor e situação.
+* Em cada reserva, os **documentos aceitos**: qual versão, quando, e o texto que você aceitou.
 
 ---
 
-# Alteração de Data e Horário
+# Alteração da Reserva
 
-Em uma reserva confirmada, clique em **Alterar data ou horário**, escolha a nova data e o horário de início (hora cheia, das 08:00 às 21:00) e envie o pedido.
+Em uma reserva confirmada, você pode pedir a mudança de data, horário, horas extras ou adicionais.
 
-* A duração da sua festa é mantida.
-* O pedido depende da aprovação do administrador.
-* Enquanto isso, o seu horário atual continua reservado para você.
+* O sistema mostra a diferença de valor antes de você enviar.
+* Se houver diferença a pagar, você paga pelo Mercado Pago em até 30 minutos, e só então o pedido vai para o administrador. Se ele não aprovar, a diferença é devolvida.
+* Se houver valor a receber, ele é devolvido quando o pedido for aprovado.
+* O pedido depende da aprovação do administrador. Enquanto isso, a sua reserva atual continua valendo.
+* Se algum documento mudou de forma relevante desde a sua reserva, será pedido o aceite da versão nova.
 
 ---
 
@@ -112,6 +106,8 @@ Em uma reserva confirmada, clique em **Cancelar reserva**. Antes de confirmar, o
 
 * Cancelamentos até **7 dias antes do evento**: cancelamento imediato, **sem taxa**, com devolução integral.
 * Cancelamentos com menos de **7 dias**: taxa de **20% do valor total**. O pedido fica aguardando a aprovação do administrador.
+
+A devolução é feita pelo Mercado Pago, no mesmo meio de pagamento. O prazo para aparecer na sua conta ou fatura depende do Mercado Pago e do seu banco.
 
 ---
 
@@ -131,7 +127,7 @@ O cliente deverá observar as seguintes regras:
 # Recomendações
 
 * Guarde o Código da Reserva.
-* Crie sua conta para poder acompanhar, alterar ou cancelar suas reservas.
+* Leia os documentos em **Documentos e políticas** (link no rodapé das páginas).
 * Use um e-mail que você acessa, pois é por ele que enviamos os links.
 * Confira todas as informações antes de concluir a reserva.
 * Em caso de dúvidas, entre em contato com a administração da Laje do Modesto.
@@ -144,6 +140,6 @@ O sistema foi desenvolvido para tornar o processo de reserva simples, rápido e 
 
 ---
 
-**Versão:** 1.1
+**Versão:** 1.2
 
 **Status:** Em desenvolvimento
