@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'configuracoes',
     'configuracao_laje',
     'dias_bloqueados',
+    'historico',
 ]
 
 MIDDLEWARE = [

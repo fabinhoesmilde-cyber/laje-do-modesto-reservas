@@ -26,6 +26,8 @@ from clientes.models import Cliente
 from clientes.utils import cpf_valido, formatar_cpf
 from config.permissions import IsAdminUser
 from configuracao_laje.models import ConfiguracaoReserva
+from historico.models import Registro
+from historico.registro import data_e_hora, dinheiro, registrar
 from pagamentos.models import Pagamento
 
 from .disponibilidade import existe_conflito, existe_dia_bloqueado, travar_agenda
@@ -488,6 +490,20 @@ def nova_reserva(request):
             valor_pago=total,
             data_pagamento=timezone.now(),
         )
+
+    if pedido["cobranca"] == "PAGO_POR_FORA":
+        cobranca = f"Pago por fora ({FORMAS_POR_FORA[pedido['forma']]})."
+    else:
+        cobranca = "Sem cobrança registrada."
+
+    registrar(
+        Registro.RESERVA_CRIADA,
+        "Reserva criada pelo administrador para "
+        f"{data_e_hora(pedido['data'], pedido['inicio'])}, no valor de "
+        f"{dinheiro(total)}. {cobranca}",
+        reserva=reserva,
+        usuario=request.user,
+    )
 
     agendar_reserva_confirmada(reserva)
 

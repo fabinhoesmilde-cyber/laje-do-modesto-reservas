@@ -21,7 +21,59 @@ function abrirReserva(codigoReserva) {
     box=section(grid,'🎉 Adicionais Contratados',true);if(reserva.adicionais?.length){reserva.adicionais.forEach(ad=>{const item=el('div','item-adicional',undefined,box),left=el('div','',undefined,item);el('strong','',ad.nome,left);el('p','',`Quantidade: ${ad.quantidade}`,left);const right=el('div','',undefined,item);el('strong','',`R$ ${ad.valor_total}`,right);});}else el('div','sem-adicionais','Nenhum adicional contratado.',box);
     box=section(grid,'🏷 Cupom');field(box,'',reserva.cupom_codigo||'Nenhum cupom aplicado');box=section(grid,'📌 Status da Reserva');field(box,'',reserva.status_nome);
     box=section(grid,'💳 Pagamentos',true);if(reserva.pagamentos?.length){reserva.pagamentos.forEach(pg=>{const item=el('div','item-adicional',undefined,box),left=el('div','',undefined,item);el('strong','',`${pg.forma} — ${pg.status}`,left);el('p','',`${pg.data?new Date(pg.data).toLocaleString('pt-BR'):''}${Number(pg.valor_reembolsado)>0?` · devolvido R$ ${pg.valor_reembolsado}`:''}`,left);const right=el('div','',undefined,item);el('strong','',`R$ ${pg.valor_pago}`,right);});}else el('div','sem-adicionais','Nenhum pagamento online registrado.',box);
-    box=section(grid,'📝 Observações',true);field(box,'',reserva.observacao||'Nenhuma observação cadastrada.');modal.style.display='flex';
+    box=section(grid,'📝 Observações',true);field(box,'',reserva.observacao||'Nenhuma observação cadastrada.');
+    box=section(grid,'🕘 Histórico',true);carregarHistorico(reserva.id,box);
+    modal.style.display='flex';
+}
+// Quem fez o quê nesta reserva, do mais novo ao mais antigo.
+async function carregarHistorico(reservaId, box) {
+    const aviso = document.createElement('div');
+    aviso.className = 'sem-adicionais';
+    aviso.textContent = 'Carregando histórico...';
+    box.appendChild(aviso);
+
+    const api = typeof API_URL !== 'undefined' ? API_URL : 'http://127.0.0.1:8000/api';
+    let itens;
+    try {
+        const resposta = await fetch(`${api}/reservas/${reservaId}/historico/`, {
+            headers: { Authorization: `Token ${localStorage.getItem('adminToken')}` }
+        });
+        if (resposta.status === 401 && typeof sairPorSessaoVencida === 'function') {
+            sairPorSessaoVencida();
+            return;
+        }
+        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+        itens = await resposta.json();
+    } catch (erro) {
+        console.error('Erro ao carregar o histórico:', erro);
+        aviso.textContent = 'Não foi possível carregar o histórico.';
+        return;
+    }
+
+    if (!itens.length) {
+        aviso.textContent = 'Nenhum registro ainda. O histórico começou a ser gravado nesta versão do sistema.';
+        return;
+    }
+
+    aviso.remove();
+    const lista = document.createElement('ol');
+    lista.className = 'historico-lista';
+    itens.forEach(item => {
+        const li = document.createElement('li');
+        li.className = `historico-item historico-${(item.origem || '').toLowerCase()}`;
+        const topo = document.createElement('div');
+        topo.className = 'historico-topo';
+        const titulo = document.createElement('strong');
+        titulo.textContent = item.titulo;
+        const meta = document.createElement('span');
+        meta.textContent = `${new Date(item.quando).toLocaleString('pt-BR')} · ${item.quem}`;
+        topo.append(titulo, meta);
+        const texto = document.createElement('p');
+        texto.textContent = item.descricao;
+        li.append(topo, texto);
+        lista.appendChild(li);
+    });
+    box.appendChild(lista);
 }
 function fecharModal() { const modal=document.getElementById('modalReserva'); if(modal) modal.style.display='none'; }
 window.abrirReserva=abrirReserva;window.fecharModal=fecharModal;

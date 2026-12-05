@@ -27,6 +27,8 @@ from django.utils import timezone
 
 from adicionais.models import Adicional
 from configuracao_laje.models import ConfiguracaoReserva
+from historico.models import Registro
+from historico.registro import data_e_hora, dinheiro, registrar
 from pagamentos import mercadopago, reembolso
 from pagamentos.models import Pagamento
 
@@ -366,7 +368,7 @@ def _limpar_pedido_da_reserva(reserva):
     reserva.novo_horario_fim_solicitado = None
 
 
-def pedir(reserva, dados):
+def pedir(reserva, dados, usuario=None):
     """
     Cria o pedido. Deve rodar numa transação, com a reserva travada.
     Se o Mercado Pago falhar ao gerar a cobrança, nada fica gravado.
@@ -451,6 +453,16 @@ def pedir(reserva, dados):
     if not paga_agora:
         _marcar_reserva_em_analise(reserva, pedido)
 
+    registrar(
+        Registro.ALTERACAO_PEDIDA,
+        f"Cliente pediu alteração. {resumo_do_pedido(pedido)} "
+        + (
+            "Aguardando o pagamento da diferença."
+            if paga_agora else "Enviado ao administrador."
+        ),
+        reserva=reserva, usuario=usuario,
+    )
+
     resposta = {
         "codigo_reserva": reserva.codigo_reserva,
         "status": reserva.status.nome,
@@ -522,6 +534,37 @@ def diferenca_ja_paga(pedido):
 # Pagamento da diferença (chamado pelo aviso do Mercado Pago)
 # --------------------------------------------------------------------------
 
+def resumo_do_pedido(pedido):
+    """Antes → depois do pedido, em uma linha, para o histórico."""
+    partes = []
+
+    antes = data_e_hora(pedido.data_anterior, pedido.inicio_anterior)
+    depois = data_e_hora(pedido.nova_data, pedido.novo_inicio)
+    if antes != depois:
+        partes.append(f"Data: {antes} → {depois}")
+
+    if pedido.horas_extras_anteriores != pedido.novas_horas_extras:
+        partes.append(
+            f"Horas extras: {pedido.horas_extras_anteriores} → "
+            f"{pedido.novas_horas_extras}"
+        )
+
+    if pedido.adicionais_incluidos:
+        nomes = ", ".join(a["nome"] for a in pedido.adicionais_incluidos)
+        partes.append(f"Inclui: {nomes}")
+
+    if pedido.adicionais_removidos:
+        nomes = ", ".join(a["nome"] for a in pedido.adicionais_removidos)
+        partes.append(f"Remove: {nomes}")
+
+    partes.append(
+        f"Valor: {dinheiro(pedido.valor_anterior)} → "
+        f"{dinheiro(pedido.valor_novo)}"
+    )
+
+    return "; ".join(partes) + "."
+
+
 def processar_pagamento_do_pedido(pedido, info, registrar_pagamento):
     """
     `registrar_pagamento(reserva, info, situacao, valor, reembolsado)`
@@ -579,6 +622,13 @@ def processar_pagamento_do_pedido(pedido, info, registrar_pagamento):
             pedido.situacao = PedidoAlteracao.CANCELADO
             pedido.decidido_em = timezone.now()
             pedido.save(update_fields=["situacao", "decidido_em"])
+            registrar(
+                Registro.ALTERACAO_DEVOLVIDA,
+                f"Diferença de {dinheiro(info['valor_pago'])} paga quando o "
+                "pedido já não valia (data ocupada ou pedido trocado). "
+                "Valor devolvido pelo Mercado Pago.",
+                reserva=reserva, origem=Registro.MERCADO_PAGO,
+            )
             return "reembolsada"
 
         registrar_pagamento(reserva, info, "APROVADO", info["valor_pago"], 0)
@@ -586,6 +636,12 @@ def processar_pagamento_do_pedido(pedido, info, registrar_pagamento):
         pedido.expira_em = None
         pedido.save(update_fields=["situacao", "expira_em"])
         _marcar_reserva_em_analise(reserva, pedido)
+        registrar(
+            Registro.ALTERACAO_PAGA,
+            f"Diferença de {dinheiro(info['valor_pago'])} paga pelo Mercado "
+            "Pago. Pedido enviado ao administrador.",
+            reserva=reserva, origem=Registro.MERCADO_PAGO,
+        )
         return "alteracao_paga"
 
     if (
@@ -594,6 +650,12 @@ def processar_pagamento_do_pedido(pedido, info, registrar_pagamento):
     ):
         pedido.situacao = PedidoAlteracao.EXPIRADO
         pedido.save(update_fields=["situacao"])
+        registrar(
+            Registro.ALTERACAO_EXPIRADA,
+            "Pagamento da diferença não concluído no Mercado Pago. "
+            "O pedido de alteração deixou de valer.",
+            reserva=reserva, origem=Registro.MERCADO_PAGO,
+        )
         return "expirada"
 
     return "sem_mudanca"
@@ -748,10 +810,27 @@ def cancelar_pedidos_da_reserva(reserva):
 def expirar_pedidos_vencidos(agora=None):
     agora = agora or timezone.now()
 
-    return PedidoAlteracao.objects.filter(
-        situacao=PedidoAlteracao.AGUARDANDO_PAGAMENTO,
-        expira_em__lte=agora,
-    ).update(situacao=PedidoAlteracao.EXPIRADO)
+    with transaction.atomic():
+        vencidos = list(
+            PedidoAlteracao.objects.select_for_update()
+            .select_related("reserva")
+            .filter(
+                situacao=PedidoAlteracao.AGUARDANDO_PAGAMENTO,
+                expira_em__lte=agora,
+            )
+        )
+
+        for pedido in vencidos:
+            pedido.situacao = PedidoAlteracao.EXPIRADO
+            pedido.save(update_fields=["situacao"])
+            registrar(
+                Registro.ALTERACAO_EXPIRADA,
+                "Prazo para pagar a diferença terminou. O pedido de "
+                "alteração deixou de valer.",
+                reserva=pedido.reserva,
+            )
+
+    return len(vencidos)
 
 
 def agendar_email_decisao(reserva, pedido):

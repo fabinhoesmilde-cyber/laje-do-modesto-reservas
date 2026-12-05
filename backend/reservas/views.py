@@ -8,7 +8,7 @@ from config.permissions import IsAdminUser
 
 
 from rest_framework import viewsets, status
-from rest_framework.decorators import api_view
+from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 
 from rest_framework.decorators import (
@@ -35,8 +35,15 @@ from configuracao_laje.models import ConfiguracaoReserva
 
 from .models import StatusReserva, Reserva
 from .emails import agendar_reserva_confirmada
-from .acoes import ErroDeRegra, devolver_ao_cliente, resumo_devolucao
+from .acoes import (
+    ErroDeRegra,
+    devolver_ao_cliente,
+    resumo_devolucao,
+    texto_da_devolucao,
+)
 from . import alteracao
+from historico.models import Registro
+from historico.registro import data_e_hora, dinheiro, registrar
 from .serializers import StatusReservaSerializer, ReservaSerializer
 from .disponibilidade import (
     existe_conflito,
@@ -85,18 +92,38 @@ class CriarReservaThrottle(SimpleRateThrottle):
         }
 
 
-class StatusReservaViewSet(viewsets.ModelViewSet):
+# Reservas, pagamentos e status só se leem pela API. Toda mudança passa
+# pelas ações (aprovar, rejeitar, cancelar, nova reserva...), que conferem
+# as regras e gravam o histórico.
+class StatusReservaViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = StatusReserva.objects.all()
     serializer_class = StatusReservaSerializer
     authentication_classes = [TokenComValidade]
     permission_classes = [IsAdminUser]
 
 
-class ReservaViewSet(viewsets.ModelViewSet):
+class ReservaViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Reserva.objects.all()
     serializer_class = ReservaSerializer
     authentication_classes = [TokenComValidade]
     permission_classes = [IsAdminUser]
+
+    @action(detail=True, methods=["get"])
+    def historico(self, request, pk=None):
+        reserva = self.get_object()
+        registros = reserva.historico.order_by("-criado_em", "-id")
+
+        return Response([
+            {
+                "quando": registro.criado_em,
+                "acao": registro.acao,
+                "titulo": registro.get_acao_display(),
+                "origem": registro.origem,
+                "quem": registro.usuario_nome or registro.get_origem_display(),
+                "descricao": registro.descricao,
+            }
+            for registro in registros
+        ])
 
 class ConsultaReservaThrottle(AnonRateThrottle):
     """
@@ -204,6 +231,14 @@ def aprovar_alteracao(request):
                     'ao cliente.'
                 )
 
+        texto = f"Alteração aprovada. {alteracao.resumo_do_pedido(pedido)}"
+        if devolucao is not None:
+            texto += " " + texto_da_devolucao(devolucao)
+        registrar(
+            Registro.ALTERACAO_APROVADA, texto,
+            reserva=reserva, usuario=request.user,
+        )
+
         alteracao.agendar_email_decisao(reserva, pedido)
         return Response(resposta)
 
@@ -269,6 +304,12 @@ def aprovar_alteracao(request):
     reserva.status = status_confirmada
     reserva.save()
 
+    registrar(
+        Registro.ALTERACAO_APROVADA,
+        f"Alteração aprovada. Nova data: {data_e_hora(nova_data, novo_inicio)}.",
+        reserva=reserva, usuario=request.user,
+    )
+
     return Response({
         'mensagem': 'Alteração aprovada com sucesso.',
         'codigo_reserva': reserva.codigo_reserva,
@@ -322,6 +363,14 @@ def rejeitar_alteracao(request):
                 'pelo Mercado Pago.'
             )
 
+        texto = f"Alteração rejeitada. {alteracao.resumo_do_pedido(pedido)}"
+        if devolvido > 0:
+            texto += f" Diferença de {dinheiro(devolvido)} devolvida pelo Mercado Pago."
+        registrar(
+            Registro.ALTERACAO_REJEITADA, texto,
+            reserva=reserva, usuario=request.user,
+        )
+
         alteracao.agendar_email_decisao(reserva, pedido)
         return Response({
             'mensagem': mensagem,
@@ -346,6 +395,11 @@ def rejeitar_alteracao(request):
 
     reserva.status = status_confirmada
     reserva.save()
+
+    registrar(
+        Registro.ALTERACAO_REJEITADA, "Alteração rejeitada.",
+        reserva=reserva, usuario=request.user,
+    )
 
     return Response({
         'mensagem': 'Alteração rejeitada com sucesso.',
@@ -416,6 +470,13 @@ def aprovar_cancelamento(request):
     reserva.cancelado_em = timezone.now()
     reserva.save()
 
+    registrar(
+        Registro.CANCELAMENTO_APROVADO,
+        f"Cancelamento aprovado. Taxa de {dinheiro(reserva.taxa_cancelamento)}. "
+        + texto_da_devolucao(devolucao),
+        reserva=reserva, usuario=request.user,
+    )
+
     mensagem = 'Cancelamento aprovado com sucesso.'
 
     if devolucao['manual'] > 0:
@@ -480,6 +541,12 @@ def rejeitar_cancelamento(request):
 
     reserva.status = status_confirmada
     reserva.save()
+
+    registrar(
+        Registro.CANCELAMENTO_REJEITADO,
+        "Cancelamento rejeitado. A reserva continua confirmada.",
+        reserva=reserva, usuario=request.user,
+    )
 
     return Response({
         'mensagem': 'Cancelamento rejeitado com sucesso.',
@@ -888,6 +955,15 @@ def criar_reserva(request):
         # confirmada: o e-mail de confirmação sai agora.
         if not exige_pagamento:
             agendar_reserva_confirmada(reserva)
+
+        registrar(
+            Registro.RESERVA_CRIADA,
+            f"Reserva criada pelo cliente para {data_e_hora(data, hora_inicio)}, "
+            f"no valor de {dinheiro(valor_total)}. "
+            + ("Aguardando pagamento." if exige_pagamento else "Confirmada."),
+            reserva=reserva,
+            usuario=request.user,
+        )
 
         # 12. Retornar os valores calculados
         return Response({

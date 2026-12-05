@@ -92,7 +92,27 @@ def expirar_vencidas(agora=None):
     if expirada is None:
         return 0
 
-    return Reserva.objects.filter(
-        status__nome=STATUS_AGUARDANDO_PAGAMENTO,
-        expira_em__lte=agora,
-    ).update(status=expirada)
+    from django.db import transaction
+
+    from historico.models import Registro
+    from historico.registro import registrar
+
+    with transaction.atomic():
+        vencidas = list(
+            Reserva.objects.select_for_update().filter(
+                status__nome=STATUS_AGUARDANDO_PAGAMENTO,
+                expira_em__lte=agora,
+            )
+        )
+
+        for reserva in vencidas:
+            reserva.status = expirada
+            reserva.save(update_fields=["status"])
+            registrar(
+                Registro.RESERVA_EXPIRADA,
+                "Prazo para pagar terminou sem pagamento aprovado. "
+                "Reserva expirada e data liberada.",
+                reserva=reserva,
+            )
+
+    return len(vencidas)

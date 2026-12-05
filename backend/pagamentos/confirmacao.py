@@ -21,6 +21,8 @@ from django.db.models import F
 from django.utils import timezone
 
 from cupons.models import Cupom
+from historico.models import Registro
+from historico.registro import dinheiro, registrar
 from reservas.disponibilidade import existe_conflito, travar_agenda
 from reservas.emails import (
     agendar_pagamento_devolvido,
@@ -103,6 +105,12 @@ def _confirmar(reserva, info):
         )
 
     _registrar_pagamento(reserva, info, "APROVADO", info["valor_pago"])
+    registrar(
+        Registro.PAGAMENTO_APROVADO,
+        f"Pagamento de {dinheiro(info['valor_pago'])} aprovado pelo Mercado "
+        "Pago. Reserva confirmada.",
+        reserva=reserva, origem=Registro.MERCADO_PAGO,
+    )
     agendar_reserva_confirmada(reserva)
 
     return CONFIRMADA
@@ -140,6 +148,13 @@ def _devolver_pagamento(reserva, info):
     )
 
     _registrar_pagamento(reserva, info, "REEMBOLSADO", valor, valor)
+    registrar(
+        Registro.PAGAMENTO_DEVOLVIDO,
+        f"Pagamento de {dinheiro(valor)} recebido depois do prazo, com a "
+        "data já ocupada. Valor devolvido pelo Mercado Pago e reserva "
+        "cancelada.",
+        reserva=reserva, origem=Registro.MERCADO_PAGO,
+    )
     agendar_pagamento_devolvido(reserva)
 
     return REEMBOLSADA
@@ -217,6 +232,11 @@ def processar_order(order_id):
         ):
             reserva.status = _status(STATUS_EXPIRADA)
             reserva.save(update_fields=["status"])
+            registrar(
+                Registro.RESERVA_EXPIRADA,
+                "Pagamento não concluído no Mercado Pago. Reserva expirada.",
+                reserva=reserva, origem=Registro.MERCADO_PAGO,
+            )
             return EXPIRADA
 
         # Pagamento em análise, recusado (o cliente pode tentar de novo

@@ -47,7 +47,7 @@ def cancelar_minha_reserva(request, codigo):
         return nao_encontrada()
 
     try:
-        resultado = cancelar_reserva(reserva)
+        resultado = cancelar_reserva(reserva, usuario=request.user)
     except ErroDeRegra as erro:
         transaction.set_rollback(True)
         return Response({"erro": erro.mensagem}, status=erro.codigo)
@@ -75,7 +75,7 @@ def alterar_minha_reserva(request, codigo):
 
     # Valores e horário de fim são sempre calculados pelo servidor.
     try:
-        resultado = alteracao.pedir(reserva, dados)
+        resultado = alteracao.pedir(reserva, dados, usuario=request.user)
     except ErroDeRegra as erro:
         transaction.set_rollback(True)
         return Response({"erro": erro.mensagem}, status=erro.codigo)

@@ -21,7 +21,7 @@ from .serializers import PagamentoSerializer
 logger = logging.getLogger(__name__)
 
 
-class PagamentoViewSet(viewsets.ModelViewSet):
+class PagamentoViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Pagamento.objects.all()
     serializer_class = PagamentoSerializer
 

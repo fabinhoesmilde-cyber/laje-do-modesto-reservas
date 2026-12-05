@@ -54,6 +54,21 @@ def devolver_ao_cliente(reserva, valor, referencia):
     return resultado
 
 
+def texto_da_devolucao(resultado):
+    from historico.registro import dinheiro
+
+    partes = []
+    if resultado['automatico'] > 0:
+        partes.append(
+            f"{dinheiro(resultado['automatico'])} devolvidos pelo Mercado Pago"
+        )
+    if resultado['manual'] > 0:
+        partes.append(f"{dinheiro(resultado['manual'])} a devolver manualmente")
+    if not partes:
+        return "Nada a devolver."
+    return "Devolução: " + "; ".join(partes) + "."
+
+
 def resumo_devolucao(resultado):
     return {
         'devolvido_automaticamente': str(resultado['automatico']),
@@ -61,7 +76,7 @@ def resumo_devolucao(resultado):
     }
 
 
-def cancelar_reserva(reserva):
+def cancelar_reserva(reserva, usuario=None):
     if reserva.status.nome != 'CONFIRMADA':
         raise ErroDeRegra(
             'Não é possível solicitar o cancelamento. '
@@ -114,6 +129,25 @@ def cancelar_reserva(reserva):
         reserva.cancelado_em = timezone.now()
 
     reserva.save()
+
+    from historico.models import Registro
+    from historico.registro import dinheiro, registrar
+
+    if calculo['dentro_do_prazo']:
+        registrar(
+            Registro.RESERVA_CANCELADA,
+            "Reserva cancelada pelo cliente, dentro do prazo, sem taxa. "
+            + texto_da_devolucao(devolucao),
+            reserva=reserva, usuario=usuario,
+        )
+    else:
+        registrar(
+            Registro.CANCELAMENTO_PEDIDO,
+            "Cliente pediu o cancelamento com taxa de "
+            f"{dinheiro(calculo['taxa'])}; devolução prevista de "
+            f"{dinheiro(calculo['reembolso'])}. Aguardando o administrador.",
+            reserva=reserva, usuario=usuario,
+        )
 
     if calculo['dentro_do_prazo']:
         mensagem = 'Reserva cancelada com sucesso.'

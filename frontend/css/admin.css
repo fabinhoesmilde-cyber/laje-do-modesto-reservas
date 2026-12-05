@@ -2559,3 +2559,40 @@ body{
     border-color:#2563eb;
     color:#fff;
 }
+
+/* Histórico da reserva (detalhe) */
+.historico-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.historico-item {
+    border-left: 3px solid #94a3b8;
+    padding: 6px 0 6px 12px;
+}
+
+.historico-item.historico-admin { border-left-color: #2563eb; }
+.historico-item.historico-cliente { border-left-color: #16a34a; }
+.historico-item.historico-mercado_pago { border-left-color: #0891b2; }
+
+.historico-topo {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+}
+
+.historico-topo span {
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.historico-item p {
+    margin: 4px 0 0;
+    color: #334155;
+    font-size: 0.92rem;
+}
