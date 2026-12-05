@@ -116,11 +116,23 @@ python manage.py createsuperuser       # administrador do painel
        --indent 2 -o dados.json
    ```
 
+   **No Windows**, rode antes `set PYTHONUTF8=1` (cmd) ou
+   `$env:PYTHONUTF8=1` (PowerShell). Sem isso o arquivo sai na codificação
+   do Windows e o `loaddata` falha nos acentos.
+
 2. Troque o `.env` para o PostgreSQL (`DB_ENGINE=postgresql` e `DB_*`).
 3. `python manage.py migrate` no banco vazio.
-4. Importe: `python manage.py loaddata dados.json`
-5. Confira: `python manage.py check` e abra o painel.
-6. Guarde o `db.sqlite3` antigo como cópia de segurança.
+4. As migrações já criam dois status (`AGUARDANDO_PAGAMENTO` e `EXPIRADA`)
+   com números diferentes dos do SQLite. Com o banco ainda vazio, apague-os
+   para os números voltarem iguais aos de antes:
+
+   ```bash
+   python manage.py shell -c "from reservas.models import StatusReserva; StatusReserva.objects.all().delete()"
+   ```
+
+5. Importe: `python manage.py loaddata dados.json`
+6. Confira: `python manage.py check` e abra o painel.
+7. Guarde o `db.sqlite3` antigo como cópia de segurança.
 
 Para voltar ao SQLite basta tirar `DB_ENGINE` do `.env`.
 

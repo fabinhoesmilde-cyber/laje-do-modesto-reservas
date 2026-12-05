@@ -88,7 +88,7 @@ Legenda: ✅ pronto · 🔄 em andamento · ⏳ não começado
 * ✅ Registro de erros (logs) em arquivo
 * ✅ Tarefas automáticas (`tarefas_periodicas`)
 * ✅ Suporte a PostgreSQL pelo `.env` e guia de migração dos dados
-* ⏳ Migrar os dados para o PostgreSQL
+* ✅ Dados migrados para o PostgreSQL no computador de desenvolvimento
 * ⏳ Contratar hospedagem e domínio
 * ⏳ Publicar com HTTPS
 * ⏳ Backup automático e monitoramento
@@ -111,4 +111,4 @@ Guia: [docs/08-Deploy.md](docs/08-Deploy.md)
 
 **Próxima Versão:** 2.0 (produção)
 
-**Status Geral:** Pronto para publicar, faltando hospedagem e PostgreSQL
+**Status Geral:** Pronto para publicar, faltando a hospedagem
