@@ -93,8 +93,8 @@ Legenda: ✅ pronto · 🔄 em andamento · ⏳ não começado
   zerar os dados de teste
 * ✅ Documentos versionados (termos, regulamento, privacidade, cookies),
   aceites imutáveis, página "Documentos e políticas" e aviso de cookies
-* ⏳ Revisar e publicar os documentos (pontos `[A CONFIRMAR]`), incluindo a
-  decisão sobre o arrependimento de 7 dias (art. 49 do CDC) e a taxa de 20%
+* ✅ Direito de arrependimento (art. 49 do CDC) no cancelamento
+* ⏳ Revisar e publicar os documentos (pontos `[A CONFIRMAR]`)
 * ⏳ Trocar para a conta do vendedor no Mercado Pago (passo a passo no guia)
 * ⏳ Zerar os dados de teste na publicação
 * ⏳ Contratar hospedagem e domínio

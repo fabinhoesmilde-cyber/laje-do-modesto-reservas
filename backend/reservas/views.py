@@ -56,7 +56,7 @@ from .regras import (
     DURACAO_BASE_HORAS,
     MAX_CONVIDADOS,
     STATUS_AGUARDANDO_PAGAMENTO,
-    calcular_cancelamento,
+    calcular_cancelamento_da_reserva,
     calcular_expiracao,
     convidados_validos,
     horario_inicio_valido,
@@ -401,10 +401,7 @@ def aprovar_cancelamento(request):
     # Pedidos feitos antes desta regra existir não têm taxa gravada.
     # Nesse caso, calculamos agora.
     if reserva.taxa_cancelamento is None:
-        calculo = calcular_cancelamento(
-            reserva.data_reserva,
-            reserva.valor_total
-        )
+        calculo = calcular_cancelamento_da_reserva(reserva)
         reserva.taxa_cancelamento = calculo['taxa']
         reserva.valor_reembolso = calculo['reembolso']
 

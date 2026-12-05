@@ -105,7 +105,8 @@ Em uma reserva confirmada, clique em **Cancelar reserva**. Antes de confirmar, o
 ### Política de Cancelamento
 
 * Cancelamentos até **7 dias antes do evento**: cancelamento imediato, **sem taxa**, com devolução integral.
-* Cancelamentos com menos de **7 dias**: taxa de **20% do valor total**. O pedido fica aguardando a aprovação do administrador.
+* **Arrependimento:** nos **7 dias seguintes à contratação**, o cancelamento também é imediato, **sem taxa**, com devolução integral, mesmo com o evento perto (art. 49 do Código de Defesa do Consumidor).
+* Fora desses casos (menos de **7 dias** para o evento e mais de 7 dias da contratação): taxa de **20% do valor total**. O pedido fica aguardando a aprovação do administrador.
 
 A devolução é feita pelo Mercado Pago, no mesmo meio de pagamento. O prazo para aparecer na sua conta ou fatura depende do Mercado Pago e do seu banco.
 

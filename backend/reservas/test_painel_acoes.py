@@ -14,6 +14,7 @@ from historico.models import Registro
 from pagamentos.models import Pagamento
 from reservas.models import PedidoAlteracao, Reserva, StatusReserva
 from reservas.test_painel import BasePainel
+from reservas.apoio_testes import contratada_ha
 
 REEMBOLSO = {"order_id": "x", "status": "refunded", "status_detail": "refunded"}
 
@@ -68,6 +69,7 @@ class TesteCancelarPeloAdmin(BaseAcoes):
     def test_regra_do_prazo_cobra_a_taxa(self, reembolsar):
         reserva = self.criar_reserva(dias=3)  # menos de 7 dias: com taxa
         self.pagar(reserva, "900.00")
+        contratada_ha(reserva)
 
         simulado = self.acao(reserva, "cancelar", {
             "devolucao": "REGRA", "simular": True,

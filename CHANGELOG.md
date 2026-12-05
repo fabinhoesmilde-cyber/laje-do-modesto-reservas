@@ -20,6 +20,11 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 * Rascunhos sugeridos dos 4 documentos (`criar_rascunhos_documentos`), sem
   revisão jurídica, com pontos `[A CONFIRMAR]`; o sistema não publica texto
   com essa marca.
+* Cancelamento com direito de arrependimento (art. 49 do CDC): em até 7
+  dias da contratação é grátis e automático, qualquer que seja a data do
+  evento. A taxa de 20% só vale com menos de 7 dias para o evento e
+  depois dos 7 dias da contratação.
+* Reserva: cartão "Regras da Laje" na etapa de termos.
 * Reserva: cartões redesenhados, resumo final novo e preço da hora extra.
 * Página inicial com visual novo.
 * Documentação atualizada: regras RN-202, RN-203, RN-206, RN-207, RN-304,

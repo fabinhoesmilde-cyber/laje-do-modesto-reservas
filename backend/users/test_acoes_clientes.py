@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from clientes.models import Cliente
 from reservas.models import Reserva, StatusReserva
+from reservas.apoio_testes import contratada_ha
 
 SENHA = "Laje-Segura-2026!"
 
@@ -98,7 +99,7 @@ class TesteCancelarPelaConta(BaseAcoes):
         self.assertIsNotNone(reserva.cancelado_em)
 
     def test_fora_do_prazo_fica_aguardando_aprovacao_com_taxa(self):
-        reserva = self.criar(dias=3)
+        reserva = contratada_ha(self.criar(dias=3))
 
         resposta = self.cancelar(reserva)
 

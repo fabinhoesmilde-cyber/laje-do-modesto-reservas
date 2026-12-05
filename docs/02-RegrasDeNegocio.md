@@ -105,15 +105,14 @@ A confirmação do pagamento integral será suficiente para validar a reserva.
 Só reservas **confirmadas** e de **data futura** podem ser canceladas, e somente pelo próprio cliente logado.
 
 * **Até 7 dias antes do evento:** o cancelamento é automático, sem taxa, com reembolso integral do valor pago.
-* **Com menos de 7 dias:** é cobrada taxa de **20% do valor total** da reserva. O pedido fica em `CANCELAMENTO_SOLICITADO` e depende da aprovação do administrador.
+* **Arrependimento (art. 49 do CDC):** em até **7 dias da contratação**, o cancelamento também é automático, sem taxa e com reembolso integral, qualquer que seja a data do evento. A contratação é a data do primeiro pagamento (sem pagamento, a criação da reserva); o dia da contratação não conta e o 7º dia conta. Pagamentos de alteração não reabrem o prazo.
+* **Com menos de 7 dias para o evento e depois dos 7 dias da contratação:** é cobrada taxa de **20% do valor total** da reserva. O pedido fica em `CANCELAMENTO_SOLICITADO` e depende da aprovação do administrador.
 
 A taxa e o valor a devolver são calculados no momento do pedido e guardados na reserva. Antes de confirmar, o cliente vê esses valores.
 
 A devolução é feita pelo **Mercado Pago**, no mesmo meio de pagamento: na hora, no cancelamento sem taxa; na aprovação, no cancelamento com taxa. A parte que não foi paga pelo Mercado Pago (reserva criada pelo administrador, por exemplo) é devolvida **manualmente** pelo administrador, e o sistema a mostra em "Devoluções pendentes".
 
 O administrador também pode cancelar uma reserva, com devolução integral ou pela regra do prazo.
-
-> Pendente de decisão do proprietário: a taxa de 20% aplicada a uma reserva feita pela internet há menos de 7 dias pode contrariar o direito de arrependimento do art. 49 do Código de Defesa do Consumidor. Ver RN-600.
 
 ---
 
@@ -241,7 +240,7 @@ Quando uma versão nova é marcada como mudança relevante, o próximo pedido de
 
 ## RN-604 — Direitos do consumidor
 
-Nenhum documento ou aceite pode afastar direitos previstos em lei. Em especial, fica pendente de decisão do proprietário a compatibilização da taxa de cancelamento (RN-206) com o direito de arrependimento do art. 49 do CDC.
+Nenhum documento ou aceite pode afastar direitos previstos em lei. Em especial, o direito de arrependimento do art. 49 do CDC é aplicado no cancelamento (RN-206).
 
 ## RN-605 — Cookies e armazenamento
 

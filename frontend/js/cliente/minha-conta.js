@@ -145,7 +145,13 @@ function abrirCancelamento(cartao, reserva) {
     const previa = reserva.previa_cancelamento;
     const caixa = criar("div", null, "caixa-acao");
 
-    if (previa.dentro_do_prazo) {
+    if (previa.arrependimento) {
+        caixa.append(criar(
+            "p",
+            `Você está no prazo de arrependimento (até 7 dias da contratação): ` +
+            `cancelamento sem taxa. Valor a devolver: ${formatarReais(previa.reembolso)}.`
+        ));
+    } else if (previa.dentro_do_prazo) {
         caixa.append(criar(
             "p",
             `Cancelamento sem taxa. Valor a devolver: ${formatarReais(previa.reembolso)}.`
@@ -153,7 +159,8 @@ function abrirCancelamento(cartao, reserva) {
     } else {
         caixa.append(criar(
             "p",
-            `Faltam menos de 7 dias para o evento: será cobrada uma taxa de ` +
+            `Faltam menos de 7 dias para o evento e já passaram 7 dias da ` +
+            `contratação: será cobrada uma taxa de ` +
             `${formatarReais(previa.taxa)} e o valor a devolver é ` +
             `${formatarReais(previa.reembolso)}. O pedido depende de ` +
             `aprovação da Laje do Modesto.`

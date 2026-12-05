@@ -69,9 +69,7 @@ O locador se compromete a:
 
 Valem as regras das Condições e Regulamento de Reservas.
 
-O consumidor mantém o **direito de arrependimento** do art. 49 do Código de Defesa do Consumidor: na contratação feita fora do estabelecimento comercial, como pela internet, ele pode desistir em até 7 dias da contratação, com devolução imediata dos valores pagos.
-
-[A CONFIRMAR — DECISÃO NECESSÁRIA: hoje o sistema cobra 20% quando o cancelamento é feito a menos de 7 dias da data do evento, mesmo que a reserva tenha sido feita há menos de 7 dias. Isso pode contrariar o art. 49 do CDC. Decida como tratar esse caso, para o sistema ser ajustado antes de publicar.]
+O consumidor mantém o **direito de arrependimento** do art. 49 do Código de Defesa do Consumidor: na contratação feita fora do estabelecimento comercial, como pela internet, ele pode desistir em até 7 dias da contratação, com devolução imediata e integral dos valores pagos, qualquer que seja a data do evento.
 
 ## 9. Situações que impedem o evento
 

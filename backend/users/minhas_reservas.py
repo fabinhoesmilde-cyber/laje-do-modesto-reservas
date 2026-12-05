@@ -17,7 +17,7 @@ from documentos.aceites import (
 from reservas import alteracao
 from reservas.models import PedidoAlteracao, Reserva, ReservaAdicional
 from reservas.pagamento_reserva import chave_de_acompanhamento
-from reservas.regras import calcular_cancelamento
+from reservas.regras import calcular_cancelamento_da_reserva
 
 from .permissoes import IsCliente
 
@@ -32,12 +32,11 @@ def previa_do_cancelamento(reserva):
     Mostra ao cliente, antes de ele decidir, quanto pagaria de taxa e
     quanto receberia de volta se cancelasse agora.
     """
-    resultado = calcular_cancelamento(
-        reserva.data_reserva, reserva.valor_total
-    )
+    resultado = calcular_cancelamento_da_reserva(reserva)
 
     return {
         "dentro_do_prazo": resultado["dentro_do_prazo"],
+        "arrependimento": resultado["arrependimento"],
         "taxa": dinheiro(resultado["taxa"]),
         "reembolso": dinheiro(resultado["reembolso"]),
     }

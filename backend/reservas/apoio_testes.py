@@ -50,3 +50,23 @@ def postar_reserva(client, dados, content_type="application/json", **cabecalho):
         content_type=content_type,
         **cabecalho,
     )
+
+
+def contratada_ha(reserva, dias=30):
+    """
+    Faz a reserva parecer contratada há `dias` dias (criação e pagamentos),
+    para testar a taxa de cancelamento fora do prazo de arrependimento
+    (art. 49 do CDC: 7 dias da contratação).
+    """
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from pagamentos.models import Pagamento
+    from reservas.models import Reserva
+
+    antes = timezone.now() - timedelta(days=dias)
+    Reserva.objects.filter(pk=reserva.pk).update(criado_em=antes)
+    Pagamento.objects.filter(reserva=reserva).update(data_pagamento=antes)
+    reserva.refresh_from_db()
+    return reserva

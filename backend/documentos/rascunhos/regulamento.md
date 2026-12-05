@@ -54,14 +54,13 @@ Como a diferença é acertada:
 
 Você pode cancelar em "Minha conta" enquanto a reserva estiver confirmada e antes da data do evento.
 
+- **Direito de arrependimento (art. 49 do Código de Defesa do Consumidor):** em até **7 dias da contratação** (contados da confirmação do pagamento), o cancelamento é gratuito, com devolução integral e na hora pelo Mercado Pago, qualquer que seja a data do evento.
 - **Com 7 dias ou mais de antecedência** da data do evento: cancelamento gratuito. O valor pago é devolvido integralmente, na hora, pelo Mercado Pago.
-- **Com menos de 7 dias** de antecedência: fica retida uma taxa de **20% do valor total** da reserva, e o restante é devolvido. Nesse caso o cancelamento passa pela aprovação da Laje do Modesto antes da devolução.
+- **Com menos de 7 dias de antecedência e depois dos 7 dias da contratação:** fica retida uma taxa de **20% do valor total** da reserva, e o restante é devolvido. Nesse caso o cancelamento passa pela aprovação da Laje do Modesto antes da devolução.
 
 O site mostra a taxa e o valor a devolver antes de você confirmar o cancelamento.
 
-**Direito de arrependimento:** este regulamento não afasta o direito previsto no art. 49 do Código de Defesa do Consumidor. Na contratação pela internet, o consumidor pode desistir em até 7 dias da contratação, com devolução imediata e integral dos valores pagos.
-
-[A CONFIRMAR — DECISÃO NECESSÁRIA: a regra de 20% acima, aplicada a uma reserva feita há menos de 7 dias, pode contrariar o art. 49 do CDC. Defina a regra, por exemplo isenção da taxa quando o cancelamento for feito em até 7 dias da contratação, para que o sistema seja ajustado antes de publicar. A taxa também precisa ser proporcional, sem desvantagem exagerada ao consumidor (art. 51, IV, do CDC).]
+[A CONFIRMAR: a taxa de 20% precisa ser proporcional ao prejuízo de liberar a data em cima da hora, sem desvantagem exagerada ao consumidor (art. 51, IV, do CDC). Confirme o percentual.]
 
 ## 7. Cancelamento ou mudança pela Laje do Modesto
 

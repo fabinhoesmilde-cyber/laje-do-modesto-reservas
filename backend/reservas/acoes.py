@@ -11,7 +11,7 @@ from django.utils import timezone
 from pagamentos import mercadopago, reembolso
 
 from .models import StatusReserva
-from .regras import calcular_cancelamento
+from .regras import calcular_cancelamento_da_reserva
 
 
 class ErroDeRegra(Exception):
@@ -94,10 +94,7 @@ def cancelar_reserva(reserva, usuario=None):
             'Não é possível cancelar uma reserva de data passada.'
         )
 
-    calculo = calcular_cancelamento(
-        reserva.data_reserva,
-        reserva.valor_total
-    )
+    calculo = calcular_cancelamento_da_reserva(reserva)
 
     # Dentro do prazo grátis o cancelamento é automático.
     # Fora do prazo (com taxa), o administrador ainda precisa aprovar.
@@ -142,8 +139,12 @@ def cancelar_reserva(reserva, usuario=None):
     if calculo['dentro_do_prazo']:
         registrar(
             Registro.RESERVA_CANCELADA,
-            "Reserva cancelada pelo cliente, dentro do prazo, sem taxa. "
-            + texto_da_devolucao(devolucao),
+            "Reserva cancelada pelo cliente, "
+            + (
+                "no prazo de arrependimento (até 7 dias da contratação, art. 49 do CDC), "
+                if calculo['arrependimento'] else "dentro do prazo, "
+            )
+            + "sem taxa. " + texto_da_devolucao(devolucao),
             reserva=reserva, usuario=usuario,
         )
     else:
@@ -160,7 +161,8 @@ def cancelar_reserva(reserva, usuario=None):
     else:
         mensagem = (
             'Solicitação de cancelamento enviada. '
-            'Como faltam menos de 7 dias para o evento, '
+            'Como faltam menos de 7 dias para o evento e já passou o prazo '
+            'de arrependimento (7 dias da contratação), '
             'será cobrada uma taxa e o pedido aguarda aprovação.'
         )
 
