@@ -3,9 +3,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.db.models import F, Prefetch
 from config.permissions import IsAdminUser
-
-
-
+from documentos.aceites import AceiteInvalido, conferir_aceites, registrar_aceites
 
 from rest_framework import viewsets, status
 from rest_framework.decorators import action, api_view
@@ -606,6 +604,19 @@ def criar_reserva(request):
             status=status.HTTP_401_UNAUTHORIZED
         )
 
+    # Aceite dos termos: sem ele (ou com versão desatualizada) não há reserva.
+    try:
+        aceites_da_reserva = conferir_aceites(dados.get("aceites"))
+    except AceiteInvalido as erro:
+        return Response(
+            {
+                "erro": erro.mensagem,
+                "aceites_faltando": erro.faltando,
+                "aceites_desatualizados": erro.desatualizados,
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
     try:
         # 1. Validar os dados básicos
         campos_obrigatorios = ["data", "hora_inicio"]
@@ -841,6 +852,11 @@ def criar_reserva(request):
             horas_extras=horas_extras,
             quantidade_convidados=convidados,
             expira_em=calcular_expiracao() if exige_pagamento else None
+        )
+
+        # 8.1 Prova do aceite: versão, data, IP e navegador, ligados à reserva.
+        registrar_aceites(
+            aceites_da_reserva, cliente=cliente, reserva=reserva, request=request
         )
 
         # 9. Atualizar o contador do cupom com segurança.

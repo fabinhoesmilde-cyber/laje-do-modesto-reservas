@@ -9,6 +9,11 @@ from rest_framework.decorators import (
 from rest_framework.response import Response
 
 from clientes.models import Cliente
+from documentos.aceites import (
+    aceites_da_reserva,
+    pendentes_de_novo_aceite,
+    resumo_do_documento,
+)
 from reservas import alteracao
 from reservas.models import PedidoAlteracao, Reserva, ReservaAdicional
 from reservas.pagamento_reserva import chave_de_acompanhamento
@@ -128,6 +133,13 @@ def dados_da_reserva(reserva, detalhado=False):
                 for item in ReservaAdicional.objects.filter(
                     reserva=reserva
                 ).select_related("adicional")
+            ],
+            # Documentos aceitos nesta reserva e os que precisam de novo
+            # aceite antes de um pedido de alteração.
+            "aceites": aceites_da_reserva(reserva),
+            "novo_aceite": [
+                resumo_do_documento(documento, natureza)
+                for documento, natureza in pendentes_de_novo_aceite(reserva.cliente)
             ],
         })
 

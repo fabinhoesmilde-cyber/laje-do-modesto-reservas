@@ -148,3 +148,55 @@ def pendentes_de_novo_aceite(cliente):
         if relevante:
             pendentes.append((documento, natureza))
     return pendentes
+
+
+def conferir_novo_aceite(cliente, enviados):
+    """
+    No pedido de alteração: se algum documento mudou de forma relevante
+    desde o último aceite do cliente, ele precisa aceitar a versão nova.
+    Devolve [(documento, natureza)] para registrar (vazio se nada mudou).
+    """
+    pendentes = pendentes_de_novo_aceite(cliente)
+    if not pendentes:
+        return []
+    if not isinstance(enviados, dict):
+        enviados = {}
+
+    faltando = [
+        documento.tipo
+        for documento, _ in pendentes
+        if _versao(enviados.get(documento.tipo)) != documento.versao
+    ]
+    if faltando:
+        raise AceiteInvalido(
+            "Um ou mais documentos foram atualizados desde a sua reserva. "
+            "Leia a versão atual e aceite para continuar.",
+            faltando=faltando,
+        )
+    return pendentes
+
+
+def resumo_do_documento(documento, natureza):
+    return {
+        "tipo": documento.tipo,
+        "nome": documento.get_tipo_display(),
+        "titulo": documento.titulo,
+        "versao": documento.versao,
+        "natureza": natureza,
+        "resumo_alteracoes": documento.resumo_alteracoes,
+    }
+
+
+def aceites_da_reserva(reserva):
+    """Para o cliente ver em Minha conta o que aceitou nesta reserva."""
+    return [
+        {
+            "documento": aceite.documento.get_tipo_display(),
+            "tipo": aceite.documento.tipo,
+            "versao": aceite.documento.versao,
+            "natureza": aceite.natureza,
+            "origem": aceite.get_origem_display(),
+            "aceito_em": aceite.aceito_em,
+        }
+        for aceite in reserva.aceites.select_related("documento").order_by("aceito_em", "id")
+    ]

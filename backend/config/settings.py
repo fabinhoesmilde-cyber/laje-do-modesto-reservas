@@ -267,6 +267,12 @@ ATRAS_DE_PROXY = config('ATRAS_DE_PROXY', default=False, cast=bool)
 if ATRAS_DE_PROXY:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
+# Limite de tentativas por IP: sem proxy, vale o IP da conexão; atrás do
+# proxy, o último endereço do X-Forwarded-For (o que o nosso proxy pôs).
+# Sem isso o DRF usaria o cabeçalho inteiro, que o visitante pode forjar
+# para escapar do limite.
+REST_FRAMEWORK['NUM_PROXIES'] = 1 if ATRAS_DE_PROXY else 0
+
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
 X_FRAME_OPTIONS = 'DENY'

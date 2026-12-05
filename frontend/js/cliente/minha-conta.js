@@ -113,6 +113,9 @@ function montarCartao(reserva) {
         ));
     }
 
+    // Documentos aceitos nesta reserva (aceites-cliente.js)
+    cartao.append(detalhesDosAceites(reserva));
+
     if (reserva.pode_cancelar || reserva.pode_alterar) {
         const acoes = criar("div", null, "acoes-reserva");
 

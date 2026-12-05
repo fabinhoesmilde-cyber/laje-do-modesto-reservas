@@ -399,6 +399,9 @@ async function abrirAlteracao(cartao, reserva) {
     const resumo = criar("div", null, "resumo-alteracao");
     resumo.append(criar("p", "Escolha o que quer mudar."));
 
+    // Documentos atualizados desde a reserva (aceites-cliente.js)
+    const novoAceite = blocoNovoAceite(dados.novo_aceite);
+
     const aviso = criar("p", null, "msg");
     const acoes = criar("div", null, "acoes-reserva");
 
@@ -411,7 +414,7 @@ async function abrirAlteracao(cartao, reserva) {
     voltar.addEventListener("click", () => caixa.remove());
 
     acoes.append(enviar, voltar);
-    form.append(resumo, aviso, acoes);
+    form.append(resumo, novoAceite.elemento, aviso, acoes);
     caixa.append(form);
 
     function corpoDoPedido() {
@@ -419,7 +422,8 @@ async function abrirAlteracao(cartao, reserva) {
             nova_data: estado.data,
             novo_horario_inicio: estado.horario,
             horas_extras: estado.horas,
-            adicionais: [...estado.adicionais]
+            adicionais: [...estado.adicionais],
+            aceites: novoAceite.aceites()
         };
     }
 
@@ -498,6 +502,11 @@ async function abrirAlteracao(cartao, reserva) {
 
         if (!previaAtual) return;
 
+        if (!novoAceite.completo()) {
+            mostrarMensagem(aviso, "Marque o aceite dos documentos atualizados para enviar.", "erro");
+            return;
+        }
+
         enviar.disabled = true;
         mostrarMensagem(aviso, "Enviando...", "");
 
@@ -508,6 +517,10 @@ async function abrirAlteracao(cartao, reserva) {
 
         if (!resultado.ok) {
             enviar.disabled = false;
+            // Um documento mudou enquanto o formulário estava aberto.
+            if (Array.isArray(resultado.dados.novo_aceite)) {
+                novoAceite.desenhar(resultado.dados.novo_aceite);
+            }
             mostrarMensagem(
                 aviso,
                 resultado.dados.erro || "Não foi possível enviar o pedido.",
