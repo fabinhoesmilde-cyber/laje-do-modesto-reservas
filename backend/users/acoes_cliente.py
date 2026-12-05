@@ -1,6 +1,6 @@
 from django.db import transaction
 from rest_framework import status
-from rest_framework.authentication import TokenAuthentication
+from config.autenticacao import TokenComValidade
 from rest_framework.decorators import (
     api_view,
     authentication_classes,
@@ -37,7 +37,7 @@ def nao_encontrada():
 
 
 @api_view(["POST"])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsCliente])
 @transaction.atomic
 def cancelar_minha_reserva(request, codigo):
@@ -56,7 +56,7 @@ def cancelar_minha_reserva(request, codigo):
 
 
 @api_view(["POST"])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsCliente])
 @transaction.atomic
 def alterar_minha_reserva(request, codigo):
@@ -84,7 +84,7 @@ def alterar_minha_reserva(request, codigo):
 
 
 @api_view(["POST"])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsCliente])
 @transaction.atomic
 def previa_da_alteracao(request, codigo):

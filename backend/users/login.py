@@ -1,6 +1,6 @@
 from django.contrib.auth import authenticate
 from rest_framework import status
-from rest_framework.authentication import TokenAuthentication
+from config.autenticacao import TokenComValidade, token_valido
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import (
     api_view,
@@ -69,13 +69,15 @@ def login_cliente(request):
     if cliente is None:
         return erro(MENSAGEM_LOGIN_INVALIDO, status.HTTP_401_UNAUTHORIZED)
 
-    token, _ = Token.objects.get_or_create(user=usuario)
+    # Reaproveita o token ainda válido (outros aparelhos continuam
+    # logados); vencido, gera outro.
+    token = token_valido(usuario)
 
     return Response({"token": token.key, "cliente": dados_do_cliente(cliente)})
 
 
 @api_view(["POST"])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsCliente])
 def logout_cliente(request):
     # Apaga o token: o acesso deste login deixa de valer
@@ -85,7 +87,7 @@ def logout_cliente(request):
 
 
 @api_view(["GET", "PATCH"])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsCliente])
 def meus_dados(request):
     cliente = Cliente.objects.get(user=request.user)

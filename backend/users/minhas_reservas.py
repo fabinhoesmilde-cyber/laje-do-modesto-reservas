@@ -1,6 +1,6 @@
 from django.utils import timezone
 from rest_framework import status
-from rest_framework.authentication import TokenAuthentication
+from config.autenticacao import TokenComValidade
 from rest_framework.decorators import (
     api_view,
     authentication_classes,
@@ -118,7 +118,7 @@ def dados_da_reserva(reserva, detalhado=False):
 
 
 @api_view(["GET"])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsCliente])
 def minhas_reservas(request):
     cliente = Cliente.objects.get(user=request.user)
@@ -131,7 +131,7 @@ def minhas_reservas(request):
 
 
 @api_view(["GET"])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsCliente])
 def detalhe_reserva(request, codigo):
     cliente = Cliente.objects.get(user=request.user)

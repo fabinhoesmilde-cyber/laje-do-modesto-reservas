@@ -13,7 +13,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework import status
-from rest_framework.authentication import TokenAuthentication
+from config.autenticacao import TokenComValidade
 from rest_framework.decorators import (
     api_view,
     authentication_classes,
@@ -93,7 +93,7 @@ def _periodo_invalido():
 # --------------------------------------------------------------------------
 
 @api_view(["GET"])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsAdminUser])
 def pagamentos(request):
     periodo = _periodo(request)
@@ -168,7 +168,7 @@ def pagamentos(request):
 # --------------------------------------------------------------------------
 
 @api_view(["GET"])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsAdminUser])
 def relatorio(request):
     """Números das reservas com data de evento dentro do período."""
@@ -388,7 +388,7 @@ def _ler_reserva(dados):
 
 
 @api_view(["POST"])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsAdminUser])
 @transaction.atomic
 def nova_reserva(request):

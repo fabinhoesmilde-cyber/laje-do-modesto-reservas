@@ -24,10 +24,27 @@ const API_URL = "http://127.0.0.1:8000/api";
 const adminToken = localStorage.getItem("adminToken");
 const adminUsername = localStorage.getItem("adminUsername");
 
+function sairPorSessaoVencida() {
+    localStorage.removeItem("adminToken");
+    localStorage.removeItem("adminUsername");
+    alert("Sua sessão expirou. Entre novamente.");
+    window.location.href = "admin-login.html";
+}
+
 async function fetchAdmin(url, options = {}) {
     const headers = new Headers(options.headers || {});
     headers.set("Authorization", `Token ${adminToken || ""}`);
-    return window.fetch(url, { ...options, headers });
+    const resposta = await window.fetch(url, { ...options, headers });
+
+    // Login vencido (12 horas) ou encerrado: volta para a tela de entrar.
+    if (resposta.status === 401) {
+        sairPorSessaoVencida();
+        // Não devolve nada: a página já está indo para o login e assim
+        // nenhuma tela mostra um segundo aviso de erro.
+        return new Promise(() => {});
+    }
+
+    return resposta;
 }
 
 if (!adminToken) {
@@ -37,7 +54,7 @@ if (!adminToken) {
 const usuarioLogado = document.getElementById("usuarioLogado");
 
 if (usuarioLogado) {
-    usuarioLogado.textContent = `Bem-vindo, ${adminUsername}`;
+    usuarioLogado.textContent = adminUsername ? `Bem-vindo, ${adminUsername}` : "";
 }
 
 const campoBuscaReserva = document.getElementById("campoBuscaReserva");
@@ -220,7 +237,17 @@ document.addEventListener("keydown", function (event) {
 
 });
 
-function logoutAdmin() {
+async function logoutAdmin() {
+
+    // Invalida o token no servidor; mesmo se falhar, sai deste navegador.
+    try {
+        await window.fetch(`${API_URL}/admin-logout/`, {
+            method: "POST",
+            headers: { "Authorization": `Token ${adminToken || ""}` }
+        });
+    } catch (erro) {
+        // sem conexão: o token vence sozinho em até 12 horas
+    }
 
     localStorage.removeItem("adminToken");
     localStorage.removeItem("adminUsername");

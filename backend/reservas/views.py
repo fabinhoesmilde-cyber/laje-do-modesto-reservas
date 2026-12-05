@@ -17,7 +17,7 @@ from rest_framework.decorators import (
     throttle_classes,
 )
 from rest_framework.permissions import AllowAny, IsAuthenticated
-from rest_framework.authentication import TokenAuthentication
+from config.autenticacao import TokenComValidade
 from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle
 
 from datetime import datetime, timedelta
@@ -88,14 +88,14 @@ class CriarReservaThrottle(SimpleRateThrottle):
 class StatusReservaViewSet(viewsets.ModelViewSet):
     queryset = StatusReserva.objects.all()
     serializer_class = StatusReservaSerializer
-    authentication_classes = [TokenAuthentication]
+    authentication_classes = [TokenComValidade]
     permission_classes = [IsAdminUser]
 
 
 class ReservaViewSet(viewsets.ModelViewSet):
     queryset = Reserva.objects.all()
     serializer_class = ReservaSerializer
-    authentication_classes = [TokenAuthentication]
+    authentication_classes = [TokenComValidade]
     permission_classes = [IsAdminUser]
 
 class ConsultaReservaThrottle(AnonRateThrottle):
@@ -157,7 +157,7 @@ def consultar_reserva(request):
 
 
 @api_view(['POST'])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsAdminUser])
 @transaction.atomic
 def aprovar_alteracao(request):
@@ -276,7 +276,7 @@ def aprovar_alteracao(request):
     })
 
 @api_view(['POST'])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsAdminUser])
 @transaction.atomic
 def rejeitar_alteracao(request):
@@ -354,7 +354,7 @@ def rejeitar_alteracao(request):
     })
 
 @api_view(['POST'])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsAdminUser])
 @transaction.atomic
 def aprovar_cancelamento(request):
@@ -434,7 +434,7 @@ def aprovar_cancelamento(request):
     })
 
 @api_view(['POST'])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([IsAdminUser])
 def rejeitar_cancelamento(request):
     codigo_reserva = request.data.get('codigo_reserva')
@@ -488,7 +488,16 @@ def rejeitar_cancelamento(request):
     })
 
 
+class ValidarCupomThrottle(AnonRateThrottle):
+    """Sem limite, daria para descobrir cupons testando códigos."""
+    scope = 'validar_cupom'
+    rate = '30/hour'
+
+
 @api_view(['POST'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([ValidarCupomThrottle])
 def validar_cupom(request):
     codigo_cupom = request.data.get("cupom_codigo")
     subtotal_recebido = request.data.get("subtotal")
@@ -545,7 +554,7 @@ def validar_cupom(request):
 
 
 @api_view(['POST'])
-@authentication_classes([TokenAuthentication])
+@authentication_classes([TokenComValidade])
 @permission_classes([AllowAny])
 @throttle_classes([CriarReservaThrottle])
 @transaction.atomic

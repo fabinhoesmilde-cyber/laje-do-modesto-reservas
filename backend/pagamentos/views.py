@@ -2,7 +2,7 @@ import logging
 
 from django.conf import settings
 from rest_framework import status, viewsets
-from rest_framework.authentication import TokenAuthentication
+from config.autenticacao import TokenComValidade
 from rest_framework.decorators import (
     api_view,
     authentication_classes,
@@ -25,7 +25,7 @@ class PagamentoViewSet(viewsets.ModelViewSet):
     queryset = Pagamento.objects.all()
     serializer_class = PagamentoSerializer
 
-    authentication_classes = [TokenAuthentication]
+    authentication_classes = [TokenComValidade]
     permission_classes = [IsAdminUser]
 
 

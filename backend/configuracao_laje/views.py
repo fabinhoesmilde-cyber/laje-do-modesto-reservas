@@ -1,7 +1,7 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.authentication import TokenAuthentication
+from config.autenticacao import TokenComValidade
 
 from config.permissions import IsAdminOrReadOnly
 
@@ -11,7 +11,7 @@ from .serializers import ConfiguracaoReservaSerializer
 
 class ConfiguracaoReservaView(APIView):
 
-    authentication_classes = [TokenAuthentication]
+    authentication_classes = [TokenComValidade]
     permission_classes = [IsAdminOrReadOnly]
 
     def get(self, request):

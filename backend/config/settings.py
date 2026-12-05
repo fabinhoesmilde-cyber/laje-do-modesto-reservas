@@ -182,6 +182,13 @@ FRONTEND_URL = config('FRONTEND_URL', default='http://127.0.0.1:5500')
 
 # Limite de tentativas nos endpoints públicos
 REST_FRAMEWORK = {
+    # Fechado por padrão: rota pública precisa dizer AllowAny de propósito.
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'config.autenticacao.TokenComValidade',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
     'DEFAULT_THROTTLE_RATES': {
         'cadastro': '10/hour',
         'admin_login': '10/hour',
@@ -191,6 +198,10 @@ REST_FRAMEWORK = {
 
 # Mercado Pago (Checkout Pro via Orders API)
 # O Access Token fica SOMENTE no .env, nunca no código nem no GitHub.
+# Validade do login (token). Vencido, a pessoa precisa entrar de novo.
+TOKEN_VALIDADE_ADMIN_HORAS = config('TOKEN_VALIDADE_ADMIN_HORAS', default=12, cast=int)
+TOKEN_VALIDADE_CLIENTE_DIAS = config('TOKEN_VALIDADE_CLIENTE_DIAS', default=7, cast=int)
+
 MERCADOPAGO_ACCESS_TOKEN = config('MERCADOPAGO_ACCESS_TOKEN', default='')
 MERCADOPAGO_API_URL = config(
     'MERCADOPAGO_API_URL', default='https://api.mercadopago.com'

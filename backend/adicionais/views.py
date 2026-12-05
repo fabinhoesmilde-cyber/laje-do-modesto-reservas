@@ -1,6 +1,6 @@
 
 from rest_framework import viewsets
-from rest_framework.authentication import TokenAuthentication
+from config.autenticacao import TokenComValidade
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 from config.permissions import IsAdminUser
@@ -20,7 +20,7 @@ class AdicionalPermission(BasePermission):
 
 class AdicionalViewSet(viewsets.ModelViewSet):
     serializer_class = AdicionalSerializer
-    authentication_classes = [TokenAuthentication]
+    authentication_classes = [TokenComValidade]
     permission_classes = [AdicionalPermission]
 
     def get_queryset(self):

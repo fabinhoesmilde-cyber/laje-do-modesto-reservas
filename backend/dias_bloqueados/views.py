@@ -1,5 +1,5 @@
 from rest_framework import viewsets
-from rest_framework.authentication import TokenAuthentication
+from config.autenticacao import TokenComValidade
 
 from config.permissions import IsAdminOrReadOnly
 
@@ -12,5 +12,5 @@ class DiaBloqueadoViewSet(viewsets.ModelViewSet):
     queryset = DiaBloqueado.objects.all().order_by("data")
     serializer_class = DiaBloqueadoSerializer
 
-    authentication_classes = [TokenAuthentication]
+    authentication_classes = [TokenComValidade]
     permission_classes = [IsAdminOrReadOnly]
