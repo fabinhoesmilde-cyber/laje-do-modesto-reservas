@@ -328,5 +328,9 @@ class TesteApi(Base):
         self.assertEqual(dados["total"], 1)
         self.assertEqual(dados["aceites"][0]["natureza"], "CIENCIA")
 
+        dados = self.client.get(f"/api/painel/aceites/?documento={docs['locacao'].pk}", **self.cab).json()
+        self.assertEqual(dados["total"], 1)
+        self.assertEqual(dados["aceites"][0]["documento_tipo"], "locacao")
+
     def test_aceites_so_para_admin(self):
         self.assertIn(self.client.get("/api/painel/aceites/").status_code, (401, 403))

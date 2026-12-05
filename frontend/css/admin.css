@@ -3474,3 +3474,143 @@ i.cfg-titulo-icone {
     .painel-reserva { padding: 16px; border-radius: 14px; }
     .info-reserva { grid-template-columns: 1fr; gap: 6px; margin: 14px 0; }
 }
+
+/* =====================================================
+   DOCUMENTOS E TERMOS (admin-documentos.js)
+===================================================== */
+
+.doc-aviso-juridico {
+    margin: 4px 0 16px;
+    padding: 12px 14px;
+    border: 1px solid #fcd34d;
+    border-left: 5px solid #f59e0b;
+    border-radius: 12px;
+    background: #fffbeb;
+    color: #78350f;
+}
+
+.doc-aviso-juridico p { margin: 4px 0 0; font-size: 14px; }
+
+.doc-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.doc-cartao {
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.doc-cartao-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.doc-cartao-topo h3 { margin: 0 0 2px; font-size: 16px; color: #111827; }
+.doc-uso { font-size: 13px; color: #6b7280; }
+
+.doc-selo {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.doc-selo-vigente { background: #dcfce7; color: #166534; }
+.doc-selo-ausente { background: #f1f5f9; color: #475569; }
+
+.doc-versao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.doc-versao > div:first-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.doc-versao span { font-size: 13px; color: #6b7280; }
+.doc-versao-rascunho { border-style: dashed; border-color: #93c5fd; background: #eff6ff; }
+
+.doc-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.doc-botoes-novo { margin-top: 10px; }
+
+.doc-anteriores { margin-top: 10px; }
+.doc-anteriores summary { cursor: pointer; font-weight: 600; color: #334155; font-size: 14px; }
+
+.doc-form { max-width: none; }
+
+.doc-texto {
+    min-height: 320px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.doc-ajuda { font-size: 13px; color: #475569; }
+.doc-ajuda summary { cursor: pointer; }
+.doc-ajuda ul { margin: 6px 0 0; padding-left: 20px; }
+.doc-situacao { margin: 4px 0 0; }
+
+.doc-aceites {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.doc-aceite {
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.doc-aceite-linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.doc-aceite-linha > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.doc-aceite-linha span { font-size: 13px; color: #6b7280; }
+
+.doc-prova { margin-top: 6px; font-size: 13px; }
+.doc-prova summary { cursor: pointer; color: #2563eb; }
+
+.doc-prova dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 12px;
+    margin: 8px 0 0;
+}
+
+.doc-prova dt { color: #6b7280; }
+.doc-prova dd { margin: 0; color: #111827; overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+    .doc-cartao-topo { flex-direction: column; }
+    .doc-versao .doc-botoes { width: 100%; }
+    .doc-versao .doc-botoes .btn-painel { flex: 1 1 0; justify-content: center; }
+    .doc-prova dl { grid-template-columns: 1fr; }
+    .doc-prova dt { margin-top: 4px; }
+}

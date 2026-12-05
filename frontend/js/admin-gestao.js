@@ -389,6 +389,9 @@ async function abrirFichaCliente(id) {
         [{ titulo: "Data" }, { titulo: "Reserva" }, { titulo: "Forma" }, { titulo: "Situação" }, { titulo: "Pago", numero: true }, { titulo: "Devolvido", numero: true }],
         f.pagamentos.map((p) => [new Date(p.data).toLocaleDateString("pt-BR"), p.codigo_reserva, NOMES_PAGAMENTO[p.forma] || p.forma, NOMES_PAGAMENTO[p.status] || p.status, reaisx(p.valor_pago), reaisx(p.valor_reembolsado)]),
         "Nenhum pagamento.");
+
+    // Documentos aceitos (admin-documentos.js)
+    if (typeof blocoAceitesDoCliente === "function") blocoAceitesDoCliente(area, id);
 }
 
 // ---------- histórico geral ----------

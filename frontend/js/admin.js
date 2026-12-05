@@ -434,7 +434,8 @@ window.onclick = function (event) {
 
 document.addEventListener("keydown", function (event) {
 
-    if (event.key === "Escape") {
+    // Com o documento aberto por cima, o Esc fecha só o documento.
+    if (event.key === "Escape" && !document.body.classList.contains("doc-leitura-aberta")) {
 
         modal.style.display = "none";
 

@@ -166,16 +166,28 @@ const documentosLeitura = (() => {
         focoAnterior?.focus?.();
     }
 
-    async function abrir(tipo, versao) {
+    function prepararJanela(titulo) {
         janela = janela || criarJanela();
         focoAnterior = document.activeElement;
 
-        janela.titulo.textContent = "Carregando…";
+        janela.titulo.textContent = titulo;
         janela.info.textContent = "";
         janela.corpo.replaceChildren();
         janela.fundo.hidden = false;
         document.body.classList.add("doc-leitura-aberta");
         janela.ok.focus();
+    }
+
+    // Texto que ainda não está publicado (prévia do rascunho no painel).
+    function mostrar({ titulo, info, conteudo }) {
+        prepararJanela(titulo || "(sem título)");
+        janela.info.textContent = info || "";
+        montarTexto(conteudo, janela.corpo);
+        janela.corpo.scrollTop = 0;
+    }
+
+    async function abrir(tipo, versao) {
+        prepararJanela("Carregando…");
 
         try {
             const doc = await documento(tipo, versao);
@@ -192,6 +204,6 @@ const documentosLeitura = (() => {
         }
     }
 
-    return { vigentes, documento, abrir, fechar: fecharLeitura, montarTexto, dataBr };
+    return { vigentes, documento, abrir, mostrar, fechar: fecharLeitura, montarTexto, dataBr };
 
 })();

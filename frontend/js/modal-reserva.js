@@ -22,6 +22,7 @@ function abrirReserva(codigoReserva) {
     box=section(grid,'🏷 Cupom');field(box,'',reserva.cupom_codigo||'Nenhum cupom aplicado');box=section(grid,'📌 Status da Reserva');field(box,'',reserva.status_nome);
     box=section(grid,'💳 Pagamentos',true);if(reserva.pagamentos?.length){reserva.pagamentos.forEach(pg=>{const item=el('div','item-adicional',undefined,box),left=el('div','',undefined,item);el('strong','',`${pg.forma} — ${pg.status}`,left);el('p','',`${pg.data?new Date(pg.data).toLocaleString('pt-BR'):''}${Number(pg.valor_reembolsado)>0?` · devolvido R$ ${pg.valor_reembolsado}`:''}`,left);const right=el('div','',undefined,item);el('strong','',`R$ ${pg.valor_pago}`,right);});}else el('div','sem-adicionais','Nenhum pagamento online registrado.',box);
     box=section(grid,'📝 Observações',true);field(box,'',reserva.observacao||'Nenhuma observação cadastrada.');
+    box=section(grid,'📄 Documentos aceitos',true);if(typeof carregarAceitesDaReserva==='function')carregarAceitesDaReserva(reserva.codigo_reserva,box);
     box=section(grid,'🕘 Histórico',true);carregarHistorico(reserva.id,box);
     if(typeof window.acoesDaReservaNoModal==='function') window.acoesDaReservaNoModal(reserva,conteudo);
     modal.style.display='flex';
