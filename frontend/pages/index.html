@@ -3,95 +3,176 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Laje do Modesto</title>
+  <title>Laje do Modesto - Espaço para eventos</title>
+  <meta name="description" content="Laje do Modesto: espaço para aniversários, confraternizações e encontros, com vista panorâmica. Veja as datas livres e reserve online.">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/aviso-cookies.css">
+  <link rel="stylesheet" href="../css/home.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css" integrity="sha512-5Hs3dF2AEPkpNAR7UiOHba+lRSJNeM2ECkwxUIxC1Q/FLycGTbNapWXB4tP889k5T5Ju8fs4b1P5z/iB4nMfSQ==" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
-<body>
+<body class="home">
 
-  <header class="topo">
-    <h2>Laje do Modesto</h2>
-    <button class="topo-menu-btn" id="topoMenuBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="topoNav">☰</button>
-    <nav id="topoNav">
-      <a href="minha-conta.html">Minha conta</a>
-      <a href="consultar-reserva.html">Consultar reserva</a>
-      <a href="#sobre">Sobre</a>
+  <header class="home-topo" id="homeTopo">
+    <a href="index.html" class="home-marca">Laje do Modesto</a>
+    <button class="home-menu-btn" id="topoMenuBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="topoNav">
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+    <nav id="topoNav" class="home-nav" aria-label="Menu principal">
+      <a href="#sobre">O espaço</a>
       <a href="#galeria">Fotos</a>
-      <a href="reservas.html">Reservar</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="minha-conta.html">Minha conta</a>
+      <a href="reservas.html" class="home-nav-cta">Reservar</a>
     </nav>
   </header>
 
-  <section class="hero-home">
-    <div class="hero-content">
-      <h1>Laje do Modesto</h1>
-      <p>Vista privilegiada, ambiente exclusivo e a melhor experiência para o seu evento.</p>
-      <a href="reservas.html" class="btn-principal">Reservar agora</a>
+  <main>
+
+    <section class="home-hero">
+      <div class="home-hero-conteudo">
+        <span class="home-selo">Espaço para eventos</span>
+        <h1>Laje do Modesto</h1>
+        <p>Vista privilegiada, ambiente exclusivo e a melhor experiência para o seu evento.</p>
+        <div class="home-hero-botoes">
+          <a href="reservas.html" class="home-btn home-btn-primario">
+            <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Ver datas livres
+          </a>
+          <a href="#galeria" class="home-btn home-btn-vidro">Conhecer o espaço</a>
+        </div>
+      </div>
+
+      <ul class="home-destaques" aria-label="Destaques">
+        <li><i class="fa-solid fa-users" aria-hidden="true"></i><span><strong>Até 100</strong> convidados</span></li>
+        <li><i class="fa-regular fa-clock" aria-hidden="true"></i><span><strong id="homeHoras">8 horas</strong> de festa</span></li>
+        <li><i class="fa-solid fa-credit-card" aria-hidden="true"></i><span><strong>Reserva</strong> e pagamento online</span></li>
+        <li id="homePrecoItem" hidden><i class="fa-solid fa-tag" aria-hidden="true"></i><span>A partir de <strong id="homePreco"></strong></span></li>
+      </ul>
+    </section>
+
+    <section id="sobre" class="home-secao home-sobre">
+      <div class="home-sobre-texto">
+        <span class="home-sobretitulo">O espaço</span>
+        <h2>Um espaço feito para momentos especiais</h2>
+        <p>
+          A Laje do Modesto é o lugar ideal para aniversários, confraternizações,
+          eventos entre amigos, transmissões de jogos e encontros especiais.
+        </p>
+        <ul class="home-ocasioes" aria-label="Ocasiões">
+          <li>Aniversários</li>
+          <li>Confraternizações</li>
+          <li>Encontros entre amigos</li>
+          <li>Transmissões de jogos</li>
+        </ul>
+      </div>
+
+      <div class="home-diferenciais">
+        <article class="home-cartao">
+          <span class="home-icone"><i class="fa-solid fa-city" aria-hidden="true"></i></span>
+          <h3>Vista panorâmica</h3>
+          <p>Um cenário que deixa qualquer encontro mais bonito.</p>
+        </article>
+        <article class="home-cartao">
+          <span class="home-icone"><i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i></span>
+          <h3>Ambiente para eventos</h3>
+          <p>Espaço exclusivo para você e seus convidados.</p>
+        </article>
+        <article class="home-cartao">
+          <span class="home-icone"><i class="fa-regular fa-lightbulb" aria-hidden="true"></i></span>
+          <h3>Iluminação decorativa</h3>
+          <p>Deixa o ambiente bonito também à noite.</p>
+        </article>
+        <article class="home-cartao">
+          <span class="home-icone"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span>
+          <h3>Reserva online</h3>
+          <p>Veja os dias livres e garanta a data pelo site.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="galeria" class="home-secao home-galeria">
+      <div class="home-cabecalho">
+        <span class="home-sobretitulo">Fotos</span>
+        <h2>Conheça o espaço</h2>
+      </div>
+      <div class="home-grade-fotos">
+        <figure class="home-foto home-foto-grande">
+          <img src="../assets/img/galeria1.jpg" alt="Área de eventos da Laje do Modesto" loading="lazy">
+        </figure>
+        <figure class="home-foto">
+          <img src="../assets/img/galeria2.jpg" alt="Ambiente iluminado da Laje do Modesto" loading="lazy">
+        </figure>
+        <figure class="home-foto">
+          <img src="../assets/img/galeria3.jpg" alt="Espaço preparado para evento" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="home-secao home-passos">
+      <div class="home-cabecalho">
+        <span class="home-sobretitulo">Como funciona</span>
+        <h2>Reserve em poucos minutos</h2>
+      </div>
+      <ol class="home-lista-passos">
+        <li class="home-cartao">
+          <span class="home-numero">1</span>
+          <h3>Escolha a data</h3>
+          <p>O calendário mostra os dias livres. Depois é só escolher o horário de início.</p>
+        </li>
+        <li class="home-cartao">
+          <span class="home-numero">2</span>
+          <h3>Monte a sua festa</h3>
+          <p>Adicione horas extras e adicionais, e informe quantos convidados vêm.</p>
+        </li>
+        <li class="home-cartao">
+          <span class="home-numero">3</span>
+          <h3>Entre e pague online</h3>
+          <p>Entre na sua conta (ou crie uma) e pague pelo Mercado Pago. Com o pagamento aprovado, a data é sua.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="home-secao">
+      <div class="home-chamada">
+        <div>
+          <h2>Pronto para reservar sua data?</h2>
+          <p>Veja as datas livres e faça a sua reserva online.</p>
+        </div>
+        <a href="reservas.html" class="home-btn home-btn-claro">
+          Fazer reserva <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="home-rodape">
+    <div class="home-rodape-topo">
+      <div>
+        <strong class="home-marca">Laje do Modesto</strong>
+        <p>Espaço para eventos.</p>
+      </div>
+      <nav aria-label="Links do site">
+        <a href="reservas.html">Reservar</a>
+        <a href="minha-conta.html">Minha conta</a>
+        <a href="consultar-reserva.html">Consultar reserva</a>
+        <a href="https://wa.me/5521992704732" target="_blank" rel="noopener">WhatsApp</a>
+      </nav>
     </div>
-  </section>
-
-  <section id="sobre" class="sobre">
-    <h2>Um espaço feito para momentos especiais</h2>
-    <p>
-      A Laje do Modesto é o lugar ideal para aniversários, confraternizações,
-      eventos entre amigos, transmissões de jogos e encontros especiais.
-    </p>
-
-    <div class="diferenciais">
-      <div>🌆 Vista panorâmica</div>
-      <div>🎉 Ambiente para eventos</div>
-      <div>💡 Iluminação decorativa</div>
-      <div>📅 Reserva online</div>
-    </div>
-  </section>
-
-  <section id="galeria" class="galeria">
-    <h2>Conheça o espaço</h2>
-
-    <div class="grid-galeria">
-      <img src="../assets/img/galeria1.jpg" alt="Área de eventos da Laje do Modesto">
-      <img src="../assets/img/galeria2.jpg" alt="Ambiente iluminado da Laje do Modesto">
-      <img src="../assets/img/galeria3.jpg" alt="Espaço preparado para evento">
-    </div>
-  </section>
-
-  <section class="cta">
-    <h2>Pronto para reservar sua data?</h2>
-    <p>Consulte a disponibilidade e envie sua pré-reserva online.</p>
-    <a href="reservas.html" class="btn-principal">Fazer reserva</a>
-  </section>
-
-  <footer>
-    <p>Laje do Modesto © 2026</p>
+    <p class="home-copyright">Laje do Modesto © <span id="homeAno">2026</span></p>
   </footer>
+
   <a
     href="https://wa.me/5521992704732"
     class="whatsapp-float"
     target="_blank"
+    rel="noopener"
+    aria-label="Falar no WhatsApp"
   >
-    <i class="fab fa-whatsapp"></i>
+    <i class="fab fa-whatsapp" aria-hidden="true"></i>
   </a>
 
-  <script>
-    // Menu do celular (abre e fecha o menu do topo)
-    (function () {
-      var btn = document.getElementById("topoMenuBtn");
-      var nav = document.getElementById("topoNav");
-      if (!btn || !nav) return;
-      btn.addEventListener("click", function () {
-        var aberto = nav.classList.toggle("aberto");
-        btn.setAttribute("aria-expanded", aberto ? "true" : "false");
-        btn.textContent = aberto ? "✕" : "☰";
-      });
-      nav.addEventListener("click", function (e) {
-        if (e.target.closest("a")) {
-          nav.classList.remove("aberto");
-          btn.setAttribute("aria-expanded", "false");
-          btn.textContent = "☰";
-        }
-      });
-    })();
-  </script>
+  <script src="../js/config.js"></script>
+  <script src="../js/home.js"></script>
   <script src="../js/aviso-cookies.js"></script>
 </body>
 </html>
