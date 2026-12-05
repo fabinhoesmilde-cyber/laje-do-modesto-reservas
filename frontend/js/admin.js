@@ -662,16 +662,118 @@ function fecharConfiguracoes() {
 }
 
 function carregarProximaReserva() {
-    const conteudo=document.getElementById('conteudoProximaReserva');if(!conteudo)return;
-    const hoje=new Date();hoje.setHours(0,0,0,0);
-    const futuras=todasReservas.filter(r=>r.status_nome==='CONFIRMADA'&&new Date(r.data_reserva+'T00:00:00')>=hoje).sort((a,b)=>new Date(a.data_reserva+'T00:00:00')-new Date(b.data_reserva+'T00:00:00'));
-    const el=(tag,cls,text,parent)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;parent?.appendChild(n);return n;};
-    if(!futuras.length){const box=el('div','sem-proxima-reserva',undefined,conteudo);const icon=el('i','fa-solid fa-calendar-xmark',undefined,box);el('p','','Nenhuma próxima reserva confirmada.',box);return;}
-    const r=futuras[0], card=el('div','proxima-reserva-card',undefined,conteudo), customer=el('div','proxima-cliente',undefined,card);
-    el('h3','','👤 '+(r.cliente_nome||''),customer);el('p','','Código: '+(r.codigo_reserva||''),customer);const info=el('div','proxima-info',undefined,customer);
-    const span=(iconClass,text)=>{const item=el('span','',undefined,info);el('i',iconClass,undefined,item);item.appendChild(document.createTextNode(' '+text));};
-    span('fa-solid fa-calendar',new Date(r.data_reserva+'T00:00:00').toLocaleDateString('pt-BR'));span('fa-solid fa-clock',(r.hora_inicio||'').slice(0,5)+' às '+(r.hora_fim||'').slice(0,5));span('fa-solid fa-circle-check','Confirmada');
-    const button=el('button','btn-ver-proxima-reserva','Ver Reserva',card);button.addEventListener('click',()=>abrirReserva(r.codigo_reserva));
+    const conteudo = document.getElementById('conteudoProximaReserva');
+    if (!conteudo) return;
+
+    // Sempre limpa: tira o "Carregando..." e não duplica ao recarregar.
+    conteudo.replaceChildren();
+
+    const el = (tag, cls, text, parent) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text !== undefined) n.textContent = text;
+        parent?.appendChild(n);
+        return n;
+    };
+
+    // Reservas que vão acontecer (inclusive com pedido em análise).
+    const vaiAcontecer = ['CONFIRMADA', 'ALTERACAO_SOLICITADA', 'CANCELAMENTO_SOLICITADO'];
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    const dataDe = (r) => new Date(r.data_reserva + 'T00:00:00');
+
+    const futuras = todasReservas
+        .filter(r => vaiAcontecer.includes(r.status_nome) && dataDe(r) >= hoje)
+        .sort((a, b) => dataDe(a) - dataDe(b) || (a.hora_inicio || '').localeCompare(b.hora_inicio || ''));
+
+    if (!futuras.length) {
+        const vazio = el('div', 'sem-proxima-reserva', undefined, conteudo);
+        el('i', 'fa-solid fa-calendar-xmark', undefined, vazio);
+        el('p', '', 'Nenhuma reserva marcada para os próximos dias.', vazio);
+        return;
+    }
+
+    const r = futuras[0];
+    const data = dataDe(r);
+    const dias = Math.round((data - hoje) / 86400000);
+    const contagem = dias === 0 ? 'É hoje!' : dias === 1 ? 'Amanhã' : `Faltam ${dias} dias`;
+
+    const card = el('div', 'pr-card' + (dias <= 1 ? ' pr-card-urgente' : ''), undefined, conteudo);
+
+    // Data em destaque
+    const quando = el('div', 'pr-quando', undefined, card);
+    const inicial = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+    el('span', 'pr-semana', inicial(data.toLocaleDateString('pt-BR', { weekday: 'long' })), quando);
+    el('strong', 'pr-dia', String(data.getDate()).padStart(2, '0'), quando);
+    el('span', 'pr-mes', inicial(data.toLocaleDateString('pt-BR', { month: 'long' })) + ' ' + data.getFullYear(), quando);
+    el('span', 'pr-contagem', contagem, quando);
+
+    // Detalhes
+    const detalhes = el('div', 'pr-detalhes', undefined, card);
+    const nome = el('h3', 'pr-cliente', undefined, detalhes);
+    el('i', 'fa-solid fa-user', undefined, nome);
+    nome.appendChild(document.createTextNode(' ' + (r.cliente_nome || 'Cliente')));
+    el('span', 'pr-codigo', 'Reserva ' + (r.codigo_reserva || ''), detalhes);
+
+    const lista = el('div', 'pr-itens', undefined, detalhes);
+    const item = (icone, rotulo, valor) => {
+        const caixa = el('div', 'pr-item', undefined, lista);
+        el('i', icone, undefined, caixa);
+        const texto = el('div', '', undefined, caixa);
+        el('span', 'pr-rotulo', rotulo, texto);
+        el('strong', '', valor, texto);
+        return caixa;
+    };
+
+    const extras = Number(r.horas_extras) || 0;
+    item('fa-solid fa-clock', 'Horário',
+        `${(r.hora_inicio || '').slice(0, 5)} às ${(r.hora_fim || '').slice(0, 5)} (${8 + extras}h)`);
+    item('fa-solid fa-users', 'Convidados', r.quantidade_convidados ? String(r.quantidade_convidados) : '—');
+    item('fa-solid fa-money-bill-wave', 'Valor', Number(r.valor_total || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+
+    if (r.telefone) {
+        const tel = item('fa-solid fa-phone', 'Telefone', '');
+        const numero = String(r.telefone).replace(/\D/g, '');
+        const link = el('a', 'pr-telefone', r.telefone, tel.querySelector('strong'));
+        link.href = 'https://wa.me/55' + numero;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.title = 'Abrir conversa no WhatsApp';
+    }
+
+    // Aviso se há pedido pendente nessa reserva
+    if (r.status_nome !== 'CONFIRMADA') {
+        const texto = r.status_nome === 'ALTERACAO_SOLICITADA'
+            ? 'O cliente pediu uma alteração nesta reserva. Veja e decida.'
+            : 'O cliente pediu o cancelamento desta reserva. Veja e decida.';
+        const aviso = el('p', 'pr-aviso', undefined, detalhes);
+        el('i', 'fa-solid fa-triangle-exclamation', undefined, aviso);
+        aviso.appendChild(document.createTextNode(' ' + texto));
+    }
+
+    // Ação
+    const acoes = el('div', 'pr-acoes', undefined, card);
+    const botao = el('button', 'btn-ver-proxima-reserva', 'Ver reserva', acoes);
+    botao.type = 'button';
+    botao.addEventListener('click', () => abrirReserva(r.codigo_reserva));
+
+    // As seguintes
+    const seguintes = futuras.slice(1, 4);
+    if (seguintes.length) {
+        const depois = el('div', 'pr-seguintes', undefined, conteudo);
+        el('span', 'pr-seguintes-titulo', 'Depois dela', depois);
+        seguintes.forEach(s => {
+            const linha = el('button', 'pr-seguinte', undefined, depois);
+            linha.type = 'button';
+            el('strong', '', dataDe(s).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', ''), linha);
+            el('span', '', `${(s.hora_inicio || '').slice(0, 5)} · ${s.cliente_nome || ''}`, linha);
+            linha.addEventListener('click', () => abrirReserva(s.codigo_reserva));
+        });
+        const total = futuras.length - 1;
+        if (total > seguintes.length) {
+            el('span', 'pr-mais', `+ ${total - seguintes.length} reserva(s) depois`, depois);
+        }
+    }
 }
 
 /*modal das informaçoes da laje */
