@@ -2,6 +2,11 @@
 // RESUMO DA RESERVA
 // ======================================
 
+// 900 -> "R$ 900,00"
+function reaisDoResumo(valor) {
+    return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
 function atualizarResumo() {
 
     const resumo = reservaService.calcularResumo();
@@ -18,24 +23,24 @@ function atualizarResumo() {
         `${configuracoes.duracaoReserva + reserva.getHorasExtras()} horas`;
 
     document.getElementById("summary-reserva").textContent =
-        `R$ ${resumo.valorReserva.toFixed(2)}`;
+        reaisDoResumo(resumo.valorReserva);
 
     document.getElementById("summary-horas").textContent =
-        `R$ ${resumo.valorHorasExtras.toFixed(2)}`;
+        reaisDoResumo(resumo.valorHorasExtras);
 
     document.getElementById("summary-adicionais").textContent =
-        `R$ ${resumo.valorAdicionais.toFixed(2)}`;
+        reaisDoResumo(resumo.valorAdicionais);
 
     document.getElementById("summary-desconto").textContent =
-        `R$ ${resumo.desconto.toFixed(2)}`;
+        reaisDoResumo(resumo.desconto);
 
     document.getElementById("summary-total").textContent =
-        `R$ ${resumo.total.toFixed(2)}`;
+        reaisDoResumo(resumo.total);
 
     const totalRodape = document.getElementById("footer-total");
 
     if (totalRodape) {
-        totalRodape.textContent = `R$ ${resumo.total.toFixed(2)}`;
+        totalRodape.textContent = reaisDoResumo(resumo.total);
     }
 
 }

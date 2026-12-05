@@ -267,121 +267,87 @@
             <section class="step" id="step-resumo">
 
                 <h2>✅ Confirme sua Reserva</h2>
+                <p class="resumo-intro">Confira os detalhes antes de finalizar.</p>
 
                 <div class="resumo-final">
 
-                    <div class="resumo-card">
+                    <div class="resumo-coluna">
 
-                        <h3>📅 Evento</h3>
+                        <article class="resumo-card">
+                            <header class="resumo-card-topo">
+                                <span class="resumo-icone" aria-hidden="true">📅</span>
+                                <h3>Evento</h3>
+                            </header>
+                            <p class="resumo-data" id="final-data"></p>
+                            <dl class="resumo-dados">
+                                <div><dt>Horário</dt><dd id="final-horario"></dd></div>
+                                <div><dt>Duração</dt><dd id="final-duracao"></dd></div>
+                                <div><dt>Convidados</dt><dd id="final-convidados"></dd></div>
+                            </dl>
+                        </article>
 
-                        <div class="linha">
-                            <strong>Data:</strong>
-                            <span id="final-data"></span>
-                        </div>
+                        <article class="resumo-card">
+                            <header class="resumo-card-topo">
+                                <span class="resumo-icone" aria-hidden="true">👤</span>
+                                <h3>Seus dados</h3>
+                            </header>
+                            <dl class="resumo-dados" id="final-cliente-dados">
+                                <div><dt>Nome</dt><dd id="final-nome"></dd></div>
+                                <div><dt>CPF</dt><dd id="final-cpf"></dd></div>
+                                <div><dt>Telefone</dt><dd id="final-telefone"></dd></div>
+                                <div><dt>E-mail</dt><dd id="final-email"></dd></div>
+                            </dl>
+                            <p class="resumo-aviso-login" id="final-cliente-login" hidden>
+                                No próximo passo você entra na sua conta (ou cria uma).
+                                A reserva usa os dados do seu cadastro.
+                            </p>
+                        </article>
 
-                        <div class="linha">
-                            <strong>Horário:</strong>
-                            <span id="final-horario"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>Duração:</strong>
-                            <span id="final-duracao"></span>
-                        </div>
-
-                    </div>
-
-                    <div class="resumo-card">
-
-                        <h3>👤 Cliente</h3>
-
-                        <div class="linha">
-                            <strong>Nome:</strong>
-                            <span id="final-nome"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>CPF:</strong>
-                            <span id="final-cpf"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>Telefone:</strong>
-                            <span id="final-telefone"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>E-mail:</strong>
-                            <span id="final-email"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>Convidados:</strong>
-                            <span id="final-convidados"></span>
-                        </div>
+                        <article class="resumo-card">
+                            <header class="resumo-card-topo">
+                                <span class="resumo-icone" aria-hidden="true">🎉</span>
+                                <h3>Adicionais</h3>
+                            </header>
+                            <ul class="resumo-adicionais" id="final-adicionais"></ul>
+                        </article>
 
                     </div>
 
-                    <div class="resumo-card">
+                    <aside class="resumo-card resumo-valores" aria-label="Valores">
+                        <header class="resumo-card-topo">
+                            <span class="resumo-icone" aria-hidden="true">💰</span>
+                            <h3>Valores</h3>
+                        </header>
 
-                        <h3>🎉 Adicionais</h3>
+                        <dl class="resumo-precos">
+                            <div><dt id="final-reserva-rotulo">Reserva</dt><dd id="final-reserva"></dd></div>
+                            <div id="final-linha-horas"><dt>Horas extras</dt><dd id="final-horas"></dd></div>
+                            <div id="final-linha-adicionais"><dt>Adicionais</dt><dd id="final-valor-adicionais"></dd></div>
+                            <div id="final-linha-desconto" class="resumo-desconto"><dt>Desconto</dt><dd id="final-desconto"></dd></div>
+                        </dl>
 
-                        <div id="final-adicionais">
+                        <details class="resumo-cupom" id="resumo-cupom">
+                            <summary>Tem um cupom de desconto?</summary>
+                            <div class="resumo-cupom-campo">
+                                <label for="cupom-codigo" class="sr-only">Código do cupom</label>
+                                <input
+                                    type="text"
+                                    id="cupom-codigo"
+                                    placeholder="Código do cupom"
+                                    autocomplete="off"
+                                >
+                                <button type="button" id="btn-aplicar-cupom">Aplicar</button>
+                            </div>
+                            <p id="cupom-mensagem" aria-live="polite"></p>
+                        </details>
 
+                        <div class="resumo-total">
+                            <span>Total</span>
+                            <strong id="final-total"></strong>
                         </div>
 
-                    </div>
-
-                    <div class="resumo-card total-card">
-
-                        <h3>💰 Valores</h3>
-
-                        <div class="linha">
-                            <strong>Reserva</strong>
-                            <span id="final-reserva"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>Horas Extras</strong>
-                            <span id="final-horas"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>Adicionais</strong>
-                            <span id="final-valor-adicionais"></span>
-                        </div>
-
-            <div class="linha">
-                <strong>Cupom de desconto</strong>
-                <div>
-                    <input
-                        type="text"
-                        id="cupom-codigo"
-                        placeholder="Digite seu cupom"
-                    >
-                    <button type="button" id="btn-aplicar-cupom">
-                        Aplicar cupom
-                    </button>
-                    <p id="cupom-mensagem"></p>
-                </div>
-            </div>
-
-            <div class="linha">
-                <strong>Desconto</strong>
-                <span id="final-desconto"></span>
-            </div>
-
-                        <hr>
-
-                        <div class="linha total">
-
-                            <strong>TOTAL</strong>
-
-                            <span id="final-total"></span>
-
-                        </div>
-
-                    </div>
+                        <p class="resumo-nota">Pagamento integral pelo Mercado Pago, logo após finalizar.</p>
+                    </aside>
 
                 </div>
 
