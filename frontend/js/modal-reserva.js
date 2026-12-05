@@ -32,10 +32,9 @@ async function carregarHistorico(reservaId, box) {
     aviso.textContent = 'Carregando histórico...';
     box.appendChild(aviso);
 
-    const api = typeof API_URL !== 'undefined' ? API_URL : 'http://127.0.0.1:8000/api';
     let itens;
     try {
-        const resposta = await fetch(`${api}/reservas/${reservaId}/historico/`, {
+        const resposta = await fetch(`${API_URL}/reservas/${reservaId}/historico/`, {
             headers: { Authorization: `Token ${localStorage.getItem('adminToken')}` }
         });
         if (resposta.status === 401 && typeof sairPorSessaoVencida === 'function') {

@@ -1,6 +1,5 @@
 // Funções compartilhadas pelas páginas da área do cliente.
 
-const API_URL = "http://127.0.0.1:8000/api";
 const CHAVE_TOKEN = "clienteToken";
 
 function lerToken() {

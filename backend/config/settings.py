@@ -57,7 +57,6 @@ INSTALLED_APPS = [
     'pagamentos',
     'cupons',
     'adicionais',
-    'configuracoes',
     'configuracao_laje',
     'dias_bloqueados',
     'historico',

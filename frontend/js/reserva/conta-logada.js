@@ -4,7 +4,7 @@
 // ======================================
 
 const CHAVE_TOKEN_CLIENTE = "clienteToken";
-const API_CLIENTE = "http://127.0.0.1:8000/api/cliente";
+const API_CLIENTE = `${API_URL}/cliente`;
 
 function lerTokenCliente() {
     try {

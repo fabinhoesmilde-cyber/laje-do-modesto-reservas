@@ -319,7 +319,7 @@ async function enviarReserva() {
     try {
 
         const resposta = await fetch(
-            "http://127.0.0.1:8000/api/criar-reserva/",
+            `${API_URL}/criar-reserva/`,
             {
                 method: "POST",
                 headers: cabecalhos,

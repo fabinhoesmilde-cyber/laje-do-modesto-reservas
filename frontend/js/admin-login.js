@@ -1,7 +1,6 @@
 const formAdminLogin = document.getElementById("formAdminLogin");
 const mensagemLogin = document.getElementById("mensagemLogin");
 
-const API_URL = "http://127.0.0.1:8000/api";
 
 formAdminLogin.addEventListener("submit", async function (event) {
     event.preventDefault();

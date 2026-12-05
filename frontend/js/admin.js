@@ -19,7 +19,6 @@ function linhasDaAlteracao(a) {
 }
 window.linhasDaAlteracao = linhasDaAlteracao;
 
-const API_URL = "http://127.0.0.1:8000/api";
 
 const adminToken = localStorage.getItem("adminToken");
 const adminUsername = localStorage.getItem("adminUsername");
@@ -607,7 +606,7 @@ async function salvarCliente(id) {
     try {
 
         const resposta = await fetchAdmin(
-            `http://127.0.0.1:8000/api/clientes/${id}/`,
+            `${API_URL}/clientes/${id}/`,
             {
                 method: "PATCH",
 

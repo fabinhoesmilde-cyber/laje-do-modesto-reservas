@@ -29,19 +29,6 @@ def _disponivel(pagamento):
     return Decimal(pagamento.valor_pago) - Decimal(pagamento.valor_reembolsado)
 
 
-def valor_pago_online(reserva):
-    """Quanto ainda pode ser devolvido pelo Mercado Pago nesta reserva."""
-    return sum(
-        (
-            _disponivel(p)
-            for p in Pagamento.objects.filter(
-                reserva=reserva, status_pagamento__in=_PODEM_DEVOLVER
-            )
-        ),
-        Decimal("0.00"),
-    )
-
-
 def _payment_id(pagamento):
     if pagamento.mp_payment_id:
         return pagamento.mp_payment_id
