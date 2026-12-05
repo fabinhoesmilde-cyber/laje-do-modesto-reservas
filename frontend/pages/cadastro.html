@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <title>Cadastro - Laje do Modesto</title>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/aviso-cookies.css">
   <link rel="stylesheet" href="../css/cliente.css">
 </head>
 <body>
@@ -26,6 +27,12 @@
       <label for="telefone">Telefone com DDD</label>
       <input type="tel" id="telefone" placeholder="(21) 99999-9999" autocomplete="tel" required>
 
+      <p class="dica aviso-dados">
+        Usamos estes dados para criar a sua conta, fazer as suas reservas e falar
+        com você sobre elas. Saiba mais na
+        <a href="documentos.html#privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.
+      </p>
+
       <button type="submit" id="botaoCadastro">Criar conta</button>
     </form>
 
@@ -40,5 +47,6 @@
   <script src="../js/config.js"></script>
   <script src="../js/cliente/api.js"></script>
   <script src="../js/cliente/cadastro.js"></script>
+  <script src="../js/aviso-cookies.js"></script>
 </body>
 </html>

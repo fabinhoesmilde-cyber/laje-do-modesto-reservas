@@ -1,0 +1,270 @@
+/* =====================================================
+   AVISO DE COOKIES, PREFERÊNCIAS E LINKS DO RODAPÉ
+   (aviso-cookies.js) - usado em todas as páginas públicas
+===================================================== */
+
+.aviso-cookies {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 9000;
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    background: #fff;
+    color: #1f2937;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.aviso-cookies-texto { flex: 1; min-width: 0; }
+.aviso-cookies-texto strong { display: block; margin-bottom: 2px; color: #111827; }
+.aviso-cookies-texto p { margin: 0; color: #4b5563; }
+
+.aviso-cookies-acoes {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.aviso-cookies-btn {
+    padding: 10px 16px;
+    border: 1px solid #0d6efd;
+    border-radius: 10px;
+    background: #0d6efd;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.aviso-cookies-btn:hover { background: #0b5ed7; }
+
+.aviso-cookies-secundario {
+    background: #fff;
+    color: #0d6efd;
+}
+
+.aviso-cookies-secundario:hover { background: #eff6ff; }
+
+.aviso-cookies-btn:focus-visible,
+.cookies-fechar:focus-visible,
+.rodape-legal a:focus-visible,
+.rodape-legal-botao:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+/* janela de preferências */
+
+.cookies-fundo {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.6);
+}
+
+.cookies-janela {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 620px;
+    max-height: calc(100vh - 32px);
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+    text-align: left;
+    color: #1f2937;
+}
+
+.cookies-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 22px 12px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.cookies-topo h2 { margin: 0; font-size: 19px; color: #111827; }
+
+.cookies-fechar {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    color: #374151;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.cookies-corpo {
+    padding: 8px 22px 16px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.cookies-grupo { margin-top: 14px; }
+.cookies-grupo h3 { margin: 0 0 6px; font-size: 15px; color: #111827; }
+
+.cookies-grupo-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.cookies-selo {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.cookies-dica { margin: 4px 0 8px; color: #6b7280; }
+
+.cookies-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.cookies-lista li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 14px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.cookies-lista li:first-child { border-top: 0; }
+.cookies-lista span { color: #374151; }
+.cookies-lista small { color: #6b7280; }
+
+.cookies-opcao {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    margin-top: 8px;
+    cursor: pointer;
+}
+
+.cookies-opcao span { display: flex; flex-direction: column; }
+
+.cookies-rodape {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 22px 18px;
+    border-top: 1px solid #e5e7eb;
+}
+
+/* links do rodapé */
+
+.rodape-legal-pagina {
+    margin-top: 40px;
+    padding: 18px 16px;
+    border-top: 1px solid #e5e7eb;
+    background: transparent;
+}
+
+.rodape-legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+.rodape-legal a,
+.rodape-legal-botao {
+    color: inherit;
+    opacity: 0.85;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.rodape-legal-pagina .rodape-legal a,
+.rodape-legal-pagina .rodape-legal-botao {
+    color: #4b5563;
+}
+
+.rodape-legal-botao {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.rodape-legal a:hover,
+.rodape-legal-botao:hover { opacity: 1; }
+
+@media (max-width: 640px) {
+    .aviso-cookies {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .aviso-cookies-acoes .aviso-cookies-btn { flex: 1; }
+
+    .cookies-fundo { padding: 0; align-items: flex-end; }
+
+    .cookies-janela {
+        max-height: 92vh;
+        border-radius: 16px 16px 0 0;
+    }
+}
+
+.aviso-cookies-aberto .whatsapp-float {
+    bottom: calc(var(--altura-aviso-cookies, 90px) + 28px);
+    transition: bottom .2s;
+}
+
+.aviso-cookies p,
+.aviso-cookies strong,
+.cookies-janela p,
+.cookies-janela h2,
+.cookies-janela h3,
+.cookies-janela li {
+    text-align: left;
+}
+
+/* o botão flutuante do WhatsApp não cobre os links do rodapé */
+body:has(.whatsapp-float) .rodape-legal {
+    padding: 0 84px;
+}
+
+@media (max-width: 640px) {
+    body:has(.whatsapp-float) .rodape-legal {
+        padding: 0 0 80px;
+    }
+}
