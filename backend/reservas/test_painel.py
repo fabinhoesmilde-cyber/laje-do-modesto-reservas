@@ -308,3 +308,50 @@ class TestePagamentosERelatorio(BasePainel):
         for rota in ("pagamentos", "relatorio"):
             resposta = self.client.get(f"/api/painel/{rota}/", **self.comum)
             self.assertEqual(resposta.status_code, 403)
+
+
+class TesteNovaReservaRecusada(BasePainel):
+    """Cada dado inválido é recusado com mensagem e nada é gravado."""
+    dados = TesteNovaReservaDoAdmin.dados
+    criar = TesteNovaReservaDoAdmin.criar
+
+    def test_dados_invalidos(self):
+        ontem = (self.hoje - timedelta(days=1)).isoformat()
+        sem_email = self.dados()
+        sem_email["cliente"]["email"] = ""
+        casos = {
+            "cliente ausente": self.dados(cliente="Maria"),
+            "cliente novo sem e-mail": sem_email,
+            "data inválida": self.dados(data="2026-13-40"),
+            "data no passado": self.dados(data=ontem),
+            "horário fora da faixa": self.dados(hora_inicio="23:00"),
+            "horas extras booleanas": self.dados(horas_extras=True),
+            "horas extras em texto": self.dados(horas_extras="muitas"),
+            "horas extras demais": self.dados(horas_extras=9),
+            "sem convidados": self.dados(convidados=0),
+            "adicionais não é lista": self.dados(adicionais="som"),
+            "adicional em texto": self.dados(adicionais=["som"]),
+            "adicional inexistente": self.dados(adicionais=[99999]),
+            "desconto em texto": self.dados(desconto="abc"),
+            "desconto negativo": self.dados(desconto="-5"),
+            "cobrança desconhecida": self.dados(cobranca="FIADO"),
+            "pago por fora sem forma": self.dados(cobranca="PAGO_POR_FORA"),
+        }
+
+        for nome, dados in casos.items():
+            with self.subTest(caso=nome):
+                resposta = self.criar(dados)
+                self.assertEqual(resposta.status_code, 400, resposta.content)
+                self.assertIn("erro", resposta.json())
+
+        self.assertFalse(Reserva.objects.exists())
+        self.assertFalse(Cliente.objects.exists())
+
+    def test_adicional_inativo_e_recusado(self):
+        self.som.ativo = False
+        self.som.save()
+
+        resposta = self.criar(self.dados())
+
+        self.assertEqual(resposta.status_code, 400)
+        self.assertIn("inativos", resposta.json()["erro"])
