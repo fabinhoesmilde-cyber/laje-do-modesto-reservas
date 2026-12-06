@@ -198,3 +198,16 @@ def calcular_cancelamento_da_reserva(reserva, hoje=None):
         hoje=hoje,
         contratado_em=data_da_contratacao(reserva),
     )
+
+def festa_ja_comecou(reserva, agora=None):
+    """
+    True a partir do horário de início da festa. Depois disso o cliente
+    não cancela mais: o espaço já está sendo usado.
+    """
+    if agora is None:
+        agora = timezone.localtime()
+    inicio = timezone.make_aware(
+        datetime.combine(reserva.data_reserva, reserva.hora_inicio),
+        timezone.get_current_timezone(),
+    )
+    return agora >= inicio

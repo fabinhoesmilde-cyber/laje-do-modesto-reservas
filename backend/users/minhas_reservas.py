@@ -17,7 +17,7 @@ from documentos.aceites import (
 from reservas import alteracao
 from reservas.models import PedidoAlteracao, Reserva, ReservaAdicional
 from reservas.pagamento_reserva import chave_de_acompanhamento
-from reservas.regras import calcular_cancelamento_da_reserva
+from reservas.regras import calcular_cancelamento_da_reserva, festa_ja_comecou
 
 from .permissoes import IsCliente
 
@@ -73,6 +73,9 @@ def dados_da_reserva(reserva, detalhado=False):
         and reserva.data_reserva >= timezone.localdate()
     )
 
+    # Depois do horário de início, o espaço já está em uso: sem cancelamento.
+    pode_cancelar = futura_confirmada and not festa_ja_comecou(reserva)
+
     dados = {
         "codigo_reserva": reserva.codigo_reserva,
         "status": nome_status,
@@ -81,11 +84,11 @@ def dados_da_reserva(reserva, detalhado=False):
         "hora_fim": reserva.hora_fim.strftime("%H:%M"),
         "valor_total": dinheiro(reserva.valor_total),
         "quantidade_convidados": reserva.quantidade_convidados,
-        "pode_cancelar": futura_confirmada,
+        "pode_cancelar": pode_cancelar,
         "pode_alterar": futura_confirmada,
     }
 
-    if futura_confirmada:
+    if pode_cancelar:
         dados["previa_cancelamento"] = previa_do_cancelamento(reserva)
 
     pedido = _pedido_para_mostrar(reserva)

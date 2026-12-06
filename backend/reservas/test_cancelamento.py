@@ -176,3 +176,45 @@ class TesteArrependimentoNoCancelamento(BaseCancelamento):
         self.assertTrue(previa["dentro_do_prazo"])
         self.assertTrue(previa["arrependimento"])
         self.assertEqual(previa["taxa"], "0.00")
+
+
+class TesteCancelamentoDepoisDoInicio(BaseCancelamento):
+    """Depois do horário de início o espaço já está em uso: sem cancelamento."""
+
+    def reserva_de_hoje(self, hora_inicio):
+        reserva = self.criar_reserva(0)
+        Reserva.objects.filter(pk=reserva.pk).update(hora_inicio=hora_inicio)
+        reserva.refresh_from_db()
+        return reserva
+
+    def test_festa_que_ja_comecou_nao_cancela(self):
+        reserva = self.reserva_de_hoje("00:00")
+
+        resposta = self.cancelar(reserva)
+
+        self.assertEqual(resposta.status_code, 400)
+        self.assertIn("já começou", resposta.json()["erro"])
+        reserva.refresh_from_db()
+        self.assertEqual(reserva.status.nome, "CONFIRMADA")
+
+    def test_conta_nao_oferece_cancelar_depois_do_inicio(self):
+        self.reserva_de_hoje("00:00")
+
+        dados = self.client.get("/api/cliente/minhas-reservas/", **self.login).json()[0]
+
+        self.assertFalse(dados["pode_cancelar"])
+        self.assertNotIn("previa_cancelamento", dados)
+
+    def test_regra_do_horario(self):
+        from datetime import datetime, time
+
+        from django.utils import timezone
+
+        from reservas.regras import festa_ja_comecou
+
+        reserva = Reserva(data_reserva=date(2026, 12, 10), hora_inicio=time(18, 0))
+        fuso = timezone.get_current_timezone()
+        antes = timezone.make_aware(datetime(2026, 12, 10, 17, 59), fuso)
+        no_inicio = timezone.make_aware(datetime(2026, 12, 10, 18, 0), fuso)
+        self.assertFalse(festa_ja_comecou(reserva, antes))
+        self.assertTrue(festa_ja_comecou(reserva, no_inicio))

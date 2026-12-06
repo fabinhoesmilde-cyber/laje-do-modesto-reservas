@@ -52,7 +52,7 @@ Como a diferença é acertada:
 
 ## 6. Cancelamento pelo cliente
 
-Você pode cancelar em "Minha conta" enquanto a reserva estiver confirmada e antes da data do evento.
+Você pode cancelar em "Minha conta" enquanto a reserva estiver confirmada e **até o horário de início da festa**. Depois que a festa começa, o espaço já está em uso e não é possível cancelar.
 
 - **Direito de arrependimento (art. 49 do Código de Defesa do Consumidor):** em até **7 dias da contratação** (contados da confirmação do pagamento), o cancelamento é gratuito, com devolução integral e na hora pelo Mercado Pago, qualquer que seja a data do evento.
 - **Com 7 dias ou mais de antecedência** da data do evento: cancelamento gratuito. O valor pago é devolvido integralmente, na hora, pelo Mercado Pago.

@@ -102,7 +102,7 @@ A confirmação do pagamento integral será suficiente para validar a reserva.
 
 ## RN-206 — Cancelamento
 
-Só reservas **confirmadas** e de **data futura** podem ser canceladas, e somente pelo próprio cliente logado.
+Só reservas **confirmadas** podem ser canceladas, e somente pelo próprio cliente logado, **até o horário de início da festa** (depois disso o espaço já está em uso).
 
 * **Até 7 dias antes do evento:** o cancelamento é automático, sem taxa, com reembolso integral do valor pago.
 * **Arrependimento (art. 49 do CDC):** em até **7 dias da contratação**, o cancelamento também é automático, sem taxa e com reembolso integral, qualquer que seja a data do evento. A contratação é a data do primeiro pagamento (sem pagamento, a criação da reserva); o dia da contratação não conta e o 7º dia conta. Pagamentos de alteração não reabrem o prazo.

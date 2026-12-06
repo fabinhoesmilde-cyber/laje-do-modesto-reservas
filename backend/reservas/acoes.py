@@ -11,7 +11,7 @@ from django.utils import timezone
 from pagamentos import mercadopago, reembolso
 
 from .models import StatusReserva
-from .regras import calcular_cancelamento_da_reserva
+from .regras import calcular_cancelamento_da_reserva, festa_ja_comecou
 
 
 class ErroDeRegra(Exception):
@@ -92,6 +92,11 @@ def cancelar_reserva(reserva, usuario=None):
     if reserva.data_reserva < timezone.localdate():
         raise ErroDeRegra(
             'Não é possível cancelar uma reserva de data passada.'
+        )
+
+    if festa_ja_comecou(reserva):
+        raise ErroDeRegra(
+            'Não é possível cancelar: a festa já começou.'
         )
 
     calculo = calcular_cancelamento_da_reserva(reserva)

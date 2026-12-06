@@ -100,7 +100,7 @@ Em uma reserva confirmada, você pode pedir a mudança de data, horário, horas 
 
 # Cancelamento
 
-Em uma reserva confirmada, clique em **Cancelar reserva**. Antes de confirmar, o sistema mostra quanto será cobrado de taxa e quanto será devolvido.
+Em uma reserva confirmada, até o horário de início da festa, clique em **Cancelar reserva**. Antes de confirmar, o sistema mostra quanto será cobrado de taxa e quanto será devolvido.
 
 ### Política de Cancelamento
 

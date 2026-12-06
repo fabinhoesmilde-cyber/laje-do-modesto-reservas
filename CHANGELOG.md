@@ -24,6 +24,7 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
   dias da contratação é grátis e automático, qualquer que seja a data do
   evento. A taxa de 20% só vale com menos de 7 dias para o evento e
   depois dos 7 dias da contratação.
+* O cliente não cancela depois do horário de início da festa.
 * Reserva: cartão "Regras da Laje" na etapa de termos.
 * Reserva: cartões redesenhados, resumo final novo e preço da hora extra.
 * Página inicial com visual novo.
