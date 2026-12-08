@@ -22,6 +22,8 @@ function guardarRascunho() {
         adicionais: reserva.getAdicionaisSelecionados().map(a => a.id),
         convidados: Number(document.getElementById("cliente-convidados")?.value) || null,
         cupom: reservaService.getCupomAplicado()?.cupom_codigo || "",
+        // Versões aceitas na etapa Termos, antes de ir entrar na conta
+        aceites: termosReserva.aceites(),
         salvoEm: Date.now()
     };
 
@@ -127,9 +129,10 @@ async function retomarRascunho() {
         cliente.salvar();
     }
 
-    // Termos já foram aceitos antes de finalizar
-    const termos = document.getElementById("aceitar-termos");
-    if (termos) termos.checked = true;
+    // Termos aceitos antes de entrar na conta. Se um documento mudou nesse
+    // meio-tempo, ele fica desmarcado e o cliente aceita a versão nova.
+    await window.termosPronto;
+    termosReserva.restaurar(rascunho.aceites);
 
     // Cupom (validado de novo pelo servidor)
     if (rascunho.cupom) {
@@ -144,6 +147,13 @@ async function retomarRascunho() {
     }
 
     apagarRascunho();
+
+    if (!termosReserva.completo()) {
+        currentStep = titles.indexOf("Termos");
+        updateWizard();
+        alert("Um documento foi atualizado. Leia a versão atual e aceite para concluir.");
+        return;
+    }
 
     // Vai para o resumo e segue para o pagamento.
     currentStep = steps.length - 1;

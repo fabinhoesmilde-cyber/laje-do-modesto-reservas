@@ -4,6 +4,129 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Taxa de serviço
+
+* Taxa de serviço fixa por reserva (padrão R$ 20,00), editável em
+  Configurações > Valores; aparece em linha própria no resumo da reserva,
+  no e-mail, no detalhe da Área do Cliente, no painel e no CSV.
+* O cupom não desconta a taxa. Reserva do painel cobra por padrão, com
+  opção de tirar. Relatório soma as taxas de serviço.
+* Cancelamento: no prazo grátis e no arrependimento a taxa volta; fora do
+  prazo fica retida e a multa de 20% vale sobre o restante.
+* Home: o "a partir de" mostra o valor já com a taxa.
+* Rascunho do Regulamento: cláusula da taxa [A CONFIRMAR].
+
+---
+
+# Avaliações, aviso de nova reserva e crédito do desenvolvedor
+
+* E-mail de agradecimento no dia seguinte à festa (a partir das 10h, uma
+  vez por reserva) com link para avaliar de 1 a 5 estrelas; notas de 1 a 3
+  pedem o que não foi bom; sugestão de melhoria opcional.
+* Página pública `avaliar.html` e menu **Avaliações** no painel (média,
+  distribuição, filtro de notas baixas e comentários).
+* Administradores ativos recebem e-mail quando uma reserva é confirmada
+  (quem criou pelo painel não recebe o próprio aviso).
+* Rascunho da Política de Privacidade: item sobre a avaliação [A CONFIRMAR].
+* Rodapé do site: "Desenvolvido por Fabio Esmilde".
+
+---
+
+# Acesso ao painel: senha e administradores
+
+* Configurações > Acesso ao painel: todo administrador troca a própria
+  senha (mantém este aparelho, desconecta os outros, e-mail de aviso).
+* O dono técnico (superusuário) adiciona administradores por convite por
+  e-mail (a pessoa cria a própria senha; link de 48 horas), reenvia o
+  convite, desativa e reativa. Ninguém é apagado nem desativa a si mesmo.
+* Histórico: senha trocada no painel, administrador adicionado,
+  desativado e reativado.
+* Na troca de senha (cliente e administrador) o e-mail de aviso sai antes
+  de trocar o token, para o aparelho não cair enquanto o e-mail é enviado.
+
+---
+
+# Trocar a senha na Minha conta
+
+* Bloco "Senha" na área do cliente: senha atual, nova e confirmação.
+* Mantém este aparelho conectado e desconecta os outros; anula links de
+  "Esqueci minha senha" pendentes; envia e-mail avisando da troca.
+
+---
+
+# Login do administrador
+
+* Mesma resposta para usuário inexistente, senha errada e conta de
+  cliente; bloqueio de 15 minutos depois de 5 erros seguidos.
+* Código de 6 números por e-mail na segunda etapa do login (10 minutos,
+  5 tentativas).
+* "Esqueci a senha" do administrador, com link de 1 hora.
+* Entradas, falhas e trocas de senha no Histórico.
+* Tela de login nova, link "Área do administrador" no rodapé e atalho
+  `/painel` no servidor.
+* `/admin/` do Django pode ser desligado (`ADMIN_DJANGO_ATIVO=False`).
+
+---
+
+# Publicação na VPS
+
+* Pasta `deploy/`: Nginx (site e API no mesmo domínio), serviços do
+  systemd para a API (Gunicorn), tarefas a cada 5 minutos e backup diário,
+  e script de atualização.
+* `requirements-producao.txt` com o Gunicorn.
+* `config.js` usa `/api` sozinho quando o site não está em 127.0.0.1.
+* Guia [docs/09-Hostinger.md](docs/09-Hostinger.md).
+
+---
+
+# Documentos, aceites e LGPD (etapas 1 a 6)
+
+* Documentos com versão: Termos de Locação, Condições e Regulamento de
+  Reservas, Política de Privacidade e Política de Cookies. Versão publicada
+  não muda nem é excluída.
+* Aceite na reserva (termos e regulamento) e ciência da privacidade, com
+  data, IP, navegador e hash do texto. Aceites não podem ser alterados nem
+  apagados. Mudança relevante pede novo aceite no pedido de alteração.
+* Cliente vê os documentos aceitos em cada reserva; administrador vê na
+  reserva, na ficha do cliente e por versão.
+* Painel "Documentos e termos": rascunho, prévia, publicação e aceites.
+* Página pública "Documentos e políticas", links no rodapé e aviso de
+  cookies informativo (o site não usa cookies opcionais).
+* Rascunhos sugeridos dos 4 documentos (`criar_rascunhos_documentos`), sem
+  revisão jurídica, com pontos `[A CONFIRMAR]`; o sistema não publica texto
+  com essa marca.
+* Cancelamento com direito de arrependimento (art. 49 do CDC): em até 7
+  dias da contratação é grátis e automático, qualquer que seja a data do
+  evento. A taxa de 20% só vale com menos de 7 dias para o evento e
+  depois dos 7 dias da contratação.
+* O cliente não cancela depois do horário de início da festa.
+* Reserva: cartão "Regras da Laje" na etapa de termos.
+* Reserva: cartões redesenhados, resumo final novo e preço da hora extra.
+* Página inicial com visual novo.
+* Documentação atualizada: regras RN-202, RN-203, RN-206, RN-207, RN-304,
+  RN-501 e as novas RN-600; manuais, banco, API e deploy.
+
+---
+
+# Preparação para abrir
+
+* Janela de Configurações redesenhada: cartões com resumo do que está
+  salvo e telas com formulário e lista lado a lado (e uma coluna no celular).
+* Informações da Laje passaram a funcionar (antes o botão Salvar não fazia
+  nada) e vão no rodapé de todos os e-mails aos clientes.
+* Valores com simulação do preço; horários com exemplo; cupons com
+  situação (ativo, vencido, esgotado, agendado) e barra de usos.
+* Corrigido: o botão de ativar/desativar cupom dava erro; o cartão
+  Horários não abria depois de voltar de outra tela.
+* E-mails de alteração com devolução: a frase da devolução agora vem depois
+  dos dados da reserva.
+* Comandos novos: `testar_emails` (prévia e envio de teste de cada e-mail),
+  `conferir_mercadopago` (de quem é o token, sem mostrá-lo) e
+  `zerar_dados_de_teste` (apaga reservas e clientes de teste e mantém as
+  configurações).
+
+---
+
 # Revisão geral (etapas 1 a 7)
 
 ## Segurança e regras

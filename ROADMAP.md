@@ -89,6 +89,16 @@ Legenda: ✅ pronto · 🔄 em andamento · ⏳ não começado
 * ✅ Tarefas automáticas (`tarefas_periodicas`)
 * ✅ Suporte a PostgreSQL pelo `.env` e guia de migração dos dados
 * ✅ Dados migrados para o PostgreSQL no computador de desenvolvimento
+* ✅ Comandos para testar os e-mails, conferir a conta do Mercado Pago e
+  zerar os dados de teste
+* ✅ Documentos versionados (termos, regulamento, privacidade, cookies),
+  aceites imutáveis, página "Documentos e políticas" e aviso de cookies
+* ✅ Direito de arrependimento (art. 49 do CDC) no cancelamento
+* ⏳ Revisar e publicar os documentos (pontos `[A CONFIRMAR]`)
+* ⏳ Trocar para a conta do vendedor no Mercado Pago (passo a passo no guia)
+* ⏳ Zerar os dados de teste na publicação
+* ✅ Hospedagem escolhida (VPS Hostinger) e arquivos do servidor prontos
+  (`deploy/`, guia [docs/09-Hostinger.md](docs/09-Hostinger.md))
 * ⏳ Contratar hospedagem e domínio
 * ⏳ Publicar com HTTPS
 * ⏳ Backup automático e monitoramento

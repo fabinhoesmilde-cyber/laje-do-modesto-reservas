@@ -3,9 +3,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.db.models import F, Prefetch
 from config.permissions import IsAdminUser
-
-
-
+from documentos.aceites import AceiteInvalido, conferir_aceites, registrar_aceites
 
 from rest_framework import viewsets, status
 from rest_framework.decorators import action, api_view
@@ -33,7 +31,7 @@ from .models import ReservaAdicional
 from configuracao_laje.models import ConfiguracaoReserva
 
 from .models import StatusReserva, Reserva
-from .emails import agendar_reserva_confirmada
+from .emails import agendar_aviso_admins_nova_reserva, agendar_reserva_confirmada
 from .acoes import (
     ErroDeRegra,
     devolver_ao_cliente,
@@ -58,7 +56,7 @@ from .regras import (
     DURACAO_BASE_HORAS,
     MAX_CONVIDADOS,
     STATUS_AGUARDANDO_PAGAMENTO,
-    calcular_cancelamento,
+    calcular_cancelamento_da_reserva,
     calcular_expiracao,
     convidados_validos,
     horario_inicio_valido,
@@ -403,10 +401,7 @@ def aprovar_cancelamento(request):
     # Pedidos feitos antes desta regra existir não têm taxa gravada.
     # Nesse caso, calculamos agora.
     if reserva.taxa_cancelamento is None:
-        calculo = calcular_cancelamento(
-            reserva.data_reserva,
-            reserva.valor_total
-        )
+        calculo = calcular_cancelamento_da_reserva(reserva)
         reserva.taxa_cancelamento = calculo['taxa']
         reserva.valor_reembolso = calculo['reembolso']
 
@@ -606,6 +601,19 @@ def criar_reserva(request):
             status=status.HTTP_401_UNAUTHORIZED
         )
 
+    # Aceite dos termos: sem ele (ou com versão desatualizada) não há reserva.
+    try:
+        aceites_da_reserva = conferir_aceites(dados.get("aceites"))
+    except AceiteInvalido as erro:
+        return Response(
+            {
+                "erro": erro.mensagem,
+                "aceites_faltando": erro.faltando,
+                "aceites_desatualizados": erro.desatualizados,
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
     try:
         # 1. Validar os dados básicos
         campos_obrigatorios = ["data", "hora_inicio"]
@@ -638,6 +646,7 @@ def criar_reserva(request):
 
         valor_base = configuracao.valor_base
         valor_hora_extra = configuracao.valor_hora_extra
+        taxa_servico = configuracao.taxa_servico
 
         # 3. Validar data, horário e horas extras
         data = datetime.strptime(
@@ -762,7 +771,8 @@ def criar_reserva(request):
 
             valor_desconto = cupom.calcular_desconto(subtotal)
 
-        valor_total = subtotal - valor_desconto
+        # A taxa de serviço entra depois do desconto: o cupom não a desconta
+        valor_total = subtotal - valor_desconto + taxa_servico
 
         # 5.1 Pagamento online: cada pessoa só pode ter UMA reserva
         # aguardando pagamento por vez.
@@ -784,6 +794,7 @@ def criar_reserva(request):
                         "valor_base": str(pendente.valor_base),
                         "valor_adicionais": str(pendente.valor_adicionais),
                         "valor_desconto": str(pendente.valor_desconto),
+                        "valor_taxa_servico": str(pendente.valor_taxa_servico),
                         "valor_total": str(pendente.valor_total),
                     },
                 }, status=status.HTTP_200_OK)
@@ -837,10 +848,16 @@ def criar_reserva(request):
             valor_base=valor_base,
             valor_desconto=valor_desconto,
             valor_adicionais=valor_adicionais,
+            valor_taxa_servico=taxa_servico,
             valor_total=valor_total,
             horas_extras=horas_extras,
             quantidade_convidados=convidados,
             expira_em=calcular_expiracao() if exige_pagamento else None
+        )
+
+        # 8.1 Prova do aceite: versão, data, IP e navegador, ligados à reserva.
+        registrar_aceites(
+            aceites_da_reserva, cliente=cliente, reserva=reserva, request=request
         )
 
         # 9. Atualizar o contador do cupom com segurança.
@@ -908,6 +925,7 @@ def criar_reserva(request):
         # confirmada: o e-mail de confirmação sai agora.
         if not exige_pagamento:
             agendar_reserva_confirmada(reserva)
+            agendar_aviso_admins_nova_reserva(reserva)
 
         registrar(
             Registro.RESERVA_CRIADA,
@@ -929,6 +947,7 @@ def criar_reserva(request):
                 "valor_horas_extras": str(valor_extras),
                 "valor_adicionais": str(valor_adicionais),
                 "valor_desconto": str(valor_desconto),
+                "valor_taxa_servico": str(taxa_servico),
                 "valor_total": str(valor_total)
             }
         }, status=status.HTTP_201_CREATED)

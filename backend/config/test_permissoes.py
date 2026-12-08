@@ -21,9 +21,13 @@ NEGADO = (401, 403)
 #   cliente  -> só cliente logado
 #   admin    -> só administrador
 #   leitura  -> GET para todos; escrita só administrador
+#   dono     -> só o dono técnico (superusuário); nem administrador comum
 ROTAS = [
     # Públicas
     ("post", "/api/admin-login/", "publico"),
+    ("post", "/api/admin-login/codigo/", "publico"),
+    ("post", "/api/admin-esqueci-senha/", "publico"),
+    ("post", "/api/admin-redefinir-senha/", "publico"),
     ("get", "/api/disponibilidade/", "publico"),
     ("get", "/api/situacao-pagamento/", "publico"),
     ("post", "/api/validar-cupom/", "publico"),
@@ -33,12 +37,21 @@ ROTAS = [
     ("post", "/api/cliente/esqueci-senha/", "publico"),
     ("post", "/api/cliente/redefinir-senha/", "publico"),
     ("post", "/api/pagamentos/webhook/", "publico"),
+    ("post", "/api/avaliacao/consultar/", "publico"),
+    ("post", "/api/avaliacao/responder/", "publico"),
     # Criar reserva: a rota aceita todos, mas recusa quem não é cliente
     # com 401 (login_necessario). Conferido em reservas/tests.
 
     # Leitura pública, escrita do administrador
     ("get", "/api/adicionais/", "publico"),
     ("post", "/api/adicionais/", "admin"),
+    ("get", "/api/painel/acesso/", "admin"),
+    ("get", "/api/painel/avaliacoes/", "admin"),
+    ("post", "/api/painel/minha-senha/", "admin"),
+    ("post", "/api/painel/administradores/", "dono"),
+    ("post", "/api/painel/administradores/1/convite/", "dono"),
+    ("post", "/api/painel/administradores/1/desativar/", "dono"),
+    ("post", "/api/painel/administradores/1/reativar/", "dono"),
     ("get", "/api/configuracao-laje/reserva/", "publico"),
     ("put", "/api/configuracao-laje/reserva/", "admin"),
     ("get", "/api/dias-bloqueados/", "publico"),
@@ -46,6 +59,7 @@ ROTAS = [
 
     # Cliente
     ("get", "/api/cliente/meus-dados/", "cliente"),
+    ("post", "/api/cliente/trocar-senha/", "cliente"),
     ("get", "/api/cliente/minhas-reservas/", "cliente"),
     ("get", "/api/cliente/minhas-reservas/LDM-X/", "cliente"),
     ("post", "/api/cliente/minhas-reservas/LDM-X/cancelar/", "cliente"),
@@ -131,6 +145,7 @@ class TesteMatrizDePermissoes(TestCase):
             "publico": {"visitante": True, "cliente": True, "admin": True},
             "cliente": {"visitante": False, "cliente": True, "admin": False},
             "admin": {"visitante": False, "cliente": False, "admin": True},
+            "dono": {"visitante": False, "cliente": False, "admin": False},
         }
 
         for metodo, rota, regra in ROTAS:

@@ -1,0 +1,10 @@
+# Expira reservas não pagas e confere pagamentos pendentes no Mercado Pago.
+# Disparado a cada 5 minutos pelo laje-tarefas.timer.
+[Unit]
+Description=Laje do Modesto - tarefas periódicas
+
+[Service]
+Type=oneshot
+User=laje
+WorkingDirectory=/srv/laje/app/backend
+ExecStart=/srv/laje/venv/bin/python manage.py tarefas_periodicas

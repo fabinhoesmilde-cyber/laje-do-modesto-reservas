@@ -12,14 +12,27 @@ O administrador é o responsável pelo gerenciamento completo das reservas e pel
 
 # Acesso ao Sistema
 
-O acesso ao painel administrativo é realizado através da página de login.
+Para chegar ao login do painel:
 
-O administrador deverá informar:
+* clique em **Área do administrador**, no rodapé da página inicial; ou
+* digite `seudominio.com.br/painel`.
 
-* Usuário
-* Senha
+O login tem duas etapas:
 
-Após a autenticação, o sistema gerará um Token de acesso que permitirá utilizar as funcionalidades administrativas.
+1. Informe **usuário** e **senha** e clique em **Continuar**.
+2. Abra o e-mail do administrador e digite o **código de 6 números**. O
+   código vale 10 minutos. Se não chegar, confira o spam ou clique em
+   **Reenviar código**.
+
+Errar a senha 5 vezes seguidas bloqueia o login por 15 minutos.
+
+**Esqueci a senha:** na tela de login, clique em **Esqueci a senha** e
+informe o e-mail do administrador. Chega um link (válido por 1 hora) para
+criar uma senha nova. Ao trocar a senha, quem estava no painel com a senha
+antiga é desconectado.
+
+Entradas no painel, tentativas erradas e trocas de senha ficam em
+**Histórico**.
 
 ---
 
@@ -100,6 +113,85 @@ O administrador poderá consultar o status dos pagamentos realizados pelos clien
 
 ---
 
+# Documentos e termos
+
+No menu **Documentos e termos** ficam os quatro documentos do site: Termos de Locação, Condições e Regulamento de Reservas, Política de Privacidade e Política de Cookies.
+
+* **Os textos são de responsabilidade da Laje do Modesto.** Os rascunhos sugeridos pelo sistema não têm revisão jurídica.
+* Para mudar um documento, clique em **Criar nova versão** (o rascunho começa com o texto atual), edite e use **Pré-visualizar**. Depois, **Publicar**.
+* **Uma versão publicada não pode ser alterada nem excluída.** Para corrigir, crie outra versão.
+* Marque **"exige novo aceite"** quando a mudança for relevante: quem já reservou terá de aceitar a versão nova ao pedir uma alteração.
+* Pontos marcados com **[A CONFIRMAR]** precisam ser resolvidos e a marca apagada; enquanto houver algum, o sistema não publica. O editor mostra quantos faltam.
+* Em cada versão, **Aceites** mostra quem aceitou. Os aceites de uma reserva também aparecem na reserva e na ficha do cliente, com data, IP, navegador e o código de verificação do texto. Aceites não podem ser alterados nem apagados.
+
+Os rascunhos sugeridos são cadastrados uma vez com `python manage.py criar_rascunhos_documentos` (ver Deploy).
+
+---
+
+# Acesso ao painel (senha e administradores)
+
+Em **Configurações > Acesso ao painel**:
+
+**Minha senha** (todo administrador): informe a senha atual e a nova duas
+vezes. Você continua conectado neste aparelho e sai dos outros. Chega um
+e-mail avisando da troca.
+
+**Administradores** (só a conta do dono técnico vê e usa esta parte):
+
+* A lista mostra quem tem acesso, o usuário, o e-mail, o último acesso e a
+  situação: *Ativo*, *Aguardando criar a senha* ou *Desativado*.
+* **Adicionar administrador:** informe nome, usuário (para entrar) e
+  e-mail. Ninguém digita a senha de outra pessoa: o novo administrador
+  recebe um convite por e-mail (válido por 48 horas) e cria a própria
+  senha. Se o link vencer, use o botão de reenviar o convite.
+* O novo administrador tem as mesmas permissões no dia a dia (reservas,
+  pagamentos, configurações etc.), mas não adiciona nem desativa
+  administradores.
+* **Desativar:** a pessoa sai do painel na hora e não consegue mais entrar.
+  A conta não é apagada: o Histórico continua mostrando o que ela fez.
+  Dá para reativar depois. Ninguém desativa a própria conta.
+* Cada administrador precisa de um e-mail próprio: é para ele que vão o
+  código de acesso e o "Esqueci a senha".
+
+Trocas de senha, administradores adicionados, desativados e reativados
+ficam no **Histórico**, com quem fez.
+
+---
+
+# Taxa de serviço
+
+Em **Configurações > Valores** fica a **taxa de serviço** (padrão R$ 20,00),
+somada a cada reserva nova; 0 deixa de cobrar. O cupom não a desconta. Na
+**Nova reserva** do painel ela vem marcada em "Cobrar a taxa de serviço";
+desmarque para não cobrar. No cancelamento grátis ela volta ao cliente; fora
+do prazo fica retida, e a multa de 20% vale sobre o resto. O relatório mostra
+o total de taxas de serviço do período.
+
+---
+
+# Avisos de nova reserva
+
+Quando uma reserva é **confirmada** (paga pelo Mercado Pago, sem pagamento
+online ou criada pelo painel), todos os administradores ativos recebem um
+e-mail com o código, a data, o horário, o valor, os convidados e os dados
+do cliente. Quem criou a reserva pelo painel não recebe o próprio aviso.
+Dica: deixe as notificações do app de e-mail ligadas no celular.
+
+---
+
+# Avaliações
+
+No dia seguinte à festa (a partir das 10h), o cliente recebe um e-mail de
+agradecimento com um link para avaliar a festa de 1 a 5 estrelas. Notas de
+1 a 3 exigem dizer o que não foi bom; a sugestão de melhoria é opcional.
+
+No menu **Avaliações** você vê a nota média, quantas estrelas, quantos
+clientes responderam e cada avaliação com os comentários. Marque **Mostrar
+só as notas de 1 a 3** para ver o que precisa melhorar. As avaliações não
+aparecem no site.
+
+---
+
 # Logout
 
 Ao finalizar o uso do sistema, o administrador deverá utilizar a opção **Sair**, encerrando a sessão com segurança.
@@ -115,6 +207,6 @@ Ao finalizar o uso do sistema, o administrador deverá utilizar a opção **Sair
 
 ---
 
-**Versão:** 1.0
+**Versão:** 1.1
 
 **Status:** Em desenvolvimento

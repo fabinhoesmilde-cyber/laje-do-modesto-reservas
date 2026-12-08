@@ -108,6 +108,9 @@ class TesteCriacaoReservaComCupom(TestCase):
         ConfiguracaoReserva.objects.create(
             valor_base=Decimal("700.00"),
             valor_hora_extra=Decimal("60.00"),
+            # Sem taxa de serviço: a taxa tem os próprios testes
+            # em test_taxa_servico.py.
+            taxa_servico=Decimal("0"),
         )
 
         self.status = StatusReserva.objects.create(

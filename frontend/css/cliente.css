@@ -558,6 +558,31 @@ select {
   margin-top: 12px;
 }
 
+.pagina-conta #formSenha {
+  margin-top: 4px;
+}
+
+.pagina-conta .mostrar-senhas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 14px;
+  font-weight: normal;
+  cursor: pointer;
+}
+
+.pagina-conta .mostrar-senhas input {
+  width: auto;
+  margin: 0;
+}
+
+.pagina-conta .senha-esqueci {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #555;
+  text-align: left;
+}
+
 /* ----- celular ----- */
 
 @media (max-width: 700px) {
@@ -630,4 +655,103 @@ select {
   textarea {
     font-size: 16px; /* evita o zoom automático do iPhone ao tocar no campo */
   }
+}
+
+/* ----- documentos aceitos e novo aceite (aceites-cliente.js) ----- */
+
+.aceites-reserva {
+  margin-top: 12px;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 10px;
+}
+
+.aceites-reserva summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #374151;
+  padding: 4px 0;
+}
+
+.aceites-lista {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.aceite-item,
+.novo-aceite-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.aceite-item > div {
+  display: grid;
+  gap: 2px;
+}
+
+.aceite-item span {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.btn-ler-documento {
+  background: none;
+  border: 1px solid #0d6efd;
+  color: #0d6efd;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.btn-ler-documento:hover,
+.btn-ler-documento:focus-visible {
+  background: #0d6efd;
+  color: #fff;
+}
+
+.novo-aceite {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #f59e0b;
+  border-radius: 8px;
+  background: #fffbeb;
+}
+
+.novo-aceite[hidden] {
+  display: none;
+}
+
+.novo-aceite-intro {
+  margin: 0;
+  font-weight: 600;
+}
+
+.novo-aceite-item label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  flex: 1 1 220px;
+  cursor: pointer;
+}
+
+.novo-aceite-item small {
+  flex-basis: 100%;
+}
+
+/* aviso sobre o uso dos dados no cadastro */
+.aviso-dados {
+  margin: 14px 0 4px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
 }

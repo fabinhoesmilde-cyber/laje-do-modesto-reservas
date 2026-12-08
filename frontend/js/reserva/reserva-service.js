@@ -100,7 +100,14 @@ class ReservaService {
                 ? Number(this.cupomAplicado.valor_desconto) || 0
                 : 0;
 
-        const total = Math.max(0, subtotal - desconto);
+        // A taxa de serviço entra depois do cupom (o cupom não a desconta).
+        const taxaServico =
+            Number(
+                configuracoes.taxa_servico ??
+                configuracoes.taxaServico ?? 0
+            ) || 0;
+
+        const total = Math.max(0, subtotal - desconto) + taxaServico;
 
         return {
             duracao,
@@ -108,6 +115,7 @@ class ReservaService {
             valorHorasExtras,
             valorAdicionais,
             desconto,
+            taxaServico,
             subtotal,
             total
         };

@@ -16,6 +16,7 @@ from pagamentos.mercadopago import MercadoPagoErro
 from pagamentos.models import Pagamento
 from reservas.apoio_testes import criar_login_do_cliente
 from reservas.models import Reserva, StatusReserva
+from reservas.apoio_testes import contratada_ha
 
 REEMBOLSO = {"order_id": "x", "status": "refunded", "status_detail": "refunded"}
 
@@ -206,6 +207,7 @@ class TesteCancelamentoDoCliente(BaseReembolso):
     def test_fora_do_prazo_so_devolve_quando_o_adm_aprovar(self, reembolsar):
         reserva = self.reserva(dias=3)
         self.pago(reserva, "1000.00")
+        contratada_ha(reserva)
 
         resposta = self.cancelar(reserva)
 

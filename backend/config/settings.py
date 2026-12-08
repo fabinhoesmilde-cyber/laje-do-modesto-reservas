@@ -60,6 +60,8 @@ INSTALLED_APPS = [
     'configuracao_laje',
     'dias_bloqueados',
     'historico',
+    'documentos',
+    'avaliacoes',
 ]
 
 MIDDLEWARE = [
@@ -200,6 +202,14 @@ DEFAULT_FROM_EMAIL = config(
 # Endereço do site, usado nos links enviados por e-mail
 FRONTEND_URL = config('FRONTEND_URL', default='http://127.0.0.1:5500')
 
+# Entrada no painel em duas etapas: senha + código enviado ao e-mail do
+# administrador (config/auth_views.py). Só desligue para testes locais.
+LOGIN_ADMIN_COM_CODIGO = config('LOGIN_ADMIN_COM_CODIGO', default=True, cast=bool)
+
+# Admin do Django em /admin/ (entra sem o código por e-mail). Em produção,
+# deixe False: tudo o que o dono precisa está no painel.
+ADMIN_DJANGO_ATIVO = config('ADMIN_DJANGO_ATIVO', default=True, cast=bool)
+
 # Limite de tentativas nos endpoints públicos
 REST_FRAMEWORK = {
     # Fechado por padrão: rota pública precisa dizer AllowAny de propósito.
@@ -262,8 +272,15 @@ if USAR_HTTPS:
 
 # Atrás de um proxy (Nginx, hospedagem) que recebe o HTTPS e repassa em
 # HTTP: o proxy avisa pelo cabeçalho X-Forwarded-Proto.
-if config('ATRAS_DE_PROXY', default=False, cast=bool):
+ATRAS_DE_PROXY = config('ATRAS_DE_PROXY', default=False, cast=bool)
+if ATRAS_DE_PROXY:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# Limite de tentativas por IP: sem proxy, vale o IP da conexão; atrás do
+# proxy, o último endereço do X-Forwarded-For (o que o nosso proxy pôs).
+# Sem isso o DRF usaria o cabeçalho inteiro, que o visitante pode forjar
+# para escapar do limite.
+REST_FRAMEWORK['NUM_PROXIES'] = 1 if ATRAS_DE_PROXY else 0
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'

@@ -22,6 +22,7 @@ from pagamentos.models import Pagamento
 from reservas.apoio_testes import criar_login_do_cliente, postar_reserva
 from reservas.models import PedidoAlteracao, Reserva, StatusReserva
 from reservas.pagamento_reserva import expirar_vencidas
+from reservas.apoio_testes import contratada_ha
 
 STATUS = (
     "CONFIRMADA", "CANCELADA", "ALTERACAO_SOLICITADA",
@@ -224,7 +225,7 @@ class TesteHistoricoDaReserva(BaseHistorico):
         self.assertEqual(registro.reserva, reserva)
 
     def test_cancelamento_pedido_e_aprovado_pelo_admin(self):
-        reserva = self.reserva(dias=3)
+        reserva = contratada_ha(self.reserva(dias=3))
 
         self.client.post(
             f"/api/cliente/minhas-reservas/{reserva.codigo_reserva}/cancelar/",
@@ -335,7 +336,7 @@ class TesteHistoricoDaReserva(BaseHistorico):
 
 class TesteRotaDoHistorico(BaseHistorico):
     def test_admin_ve_o_historico_da_reserva_do_mais_novo_ao_mais_antigo(self):
-        reserva = self.reserva(dias=3)
+        reserva = contratada_ha(self.reserva(dias=3))
         self.client.post(
             f"/api/cliente/minhas-reservas/{reserva.codigo_reserva}/cancelar/",
             **self.login,

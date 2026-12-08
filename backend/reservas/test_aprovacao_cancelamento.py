@@ -7,6 +7,7 @@ from rest_framework.authtoken.models import Token
 
 from clientes.models import Cliente
 from reservas.models import Reserva, StatusReserva
+from reservas.apoio_testes import contratada_ha
 
 
 class TesteAprovacaoCancelamento(TestCase):
@@ -72,6 +73,7 @@ class TesteAprovacaoCancelamento(TestCase):
         self.reserva.taxa_cancelamento = None
         self.reserva.valor_reembolso = None
         self.reserva.save()
+        contratada_ha(self.reserva)
 
         resposta = self.enviar("aprovar-cancelamento")
 

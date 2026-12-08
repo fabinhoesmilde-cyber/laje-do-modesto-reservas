@@ -9,6 +9,7 @@ from django.utils import timezone
 from adicionais.models import Adicional
 from clientes.models import Cliente
 from reservas.models import Reserva, ReservaAdicional, StatusReserva
+from reservas.apoio_testes import contratada_ha
 
 SENHA = "Laje-Segura-2026!"
 
@@ -149,7 +150,7 @@ class TesteMinhasReservas(TestCase):
         self.assertEqual(Decimal(previa["reembolso"]), Decimal("700.00"))
 
     def test_previa_com_taxa_de_20_por_cento_fora_do_prazo(self):
-        self.criar(dias=3)
+        contratada_ha(self.criar(dias=3))
 
         previa = self.listar().json()[0]["previa_cancelamento"]
 

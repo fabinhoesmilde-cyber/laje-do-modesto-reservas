@@ -36,7 +36,7 @@ from .emails import (
     agendar_reserva_cancelada_pelo_admin,
 )
 from .models import Reserva, StatusReserva
-from .regras import calcular_cancelamento
+from .regras import calcular_cancelamento_da_reserva
 
 ZERO = Decimal("0.00")
 
@@ -109,7 +109,7 @@ def calcular_cancelamento_do_admin(reserva, modo):
     if modo == DEVOLUCAO_INTEGRAL:
         taxa = ZERO
     else:
-        regra = calcular_cancelamento(reserva.data_reserva, reserva.valor_total)
+        regra = calcular_cancelamento_da_reserva(reserva)
         taxa = min(Decimal(regra["taxa"]), pago)
 
     return {"pago": pago, "taxa": taxa, "devolver": max(pago - taxa, ZERO)}

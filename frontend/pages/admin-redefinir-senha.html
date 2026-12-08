@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Nova senha do painel - Laje do Modesto</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin-login.css">
+</head>
+<body class="adm-login-pagina">
+
+  <main class="adm-login">
+    <a href="index.html" class="adm-login-marca">Laje do Modesto</a>
+
+    <section class="adm-login-cartao" aria-live="polite">
+      <form id="formNovaSenha" class="adm-etapa" novalidate>
+        <span class="adm-selo" aria-hidden="true">🔑</span>
+        <h1>Nova senha do painel</h1>
+        <p class="adm-sub">Use pelo menos 8 caracteres, misturando letras e números. Evite senhas comuns.</p>
+
+        <label for="novaSenha">Nova senha</label>
+        <div class="adm-senha">
+          <input type="password" id="novaSenha" autocomplete="new-password" required>
+          <button type="button" class="adm-ver-senha" data-alvo="novaSenha" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+        </div>
+
+        <label for="repetirSenha">Repita a nova senha</label>
+        <input type="password" id="repetirSenha" autocomplete="new-password" required>
+
+        <p class="adm-msg" id="msgNovaSenha" role="alert"></p>
+
+        <button type="submit" class="adm-botao" id="btnNovaSenha">Salvar nova senha</button>
+      </form>
+
+      <div id="senhaSalva" class="adm-etapa" hidden>
+        <span class="adm-selo" aria-hidden="true">✅</span>
+        <h1>Senha alterada</h1>
+        <p class="adm-sub">Quem estava no painel com a senha antiga foi desconectado.</p>
+        <a href="admin-login.html" class="adm-botao">Entrar no painel</a>
+      </div>
+    </section>
+
+    <a href="index.html" class="adm-voltar-site">← Voltar ao site</a>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/admin-redefinir-senha.js"></script>
+</body>
+</html>

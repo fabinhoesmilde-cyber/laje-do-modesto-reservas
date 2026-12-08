@@ -204,6 +204,12 @@ setConfiguracoes(configuracoes) {
         duracaoReserva:
             configuracoes.duracao_reserva ?? 8,
 
+        // Taxa de serviço: cobrada à parte, sem desconto de cupom.
+        taxaServico: Number(
+            configuracoes.taxa_servico ??
+            0
+        ),
+
         horarioLimite:
             configuracoes.horario_limite ?? 29
 

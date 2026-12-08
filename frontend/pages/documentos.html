@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentos e políticas - Laje do Modesto</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/documentos-leitura.css">
+  <link rel="stylesheet" href="../css/aviso-cookies.css">
+  <link rel="stylesheet" href="../css/documentos.css">
+</head>
+<body class="pagina-documentos">
+
+  <header class="docs-topo">
+    <a href="index.html" class="docs-marca">Laje do Modesto</a>
+    <nav aria-label="Atalhos">
+      <a href="reservas.html">Reservar</a>
+      <a href="minha-conta.html">Minha conta</a>
+    </nav>
+  </header>
+
+  <main class="docs-pagina">
+    <h1>Documentos e políticas</h1>
+    <p class="docs-intro">
+      Aqui ficam as regras da locação e como tratamos os seus dados.
+      Cada documento mostra a versão em vigor e a data de publicação.
+    </p>
+
+    <nav class="docs-abas" id="docsAbas" aria-label="Documentos"></nav>
+
+    <article class="docs-documento" id="docsDocumento" aria-live="polite">
+      <p class="docs-carregando">Carregando...</p>
+    </article>
+
+    <section class="docs-anteriores" id="docsAnteriores" hidden>
+      <h2>Versões anteriores</h2>
+      <ul id="docsListaAnteriores"></ul>
+    </section>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/documentos-leitura.js"></script>
+  <script src="../js/documentos-pagina.js"></script>
+  <script src="../js/aviso-cookies.js"></script>
+</body>
+</html>

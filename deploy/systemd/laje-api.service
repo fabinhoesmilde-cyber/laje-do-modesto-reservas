@@ -1,0 +1,18 @@
+# API Django com Gunicorn. Copie para /etc/systemd/system/ (ver docs/09).
+[Unit]
+Description=Laje do Modesto - API (Gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=laje
+Group=www-data
+WorkingDirectory=/srv/laje/app/backend
+# O .env fica em /srv/laje/app/backend/.env (lido pelo próprio Django).
+ExecStart=/srv/laje/venv/bin/gunicorn config.wsgi:application \
+    --bind 127.0.0.1:8000 --workers 2 --timeout 60 \
+    --access-logfile - --error-logfile -
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

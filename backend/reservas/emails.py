@@ -13,6 +13,8 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.db import transaction
 
+from configuracao_laje.contato import com_assinatura
+
 logger = logging.getLogger(__name__)
 
 
@@ -23,12 +25,14 @@ def _reais(valor):
 
 
 def _detalhes(reserva):
+    taxa = Decimal(getattr(reserva, "valor_taxa_servico", 0) or 0)
+    inclui = f" (inclui taxa de serviço de {_reais(taxa)})" if taxa > 0 else ""
     return (
         f"Código da reserva: {reserva.codigo_reserva}\n"
         f"Data: {reserva.data_reserva.strftime('%d/%m/%Y')}\n"
         f"Horário: {reserva.hora_inicio.strftime('%H:%M')} às "
         f"{reserva.hora_fim.strftime('%H:%M')}\n"
-        f"Valor total: {_reais(reserva.valor_total)}\n"
+        f"Valor total: {_reais(reserva.valor_total)}{inclui}\n"
     )
 
 
@@ -41,7 +45,7 @@ def _enviar(reserva, assunto, mensagem):
     try:
         send_mail(
             subject=assunto,
-            message=mensagem,
+            message=com_assinatura(mensagem),
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[destino],
             fail_silently=False,
@@ -106,12 +110,15 @@ def enviar_alteracao_decidida(reserva, aprovada, diferenca):
     nome = (reserva.cliente.nome or "").split(" ")[0] or "cliente"
     diferenca = Decimal(diferenca)
 
+    # A devolução vem depois dos dados da reserva, para que o
+    # "ficou assim:" seja seguido direto pelos dados.
+    devolucao = ""
     if aprovada:
         texto = "Seu pedido de alteração foi APROVADO. A reserva ficou assim:"
         if diferenca < 0:
-            texto += (
-                f"\n\nA diferença de {_reais(-diferenca)} será devolvida "
-                "pelo mesmo meio de pagamento."
+            devolucao = (
+                f"A diferença de {_reais(-diferenca)} será devolvida "
+                "pelo mesmo meio de pagamento.\n\n"
             )
         assunto = "Alteração aprovada - Laje do Modesto"
     else:
@@ -120,14 +127,15 @@ def enviar_alteracao_decidida(reserva, aprovada, diferenca):
             "continua como estava:"
         )
         if diferenca > 0:
-            texto += (
-                f"\n\nA diferença que você pagou ({_reais(diferenca)}) "
-                "foi devolvida pelo Mercado Pago."
+            devolucao = (
+                f"A diferença que você pagou ({_reais(diferenca)}) "
+                "foi devolvida pelo Mercado Pago.\n\n"
             )
         assunto = "Alteração não aprovada - Laje do Modesto"
 
     mensagem = (
         f"Olá, {nome}!\n\n{texto}\n\n{_detalhes(reserva)}\n"
+        f"{devolucao}"
         f"Veja os detalhes em Minha conta:\n{_link_minha_conta()}\n"
     )
 
@@ -181,3 +189,60 @@ def enviar_reserva_alterada_pelo_admin(reserva):
 
 def agendar_reserva_alterada_pelo_admin(reserva):
     transaction.on_commit(lambda: enviar_reserva_alterada_pelo_admin(reserva))
+
+
+# ---------------------------------------------------------------------------
+# Aviso para a equipe: nova reserva confirmada
+# ---------------------------------------------------------------------------
+
+def _admins_para_avisar(exceto_id=None):
+    from django.contrib.auth import get_user_model
+
+    usuarios = get_user_model().objects.filter(
+        is_staff=True, is_active=True
+    ).exclude(email="")
+
+    if exceto_id is not None:
+        usuarios = usuarios.exclude(pk=exceto_id)
+
+    # Quem ainda não criou a senha (convite pendente) não recebe
+    return [u for u in usuarios if u.has_usable_password()]
+
+
+def enviar_aviso_admins_nova_reserva(reserva, exceto_id=None):
+    cliente = reserva.cliente
+    painel = f"{settings.FRONTEND_URL.rstrip('/')}/admin.html"
+    data = reserva.data_reserva.strftime("%d/%m/%Y")
+
+    mensagem = (
+        "Nova reserva confirmada na Laje do Modesto.\n\n"
+        f"{_detalhes(reserva)}"
+        f"Convidados: {reserva.quantidade_convidados}\n\n"
+        f"Cliente: {cliente.nome}\n"
+        f"Telefone: {cliente.telefone or '-'}\n"
+        f"E-mail: {cliente.email or '-'}\n\n"
+        f"Ver no painel: {painel}"
+    )
+
+    for admin in _admins_para_avisar(exceto_id):
+        try:
+            send_mail(
+                subject=f"Nova reserva: {data} ({reserva.codigo_reserva})",
+                message=mensagem,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[admin.email],
+                fail_silently=False,
+            )
+        except Exception:
+            logger.exception(
+                "Falha ao avisar %s da reserva %s.",
+                admin.get_username(), reserva.codigo_reserva,
+            )
+
+
+def agendar_aviso_admins_nova_reserva(reserva, exceto=None):
+    """Avisa a equipe quando a transação terminar (quem criou não recebe)."""
+    exceto_id = getattr(exceto, "pk", None)
+    transaction.on_commit(
+        lambda: enviar_aviso_admins_nova_reserva(reserva, exceto_id)
+    )

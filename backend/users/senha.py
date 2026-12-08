@@ -7,6 +7,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
+
+from configuracao_laje.contato import com_assinatura
 from django.db import transaction
 from django.utils import timezone
 from rest_framework import status
@@ -19,12 +21,15 @@ from rest_framework.decorators import (
 )
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
+
+from config.autenticacao import TokenComValidade, novo_token
 
 from clientes.models import Cliente
 
 from .cadastro import erro
 from .models import ReinicioSenha
+from .permissoes import IsCliente
 from .servicos import gerar_hash
 
 logger = logging.getLogger(__name__)
@@ -102,7 +107,7 @@ def enviar_email_reinicio(usuario, token):
 
     send_mail(
         subject="Nova senha - Laje do Modesto",
-        message=mensagem,
+        message=com_assinatura(mensagem),
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[usuario.email],
         fail_silently=False,
@@ -209,3 +214,92 @@ def redefinir_senha(request):
     return Response(
         {"mensagem": "Senha alterada. Agora você já pode entrar."}
     )
+
+# ---------------------------------------------------------------------------
+# Trocar a senha estando logado (Minha conta)
+# ---------------------------------------------------------------------------
+
+class TrocarSenhaThrottle(UserRateThrottle):
+    """Contra quem pega um aparelho logado e tenta adivinhar a senha atual."""
+    scope = "trocar_senha"
+    rate = "10/hour"
+
+
+def enviar_aviso_senha_trocada(usuario):
+    base = settings.FRONTEND_URL.rstrip("/")
+    nome = usuario.first_name or "cliente"
+
+    mensagem = (
+        f"Olá, {nome}!\n\n"
+        "A senha da sua conta na Laje do Modesto acabou de ser alterada "
+        "pela área Minha conta.\n\n"
+        "Se foi você, não precisa fazer nada.\n\n"
+        "Se não foi você, crie uma nova senha agora pelo link abaixo e "
+        "fale com a gente:\n\n"
+        f"{base}/esqueci-senha.html"
+    )
+
+    send_mail(
+        subject="Sua senha foi alterada - Laje do Modesto",
+        message=com_assinatura(mensagem),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[usuario.email],
+        fail_silently=False,
+    )
+
+
+@api_view(["POST"])
+@authentication_classes([TokenComValidade])
+@permission_classes([IsCliente])
+@throttle_classes([TrocarSenhaThrottle])
+def trocar_senha(request):
+    dados = request.data
+
+    if not isinstance(dados, dict):
+        return erro("Dados inválidos.")
+
+    senha_atual = str(dados.get("senha_atual") or "")
+    nova_senha = str(dados.get("nova_senha") or "")
+
+    if not senha_atual or not nova_senha:
+        return erro("Informe a senha atual e a nova senha.")
+
+    usuario = request.user
+
+    # 400, e não 401: o cliente continua logado, só errou a senha atual
+    if not usuario.check_password(senha_atual):
+        return erro("A senha atual está incorreta.")
+
+    if senha_atual == nova_senha:
+        return erro("A nova senha precisa ser diferente da atual.")
+
+    try:
+        validate_password(nova_senha, user=usuario)
+    except ValidationError as problema:
+        return erro(" ".join(problema.messages))
+
+    # O aviso sai antes de gravar: o envio pode levar segundos e, até a
+    # troca do token, este aparelho continua com acesso.
+    try:
+        enviar_aviso_senha_trocada(usuario)
+    except Exception:
+        # O aviso é um extra: a troca acontece mesmo assim
+        logger.exception("Falha ao enviar o aviso de senha alterada.")
+
+    with transaction.atomic():
+        usuario.set_password(nova_senha)
+        usuario.save(update_fields=["password"])
+
+        # Os outros aparelhos saem; este recebe um token novo e continua
+        token = novo_token(usuario)
+
+        # Link de "Esqueci a senha" pedido antes não vale mais
+        ReinicioSenha.objects.filter(
+            user=usuario,
+            usado_em__isnull=True,
+        ).delete()
+
+    return Response({
+        "mensagem": "Senha alterada. Os outros aparelhos foram desconectados.",
+        "token": token.key,
+    })

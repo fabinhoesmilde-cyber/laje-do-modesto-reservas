@@ -152,11 +152,9 @@ function validarEtapaAtual() {
 
         case 5:
 
-            const aceitou = document.getElementById("aceitar-termos");
+            if (!termosReserva.validar()) {
 
-            if (!aceitou.checked) {
-
-                alert("Você deve aceitar os termos da locação.");
+                alert("Para continuar, aceite os documentos desta etapa.");
                 return false;
 
             }
@@ -291,7 +289,10 @@ async function enviarReserva() {
 
         adicionais: reserva.getAdicionaisSelecionados().map(a => ({
             id: a.id
-        }))
+        })),
+
+        // Versões dos documentos aceitos (o servidor confere e registra)
+        aceites: termosReserva.aceites()
 
     };
 
@@ -343,6 +344,15 @@ async function enviarReserva() {
         if (!resposta.ok) {
 
             alert(resultado.erro || "Erro ao criar reserva.");
+
+            // Termo mudou ou faltou aceite: volta para a etapa Termos com a
+            // versão atual, sem nada marcado.
+            if (resultado.aceites_faltando || resultado.aceites_desatualizados) {
+                await termosReserva.carregar();
+                currentStep = titles.indexOf("Termos");
+                updateWizard();
+            }
+
             return;
 
         }

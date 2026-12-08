@@ -21,7 +21,8 @@ class BaseSessao(TestCase):
         cache.clear()
         Usuario = get_user_model()
         self.admin = Usuario.objects.create_user(
-            username="chefe", password=SENHA, is_staff=True
+            username="chefe", password=SENHA, is_staff=True,
+            email="chefe@laje.com",
         )
         self.usuario = Usuario.objects.create_user(
             username="maria@teste.com", email="maria@teste.com", password=SENHA
@@ -32,8 +33,20 @@ class BaseSessao(TestCase):
         )
 
     def entrar_admin(self):
+        """Entrada em duas etapas: senha e o código enviado por e-mail."""
+        import re
+
+        from django.core import mail
+
         resposta = self.client.post(
             "/api/admin-login/", {"username": "chefe", "password": SENHA},
+            content_type="application/json",
+        )
+        self.assertEqual(resposta.status_code, 200, resposta.content)
+        codigo = re.search(r"\b(\d{6})\b", mail.outbox[-1].body).group(1)
+        resposta = self.client.post(
+            "/api/admin-login/codigo/",
+            {"desafio": resposta.json()["desafio"], "codigo": codigo},
             content_type="application/json",
         )
         self.assertEqual(resposta.status_code, 200, resposta.content)

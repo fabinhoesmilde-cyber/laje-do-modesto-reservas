@@ -9,10 +9,15 @@ from rest_framework.decorators import (
 from rest_framework.response import Response
 
 from clientes.models import Cliente
+from documentos.aceites import (
+    aceites_da_reserva,
+    pendentes_de_novo_aceite,
+    resumo_do_documento,
+)
 from reservas import alteracao
 from reservas.models import PedidoAlteracao, Reserva, ReservaAdicional
 from reservas.pagamento_reserva import chave_de_acompanhamento
-from reservas.regras import calcular_cancelamento
+from reservas.regras import calcular_cancelamento_da_reserva, festa_ja_comecou
 
 from .permissoes import IsCliente
 
@@ -27,13 +32,14 @@ def previa_do_cancelamento(reserva):
     Mostra ao cliente, antes de ele decidir, quanto pagaria de taxa e
     quanto receberia de volta se cancelasse agora.
     """
-    resultado = calcular_cancelamento(
-        reserva.data_reserva, reserva.valor_total
-    )
+    resultado = calcular_cancelamento_da_reserva(reserva)
 
     return {
         "dentro_do_prazo": resultado["dentro_do_prazo"],
+        "arrependimento": resultado["arrependimento"],
         "taxa": dinheiro(resultado["taxa"]),
+        "taxa_servico_retida": dinheiro(resultado["taxa_servico_retida"]),
+        "multa": dinheiro(resultado["multa"]),
         "reembolso": dinheiro(resultado["reembolso"]),
     }
 
@@ -69,6 +75,9 @@ def dados_da_reserva(reserva, detalhado=False):
         and reserva.data_reserva >= timezone.localdate()
     )
 
+    # Depois do horário de início, o espaço já está em uso: sem cancelamento.
+    pode_cancelar = futura_confirmada and not festa_ja_comecou(reserva)
+
     dados = {
         "codigo_reserva": reserva.codigo_reserva,
         "status": nome_status,
@@ -77,11 +86,11 @@ def dados_da_reserva(reserva, detalhado=False):
         "hora_fim": reserva.hora_fim.strftime("%H:%M"),
         "valor_total": dinheiro(reserva.valor_total),
         "quantidade_convidados": reserva.quantidade_convidados,
-        "pode_cancelar": futura_confirmada,
+        "pode_cancelar": pode_cancelar,
         "pode_alterar": futura_confirmada,
     }
 
-    if futura_confirmada:
+    if pode_cancelar:
         dados["previa_cancelamento"] = previa_do_cancelamento(reserva)
 
     pedido = _pedido_para_mostrar(reserva)
@@ -117,6 +126,7 @@ def dados_da_reserva(reserva, detalhado=False):
             "valor_base": dinheiro(reserva.valor_base),
             "valor_desconto": dinheiro(reserva.valor_desconto),
             "valor_adicionais": dinheiro(reserva.valor_adicionais),
+            "valor_taxa_servico": dinheiro(reserva.valor_taxa_servico),
             "horas_extras": reserva.horas_extras,
             "adicionais": [
                 {
@@ -128,6 +138,13 @@ def dados_da_reserva(reserva, detalhado=False):
                 for item in ReservaAdicional.objects.filter(
                     reserva=reserva
                 ).select_related("adicional")
+            ],
+            # Documentos aceitos nesta reserva e os que precisam de novo
+            # aceite antes de um pedido de alteração.
+            "aceites": aceites_da_reserva(reserva),
+            "novo_aceite": [
+                resumo_do_documento(documento, natureza)
+                for documento, natureza in pendentes_de_novo_aceite(reserva.cliente)
             ],
         })
 

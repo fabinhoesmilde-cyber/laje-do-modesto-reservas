@@ -147,21 +147,44 @@ class ResumoFinal {
     mostrarResumo() {
 
         const resumo = reservaService.calcularResumo();
+        const horasExtras = Number(reserva.getHorasExtras()) || 0;
+        const horasBase = (resumo.duracao || 0) - horasExtras;
 
-        document.getElementById("final-reserva").textContent =
-            `R$ ${resumo.valorReserva.toFixed(2)}`;
+        const texto = (id, valor) => {
+            const elemento = document.getElementById(id);
+            if (elemento) elemento.textContent = valor;
+        };
+        const mostrarLinha = (id, visivel) => {
+            const linha = document.getElementById(id);
+            if (linha) linha.hidden = !visivel;
+        };
 
-        document.getElementById("final-horas").textContent =
-            `R$ ${resumo.valorHorasExtras.toFixed(2)}`;
+        texto("final-reserva-rotulo", horasBase > 0 ? `Reserva (${horasBase} horas)` : "Reserva");
+        texto("final-reserva", reaisResumo(resumo.valorReserva));
 
-        document.getElementById("final-valor-adicionais").textContent =
-            `R$ ${resumo.valorAdicionais.toFixed(2)}`;
+        texto("final-horas", reaisResumo(resumo.valorHorasExtras));
+        mostrarLinha("final-linha-horas", resumo.valorHorasExtras > 0);
 
-        document.getElementById("final-desconto").textContent =
-            `R$ ${resumo.desconto.toFixed(2)}`;
+        texto("final-valor-adicionais", reaisResumo(resumo.valorAdicionais));
+        mostrarLinha("final-linha-adicionais", resumo.valorAdicionais > 0);
 
-        document.getElementById("final-total").textContent =
-            `R$ ${resumo.total.toFixed(2)}`;
+        texto("final-desconto", `− ${reaisResumo(resumo.desconto)}`);
+        mostrarLinha("final-linha-desconto", resumo.desconto > 0);
+
+        texto("final-taxa", reaisResumo(resumo.taxaServico));
+        mostrarLinha("final-linha-taxa", resumo.taxaServico > 0);
+
+        texto("final-total", reaisResumo(resumo.total));
+
+        const nota = document.querySelector(".resumo-nota");
+        if (nota) nota.hidden = !(resumo.total > 0);
+
+        // Cupom aplicado (ou digitado): a área do cupom fica aberta.
+        const cupom = document.getElementById("resumo-cupom");
+        const campo = document.getElementById("cupom-codigo");
+        if (cupom && (resumo.desconto > 0 || (campo && campo.value.trim()))) {
+            cupom.open = true;
+        }
     }
 
     atualizar() {
@@ -169,52 +192,85 @@ class ResumoFinal {
         this.inicializarCupom();
 
         const cliente = reserva.getCliente() || {};
+        const resumo = reservaService.calcularResumo();
+        const horario = reserva.getHorario();
 
         document.getElementById("final-data").textContent =
-            reserva.getData() || "-";
+            dataPorExtenso(reserva.getData()) || "Data não escolhida";
 
         document.getElementById("final-horario").textContent =
-            reserva.getHorario() || "-";
-
-        const resumo = reservaService.calcularResumo();
+            horario ? faixaDeHorario(horario, resumo.duracao) : "-";
 
         document.getElementById("final-duracao").textContent =
             `${resumo.duracao || 0} horas`;
 
-        document.getElementById("final-nome").textContent =
-            cliente.nome || "-";
-
-        document.getElementById("final-cpf").textContent =
-            cliente.cpf || "-";
-
-        document.getElementById("final-telefone").textContent =
-            cliente.telefone || "-";
-
-        document.getElementById("final-email").textContent =
-            cliente.email || "-";
-
+        // Convidados: do estado ou, se ainda não salvo, do próprio campo.
+        const convidados = Number(cliente.convidados) ||
+            Number(document.getElementById("cliente-convidados")?.value) || 0;
         document.getElementById("final-convidados").textContent =
-            cliente.convidados || 0;
+            convidados ? `${convidados} ${convidados === 1 ? "pessoa" : "pessoas"}` : "-";
 
-        const container = document.getElementById("final-adicionais");
-        container.innerHTML = "";
+        // Dados do cliente: só existem depois do login.
+        const logado = Boolean(cliente.logado);
+        document.getElementById("final-cliente-dados").hidden = !logado;
+        document.getElementById("final-cliente-login").hidden = logado;
+
+        if (logado) {
+            document.getElementById("final-nome").textContent = cliente.nome || "-";
+            document.getElementById("final-cpf").textContent = cliente.cpf || "-";
+            document.getElementById("final-telefone").textContent = cliente.telefone || "-";
+            document.getElementById("final-email").textContent = cliente.email || "-";
+        }
+
+        const lista = document.getElementById("final-adicionais");
+        lista.replaceChildren();
 
         const adicionais = reserva.getAdicionaisSelecionados();
 
         if (adicionais.length === 0) {
-            const vazio = document.createElement("p");
-            vazio.textContent = "Nenhum adicional selecionado.";
-            container.appendChild(vazio);
+            const vazio = document.createElement("li");
+            vazio.className = "resumo-vazio";
+            vazio.textContent = "Nenhum adicional escolhido.";
+            lista.appendChild(vazio);
         } else {
             adicionais.forEach(adicional => {
-                const item = document.createElement("p");
-                item.textContent = `✔ ${adicional.nome}`;
-                container.appendChild(item);
+                const item = document.createElement("li");
+                const nome = document.createElement("span");
+                nome.textContent = adicional.nome;
+                const valor = document.createElement("strong");
+                valor.textContent = reaisResumo(adicional.valor);
+                item.append(nome, valor);
+                lista.appendChild(item);
             });
         }
 
         this.mostrarResumo();
     }
+}
+
+function reaisResumo(valor) {
+    return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+// "2026-12-26" -> "sábado, 26 de dezembro de 2026"
+function dataPorExtenso(iso) {
+    if (!iso) return "";
+    const [ano, mes, dia] = String(iso).split("-").map(Number);
+    if (!ano || !mes || !dia) return iso;
+    const texto = new Date(ano, mes - 1, dia).toLocaleDateString("pt-BR", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+    });
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+// "21:00" + 8 horas -> "21:00 às 05:00 (do dia seguinte)"
+function faixaDeHorario(inicio, duracao) {
+    const [hora, minuto] = String(inicio).split(":").map(Number);
+    if (Number.isNaN(hora)) return inicio;
+    const fimTotal = hora + (Number(duracao) || 0);
+    const fim = `${String(fimTotal % 24).padStart(2, "0")}:${String(minuto || 0).padStart(2, "0")}`;
+    const comeco = `${String(hora).padStart(2, "0")}:${String(minuto || 0).padStart(2, "0")}`;
+    return fimTotal >= 24 ? `${comeco} às ${fim} (do dia seguinte)` : `${comeco} às ${fim}`;
 }
 
 const resumoFinal = new ResumoFinal();

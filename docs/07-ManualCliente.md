@@ -35,23 +35,19 @@ Para realizar uma reserva o cliente deverá:
 2. Informar o horário de início (hora cheia, entre 08:00 e 21:00).
 3. Escolher horas extras, se quiser (a festa termina, no máximo, às 05:00).
 4. Escolher adicionais (quando disponíveis), tocando nos cartões.
-5. Informar a quantidade de convidados (máximo de 100). Quem está logado informa só isso, porque os dados vêm da conta. Quem não está logado preenche também nome, CPF, telefone e e-mail.
-6. Aceitar os termos da locação.
-7. Conferir o resumo, aplicar cupom de desconto (opcional) e confirmar.
-8. Pagar (forma de pagamento: em implantação).
+5. Informar a quantidade de convidados (máximo de 100). Os seus dados vêm da conta.
+6. Ler e aceitar os Termos de Locação e as Condições e Regulamento de Reservas, e declarar ciência da Política de Privacidade.
+7. Conferir o resumo (a taxa de serviço aparece em linha própria), aplicar cupom de desconto (opcional; não vale para a taxa de serviço) e confirmar.
+8. Entrar na conta (ou criar uma), se ainda não entrou. As suas escolhas ficam guardadas e a reserva continua de onde parou.
+9. Pagar pelo Mercado Pago em até **30 minutos**.
 
-Após a confirmação do pagamento, o sistema gerará automaticamente um **Código da Reserva**.
-
-Esse código deverá ser guardado pelo cliente.
+Após a confirmação do pagamento, a reserva recebe um **Código da Reserva** e você recebe a confirmação por e-mail. Tudo fica em **Minha Conta**.
 
 ---
 
 # Formas de Pagamento
 
-O sistema aceitará:
-
-* PIX
-* Cartão
+O pagamento é feito no site do **Mercado Pago** (PIX ou cartão, conforme o que ele oferecer). Não recebemos dados do seu cartão.
 
 A reserva somente será confirmada após a confirmação do pagamento integral.
 
@@ -59,12 +55,7 @@ A reserva somente será confirmada após a confirmação do pagamento integral.
 
 # Consulta da Reserva
 
-Sem login, você pode consultar uma reserva informando:
-
-* CPF
-* Código da Reserva
-
-O sistema mostra o código, a data, o horário e o status. Para cancelar ou alterar, use a sua conta.
+As reservas são consultadas em **Minha Conta**, depois de entrar. A página "Consultar reserva" leva você até lá.
 
 ---
 
@@ -90,28 +81,48 @@ Entre com **e-mail e senha**. Se esquecer a senha, clique em **Esqueci minha sen
 Na **Minha Conta** você vê:
 
 * Seus dados (você pode alterar nome e telefone).
+* **Senha:** para trocar, informe a senha atual e a nova duas vezes. Você
+  continua conectado neste aparelho e sai dos outros. Enviamos um e-mail
+  avisando da troca; se não foi você, use **Esqueci minha senha**.
 * Todas as suas reservas, com data, horário, valor e situação.
+* Em cada reserva, os **documentos aceitos**: qual versão, quando, e o texto que você aceitou.
 
 ---
 
-# Alteração de Data e Horário
+# Avaliação da Festa
 
-Em uma reserva confirmada, clique em **Alterar data ou horário**, escolha a nova data e o horário de início (hora cheia, das 08:00 às 21:00) e envie o pedido.
+No dia seguinte à festa você recebe um e-mail de agradecimento com um link
+para avaliar como foi (de 1 a 5 estrelas). Se a nota for de 1 a 3, pedimos
+que conte o que não foi bom; a sugestão do que melhorar na laje é opcional.
+O link vale 30 dias e cada festa só é avaliada uma vez. Responder é
+opcional, e as avaliações não são publicadas: vão só para a administração
+da laje.
 
-* A duração da sua festa é mantida.
-* O pedido depende da aprovação do administrador.
-* Enquanto isso, o seu horário atual continua reservado para você.
+---
+
+# Alteração da Reserva
+
+Em uma reserva confirmada, você pode pedir a mudança de data, horário, horas extras ou adicionais.
+
+* O sistema mostra a diferença de valor antes de você enviar.
+* Se houver diferença a pagar, você paga pelo Mercado Pago em até 30 minutos, e só então o pedido vai para o administrador. Se ele não aprovar, a diferença é devolvida.
+* Se houver valor a receber, ele é devolvido quando o pedido for aprovado.
+* O pedido depende da aprovação do administrador. Enquanto isso, a sua reserva atual continua valendo.
+* Se algum documento mudou de forma relevante desde a sua reserva, será pedido o aceite da versão nova.
 
 ---
 
 # Cancelamento
 
-Em uma reserva confirmada, clique em **Cancelar reserva**. Antes de confirmar, o sistema mostra quanto será cobrado de taxa e quanto será devolvido.
+Em uma reserva confirmada, até o horário de início da festa, clique em **Cancelar reserva**. Antes de confirmar, o sistema mostra quanto será cobrado de taxa e quanto será devolvido.
 
 ### Política de Cancelamento
 
 * Cancelamentos até **7 dias antes do evento**: cancelamento imediato, **sem taxa**, com devolução integral.
-* Cancelamentos com menos de **7 dias**: taxa de **20% do valor total**. O pedido fica aguardando a aprovação do administrador.
+* **Arrependimento:** nos **7 dias seguintes à contratação**, o cancelamento também é imediato, **sem taxa**, com devolução integral, mesmo com o evento perto (art. 49 do Código de Defesa do Consumidor).
+* Fora desses casos (menos de **7 dias** para o evento e mais de 7 dias da contratação): a taxa de serviço fica retida e há multa de **20% do restante** do valor. O pedido fica aguardando a aprovação do administrador.
+
+A devolução é feita pelo Mercado Pago, no mesmo meio de pagamento. O prazo para aparecer na sua conta ou fatura depende do Mercado Pago e do seu banco.
 
 ---
 
@@ -131,7 +142,7 @@ O cliente deverá observar as seguintes regras:
 # Recomendações
 
 * Guarde o Código da Reserva.
-* Crie sua conta para poder acompanhar, alterar ou cancelar suas reservas.
+* Leia os documentos em **Documentos e políticas** (link no rodapé das páginas).
 * Use um e-mail que você acessa, pois é por ele que enviamos os links.
 * Confira todas as informações antes de concluir a reserva.
 * Em caso de dúvidas, entre em contato com a administração da Laje do Modesto.
@@ -144,6 +155,6 @@ O sistema foi desenvolvido para tornar o processo de reserva simples, rápido e 
 
 ---
 
-**Versão:** 1.1
+**Versão:** 1.2
 
 **Status:** Em desenvolvimento

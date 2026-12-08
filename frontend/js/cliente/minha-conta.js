@@ -67,6 +67,70 @@ formDados.addEventListener("submit", async function (event) {
     mostrarMensagem(mensagemDados, "Dados atualizados.", "ok");
 });
 
+// ---------- senha ----------
+
+const formSenha = document.getElementById("formSenha");
+const mensagemSenha = document.getElementById("mensagemSenha");
+const camposSenha = ["senhaAtual", "novaSenha", "confirmaSenha"].map(
+    (id) => document.getElementById(id)
+);
+
+document.getElementById("mostrarSenhas").addEventListener("change", function () {
+    camposSenha.forEach((campo) => {
+        campo.type = this.checked ? "text" : "password";
+    });
+});
+
+formSenha.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const [senhaAtual, novaSenha, confirmaSenha] = camposSenha;
+
+    if (novaSenha.value !== confirmaSenha.value) {
+        mostrarMensagem(mensagemSenha, "As duas novas senhas não são iguais.", "erro");
+        confirmaSenha.focus();
+        return;
+    }
+
+    const botao = document.getElementById("botaoSenha");
+    botao.disabled = true;
+    mostrarMensagem(mensagemSenha, "Salvando...", "");
+
+    const resultado = await chamarApi("/cliente/trocar-senha/", {
+        metodo: "POST",
+        autenticado: true,
+        corpo: {
+            senha_atual: senhaAtual.value,
+            nova_senha: novaSenha.value
+        }
+    });
+
+    botao.disabled = false;
+
+    if (!resultado.ok) {
+        mostrarMensagem(
+            mensagemSenha,
+            resultado.dados.erro || "Não foi possível trocar a senha.",
+            "erro"
+        );
+        return;
+    }
+
+    // O servidor desconecta os outros aparelhos e manda um token novo
+    // para este continuar logado.
+    if (resultado.dados.token) {
+        guardarToken(resultado.dados.token);
+    }
+
+    formSenha.reset();
+    camposSenha.forEach((campo) => { campo.type = "password"; });
+    mostrarMensagem(
+        mensagemSenha,
+        resultado.dados.mensagem || "Senha alterada.",
+        "ok"
+    );
+});
+
 // ---------- reservas ----------
 
 function linha(rotulo, valor) {
@@ -104,7 +168,7 @@ function montarCartao(reserva) {
 
     if (reserva.taxa_cancelamento !== undefined) {
         cartao.append(linha(
-            "Taxa de cancelamento",
+            "Valor retido",
             formatarReais(reserva.taxa_cancelamento)
         ));
         cartao.append(linha(
@@ -112,6 +176,9 @@ function montarCartao(reserva) {
             formatarReais(reserva.valor_reembolso)
         ));
     }
+
+    // Documentos aceitos nesta reserva (aceites-cliente.js)
+    cartao.append(detalhesDosAceites(reserva));
 
     if (reserva.pode_cancelar || reserva.pode_alterar) {
         const acoes = criar("div", null, "acoes-reserva");
@@ -142,7 +209,13 @@ function abrirCancelamento(cartao, reserva) {
     const previa = reserva.previa_cancelamento;
     const caixa = criar("div", null, "caixa-acao");
 
-    if (previa.dentro_do_prazo) {
+    if (previa.arrependimento) {
+        caixa.append(criar(
+            "p",
+            `Você está no prazo de arrependimento (até 7 dias da contratação): ` +
+            `cancelamento sem taxa. Valor a devolver: ${formatarReais(previa.reembolso)}.`
+        ));
+    } else if (previa.dentro_do_prazo) {
         caixa.append(criar(
             "p",
             `Cancelamento sem taxa. Valor a devolver: ${formatarReais(previa.reembolso)}.`
@@ -150,8 +223,13 @@ function abrirCancelamento(cartao, reserva) {
     } else {
         caixa.append(criar(
             "p",
-            `Faltam menos de 7 dias para o evento: será cobrada uma taxa de ` +
-            `${formatarReais(previa.taxa)} e o valor a devolver é ` +
+            `Faltam menos de 7 dias para o evento e já passaram 7 dias da ` +
+            `contratação: ficam retidos ${formatarReais(previa.taxa)}` +
+            (Number(previa.taxa_servico_retida) > 0
+                ? ` (taxa de serviço de ${formatarReais(previa.taxa_servico_retida)} + ` +
+                  `${formatarReais(previa.multa)} de taxa de cancelamento)`
+                : "") +
+            ` e o valor a devolver é ` +
             `${formatarReais(previa.reembolso)}. O pedido depende de ` +
             `aprovação da Laje do Modesto.`
         ));

@@ -8,6 +8,7 @@
     <title>Painel Administrativo</title>
 
     <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/documentos-leitura.css">
 
     <link
         rel="stylesheet"
@@ -41,7 +42,11 @@
 
             <a href="#" onclick="abrirRelatorios(); return false;"><i class="fa-solid fa-chart-column"></i> Relatórios</a>
 
+            <a href="#" onclick="abrirAvaliacoes(); return false;"><i class="fa-solid fa-star"></i> Avaliações</a>
+
             <a href="#" onclick="abrirHistorico(); return false;"><i class="fa-solid fa-clock-rotate-left"></i> Histórico</a>
+
+            <a href="#" onclick="abrirDocumentos(); return false;"><i class="fa-solid fa-file-contract"></i> Documentos e termos</a>
 
             <a href="#" onclick="abrirConfiguracoes(); return false;"><i class="fa-solid fa-gear"></i> Configurações</a>
 
@@ -351,110 +356,14 @@
 
 <div id="modalConfiguracoes" class="modal">
 
-    <div class="modal-conteudo modal-configuracoes">
+    <div class="modal-conteudo modal-configuracoes" role="dialog" aria-modal="true" aria-label="Configurações">
 
-        <span
-            class="fechar"
-            onclick="fecharConfiguracoes()"
-        >
+        <button type="button" class="fechar" onclick="fecharConfiguracoes()" aria-label="Fechar configurações">
             &times;
-        </span>
+        </button>
 
-        <div id="conteudoConfiguracoes">
-
-            <div class="cabecalho-configuracoes">
-
-                <span class="modal-subtitulo">
-                    Administração
-                </span>
-
-                <h2>
-                    <i class="fa-solid fa-gear"></i>
-                    Configurações
-                </h2>
-
-                <p>
-                    Gerencie as configurações da Laje do Modesto.
-                </p>
-
-            </div>
-
-            <div class="grid-configuracoes">
-
-            <button
-                class="card-configuracao"
-                onclick="abrirInformacoesLaje()"
-            >
-                <i class="fa-solid fa-house"></i>
-
-                <div>
-                    <strong>Informações da Laje</strong>
-                    <span>Nome, telefone, e-mail e endereço</span>
-                </div>
-            </button>
-
-            <button
-                class="card-configuracao"
-                onclick="abrirValoresReserva()"
-            >
-                <i class="fa-solid fa-money-bill-wave"></i>
-
-                <div>
-                    <strong>Valores da Reserva</strong>
-                    <span>Valor base e hora extra</span>
-                </div>
-            </button>
-
-                <button class="card-configuracao" onclick="abrirHorarios()">
-                    <i class="fa-solid fa-clock"></i>
-
-                    <div>
-                        <strong>Horários</strong>
-                        <span>Configure os horários das reservas</span>
-                    </div>
-                </button>
-
-
-                <button
-                    class="card-configuracao"
-                    onclick="abrirDiasBloqueados()"
-                >
-                    <i class="fa-solid fa-calendar-xmark"></i>
-
-                    <div>
-                        <strong>Dias Bloqueados</strong>
-                        <span>Gerencie datas indisponíveis</span>
-                    </div>
-                </button>
-
-
-                <button
-                    class="card-configuracao"
-                    onclick="abrirAdicionais()"
-                >
-                    <i class="fa-solid fa-champagne-glasses"></i>
-
-                    <div>
-                        <strong>Adicionais</strong>
-                        <span>Crie e gerencie serviços adicionais</span>
-                    </div>
-                </button>
-
-                <button
-                    class="card-configuracao"
-                    onclick="abrirCupons()"
-                >
-                    <i class="fa-solid fa-ticket"></i>
-
-                    <div>
-                        <strong>Cupons</strong>
-                        <span>Crie e gerencie cupons de desconto</span>
-                    </div>
-                </button>
-
-            </div>
-
-        </div>
+        <!-- Preenchido por admin-config.js -->
+        <div id="conteudoConfiguracoes"></div>
 
     </div>
 
@@ -466,6 +375,10 @@
 <script src="../js/modal-reserva.js"></script>
 <script src="../js/admin-extra.js"></script>
 <script src="../js/admin-gestao.js"></script>
+<script src="../js/admin-config.js"></script>
+<script src="../js/admin-avaliacoes.js"></script>
+<script src="../js/documentos-leitura.js"></script>
+<script src="../js/admin-documentos.js"></script>
 
 </body>
 

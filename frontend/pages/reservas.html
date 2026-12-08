@@ -6,6 +6,8 @@
     <title>Nova Reserva - Laje do Modesto</title>
 
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/aviso-cookies.css">
+    <link rel="stylesheet" href="../css/documentos-leitura.css">
     <link rel="stylesheet" href="../css/reservas.css">
 
 </head>
@@ -44,7 +46,7 @@
         <!-- Resumo -->
         <aside class="reservation-summary">
 
-    <h2>Sua Reserva</h2>
+    <h2><span class="resumo-icone" aria-hidden="true">🧾</span> Sua Reserva</h2>
 
     <div class="summary-item">
         <strong>Data</strong>
@@ -81,6 +83,11 @@
     <div class="summary-item">
         <strong>Desconto</strong>
         <span id="summary-desconto">R$ 0,00</span>
+    </div>
+
+    <div class="summary-item" id="summary-linha-taxa" hidden>
+        <strong>Taxa de serviço</strong>
+        <span id="summary-taxa">R$ 0,00</span>
     </div>
 
     <hr>
@@ -133,6 +140,8 @@
                     Escolha quantas horas extras deseja contratar.
 
                 </p>
+
+                <p class="horas-extras-preco" id="horas-extras-preco"></p>
 
                 <div id="horas-extras-container">
 
@@ -226,22 +235,33 @@
 
                 <h2>📜 Termos da Locação</h2>
 
-                <div class="termos-box">
+                <div class="regras-laje" id="regrasLaje">
 
-                    <h3>Regras da Reserva</h3>
+                    <h3>Regras da Laje</h3>
+                    <p class="regras-laje-intro">Leia com atenção: ao reservar, você concorda com estas regras.</p>
 
+                    <h4>Horário</h4>
                     <ul>
+                        <li><span aria-hidden="true">🕒</span><span>A festa termina no horário contratado, <strong>no máximo às <span data-regra="limite">05:00</span></strong>. <strong>Não é permitido ficar no espaço depois do horário.</strong></span></li>
+                        <li><span aria-hidden="true">🚪</span><span>Entrar antes do horário, para organizar a festa, só com autorização da Laje.</span></li>
+                        <li><span aria-hidden="true">📅</span><span>A Laje recebe uma reserva por dia.</span></li>
+                    </ul>
 
-                        <li>O horário contratado deve ser respeitado.</li>
+                    <h4>No espaço</h4>
+                    <ul>
+                        <li><span aria-hidden="true">👥</span><span><strong>Máximo de 100 convidados.</strong></span></li>
+                        <li><span aria-hidden="true">🎵</span><span>Som liberado durante toda a reserva.</span></li>
+                        <li><span aria-hidden="true">🍽️</span><span>Você pode levar comida e bebida à vontade.</span></li>
+                        <li><span aria-hidden="true">🧹</span><span>Devolva o espaço como recebeu. <strong>Danos causados ao espaço são de responsabilidade de quem reservou.</strong></span></li>
+                    </ul>
 
-                        <li>Danos causados ao espaço serão de responsabilidade do locatário.</li>
-
-                        <li>O número máximo de convidados (100) deve ser respeitado.</li>
-
-                        <li>O cancelamento deverá seguir a política vigente.</li>
-
-                        <li>O pagamento deverá ser realizado conforme combinado.</li>
-
+                    <h4>Pagamento e cancelamento</h4>
+                    <ul>
+                        <li><span aria-hidden="true">💳</span><span>Pagamento integral pelo Mercado Pago, em até 30 minutos. Não há caução.</span></li>
+                        <li><span aria-hidden="true">↩️</span><span>Cancelamento <strong>grátis até 7 dias antes</strong> do evento, com devolução integral.</span></li>
+                        <li><span aria-hidden="true">🛡️</span><span><strong>Arrependimento:</strong> nos <strong>7 dias seguintes à contratação</strong>, você pode cancelar sem taxa e recebe tudo de volta, mesmo que o evento esteja perto (art. 49 do Código de Defesa do Consumidor).</span></li>
+                        <li><span aria-hidden="true">⚠️</span><span>Fora desses dois casos (<strong>menos de 7 dias para o evento e mais de 7 dias da contratação</strong>), a <strong>taxa de serviço fica retida</strong> e é cobrada <strong>taxa de 20%</strong> sobre o restante do valor, e o cancelamento passa pela aprovação da Laje.</span></li>
+                        <li><span aria-hidden="true">⛔</span><span><strong>Depois que a festa começa, não é possível cancelar.</strong></span></li>
                     </ul>
 
                 </div>
@@ -254,7 +274,7 @@
                             type="checkbox"
                             id="aceitar-termos">
 
-                        Li e concordo com os termos da locação.
+                        Li e concordo com as regras da Laje e os termos da locação.
 
                     </label>
 
@@ -266,121 +286,88 @@
             <section class="step" id="step-resumo">
 
                 <h2>✅ Confirme sua Reserva</h2>
+                <p class="resumo-intro">Confira os detalhes antes de finalizar.</p>
 
                 <div class="resumo-final">
 
-                    <div class="resumo-card">
+                    <div class="resumo-coluna">
 
-                        <h3>📅 Evento</h3>
+                        <article class="resumo-card">
+                            <header class="resumo-card-topo">
+                                <span class="resumo-icone" aria-hidden="true">📅</span>
+                                <h3>Evento</h3>
+                            </header>
+                            <p class="resumo-data" id="final-data"></p>
+                            <dl class="resumo-dados">
+                                <div><dt>Horário</dt><dd id="final-horario"></dd></div>
+                                <div><dt>Duração</dt><dd id="final-duracao"></dd></div>
+                                <div><dt>Convidados</dt><dd id="final-convidados"></dd></div>
+                            </dl>
+                        </article>
 
-                        <div class="linha">
-                            <strong>Data:</strong>
-                            <span id="final-data"></span>
-                        </div>
+                        <article class="resumo-card">
+                            <header class="resumo-card-topo">
+                                <span class="resumo-icone" aria-hidden="true">👤</span>
+                                <h3>Seus dados</h3>
+                            </header>
+                            <dl class="resumo-dados" id="final-cliente-dados">
+                                <div><dt>Nome</dt><dd id="final-nome"></dd></div>
+                                <div><dt>CPF</dt><dd id="final-cpf"></dd></div>
+                                <div><dt>Telefone</dt><dd id="final-telefone"></dd></div>
+                                <div><dt>E-mail</dt><dd id="final-email"></dd></div>
+                            </dl>
+                            <p class="resumo-aviso-login" id="final-cliente-login" hidden>
+                                No próximo passo você entra na sua conta (ou cria uma).
+                                A reserva usa os dados do seu cadastro.
+                            </p>
+                        </article>
 
-                        <div class="linha">
-                            <strong>Horário:</strong>
-                            <span id="final-horario"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>Duração:</strong>
-                            <span id="final-duracao"></span>
-                        </div>
-
-                    </div>
-
-                    <div class="resumo-card">
-
-                        <h3>👤 Cliente</h3>
-
-                        <div class="linha">
-                            <strong>Nome:</strong>
-                            <span id="final-nome"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>CPF:</strong>
-                            <span id="final-cpf"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>Telefone:</strong>
-                            <span id="final-telefone"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>E-mail:</strong>
-                            <span id="final-email"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>Convidados:</strong>
-                            <span id="final-convidados"></span>
-                        </div>
+                        <article class="resumo-card">
+                            <header class="resumo-card-topo">
+                                <span class="resumo-icone" aria-hidden="true">🎉</span>
+                                <h3>Adicionais</h3>
+                            </header>
+                            <ul class="resumo-adicionais" id="final-adicionais"></ul>
+                        </article>
 
                     </div>
 
-                    <div class="resumo-card">
+                    <aside class="resumo-card resumo-valores" aria-label="Valores">
+                        <header class="resumo-card-topo">
+                            <span class="resumo-icone" aria-hidden="true">💰</span>
+                            <h3>Valores</h3>
+                        </header>
 
-                        <h3>🎉 Adicionais</h3>
+                        <dl class="resumo-precos">
+                            <div><dt id="final-reserva-rotulo">Reserva</dt><dd id="final-reserva"></dd></div>
+                            <div id="final-linha-horas"><dt>Horas extras</dt><dd id="final-horas"></dd></div>
+                            <div id="final-linha-adicionais"><dt>Adicionais</dt><dd id="final-valor-adicionais"></dd></div>
+                            <div id="final-linha-desconto" class="resumo-desconto"><dt>Desconto</dt><dd id="final-desconto"></dd></div>
+                            <div id="final-linha-taxa" hidden><dt>Taxa de serviço</dt><dd id="final-taxa"></dd></div>
+                        </dl>
 
-                        <div id="final-adicionais">
+                        <details class="resumo-cupom" id="resumo-cupom">
+                            <summary>Tem um cupom de desconto?</summary>
+                            <div class="resumo-cupom-campo">
+                                <label for="cupom-codigo" class="sr-only">Código do cupom</label>
+                                <input
+                                    type="text"
+                                    id="cupom-codigo"
+                                    placeholder="Código do cupom"
+                                    autocomplete="off"
+                                >
+                                <button type="button" id="btn-aplicar-cupom">Aplicar</button>
+                            </div>
+                            <p id="cupom-mensagem" aria-live="polite"></p>
+                        </details>
 
+                        <div class="resumo-total">
+                            <span>Total</span>
+                            <strong id="final-total"></strong>
                         </div>
 
-                    </div>
-
-                    <div class="resumo-card total-card">
-
-                        <h3>💰 Valores</h3>
-
-                        <div class="linha">
-                            <strong>Reserva</strong>
-                            <span id="final-reserva"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>Horas Extras</strong>
-                            <span id="final-horas"></span>
-                        </div>
-
-                        <div class="linha">
-                            <strong>Adicionais</strong>
-                            <span id="final-valor-adicionais"></span>
-                        </div>
-
-            <div class="linha">
-                <strong>Cupom de desconto</strong>
-                <div>
-                    <input
-                        type="text"
-                        id="cupom-codigo"
-                        placeholder="Digite seu cupom"
-                    >
-                    <button type="button" id="btn-aplicar-cupom">
-                        Aplicar cupom
-                    </button>
-                    <p id="cupom-mensagem"></p>
-                </div>
-            </div>
-
-            <div class="linha">
-                <strong>Desconto</strong>
-                <span id="final-desconto"></span>
-            </div>
-
-                        <hr>
-
-                        <div class="linha total">
-
-                            <strong>TOTAL</strong>
-
-                            <span id="final-total"></span>
-
-                        </div>
-
-                    </div>
+                        <p class="resumo-nota">Pagamento integral pelo Mercado Pago, logo após finalizar.</p>
+                    </aside>
 
                 </div>
 
@@ -428,6 +415,8 @@
 <script src="../js/reserva/cliente.js"></script>
 <script src="../js/reserva/conta-logada.js"></script>
 <script src="../js/reserva/resumo-final.js"></script>
+<script src="../js/documentos-leitura.js"></script>
+<script src="../js/reserva/termos.js"></script>
 <script src="../js/reserva/wizard.js"></script>
 
 <script src="../js/reserva/app.js"></script>
@@ -472,5 +461,6 @@
 
 </div>
 
+  <script src="../js/aviso-cookies.js"></script>
 </body>
 </html>

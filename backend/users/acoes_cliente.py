@@ -9,6 +9,14 @@ from rest_framework.decorators import (
 from rest_framework.response import Response
 
 from clientes.models import Cliente
+from documentos.aceites import (
+    AceiteInvalido,
+    conferir_novo_aceite,
+    pendentes_de_novo_aceite,
+    registrar_aceites,
+    resumo_do_documento,
+)
+from documentos.models import Aceite
 from reservas import alteracao
 from reservas.acoes import ErroDeRegra, cancelar_reserva
 from reservas.models import Reserva
@@ -73,12 +81,32 @@ def alterar_minha_reserva(request, codigo):
     if reserva is None:
         return nao_encontrada()
 
+    # Documento mudou de forma relevante desde o último aceite: aceita de novo.
+    try:
+        novos_aceites = conferir_novo_aceite(reserva.cliente, dados.get("aceites"))
+    except AceiteInvalido as erro:
+        return Response(
+            {
+                "erro": erro.mensagem,
+                "novo_aceite": [
+                    resumo_do_documento(documento, natureza)
+                    for documento, natureza in pendentes_de_novo_aceite(reserva.cliente)
+                ],
+            },
+            status=status.HTTP_409_CONFLICT
+        )
+
     # Valores e horário de fim são sempre calculados pelo servidor.
     try:
         resultado = alteracao.pedir(reserva, dados, usuario=request.user)
     except ErroDeRegra as erro:
         transaction.set_rollback(True)
         return Response({"erro": erro.mensagem}, status=erro.codigo)
+
+    registrar_aceites(
+        novos_aceites, cliente=reserva.cliente, reserva=reserva,
+        request=request, origem=Aceite.ALTERACAO,
+    )
 
     return Response(resultado)
 

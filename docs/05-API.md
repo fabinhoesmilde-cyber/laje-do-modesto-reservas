@@ -199,7 +199,7 @@ GET /cliente/minhas-reservas/
 GET /cliente/minhas-reservas/{codigo}/
 ```
 
-Cada reserva traz `quantidade_convidados`, `pode_cancelar` e `pode_alterar` e, quando cabível, `previa_cancelamento` com `dentro_do_prazo`, `taxa` e `reembolso`. Reserva de outra pessoa responde `404`, igual a um código inexistente.
+Cada reserva traz `quantidade_convidados`, `pode_cancelar` e `pode_alterar` e, quando cabível, `previa_cancelamento` com `dentro_do_prazo`, `taxa` (total retido), `taxa_servico_retida`, `multa` e `reembolso`. Reserva de outra pessoa responde `404`, igual a um código inexistente.
 
 ## Cancelar reserva
 
@@ -225,6 +225,20 @@ POST /cliente/redefinir-senha/
 ```
 
 O primeiro recebe `email` e envia um link (válido por 1 h). O segundo recebe `token` e `senha`, troca a senha e encerra os logins abertos.
+
+## Trocar a senha (logado)
+
+```
+POST /cliente/trocar-senha/
+{"senha_atual": "...", "nova_senha": "..."}
+```
+
+Exige o token do cliente. Senha atual errada, senha fraca ou igual à atual
+respondem `400` (o cliente continua logado). Com sucesso, devolve
+`mensagem` e um `token` novo: este aparelho continua logado com ele e os
+outros são desconectados. Links de "Esqueci minha senha" pendentes deixam
+de valer e o cliente recebe um e-mail avisando da troca. Limite: 10
+pedidos por hora.
 
 ---
 
@@ -266,12 +280,51 @@ Os pedidos de cancelamento e alteração são feitos pela Área do Cliente. As a
 
 ```
 POST /admin-login/
+{"username": "...", "password": "..."}
 ```
 
-Retorna:
+Usuário inexistente, senha errada, conta de cliente ou conta desativada
+recebem a mesma resposta: `401` "Usuário ou senha inválidos.". Depois de 5
+erros seguidos no mesmo usuário, o login fica bloqueado por 15 minutos
+(`429`). Limite: 10 pedidos por hora por IP.
 
-* Token
-* Nome do administrador
+Com a senha certa, o servidor envia um código de 6 números para o e-mail
+do administrador e responde:
+
+```
+{"etapa": "codigo", "desafio": "...", "email": "f****@gmail.com", "validade_minutos": 10}
+```
+
+```
+POST /admin-login/codigo/
+{"desafio": "...", "codigo": "123456"}
+```
+
+Retorna o token e o nome do administrador. O código vale 10 minutos e
+aceita 5 tentativas; um novo login invalida o código anterior.
+
+Com `LOGIN_ADMIN_COM_CODIGO=False` o `/admin-login/` devolve o token
+direto, sem código.
+
+```
+POST /admin-esqueci-senha/
+{"email": "..."}
+```
+
+Sempre a mesma resposta, exista ou não o administrador. Se existir, envia
+um link para `admin-redefinir-senha.html`, válido por 1 hora. Limite: 5
+pedidos por hora por IP.
+
+```
+POST /admin-redefinir-senha/
+{"token": "...", "senha": "..."}
+```
+
+Troca a senha (regras de senha do Django), encerra as sessões abertas e
+registra no histórico. Link de cliente não serve aqui, e vice-versa.
+
+Logins, falhas e troca de senha ficam no Histórico (com IP, nunca a
+senha).
 
 Cada login gera um token novo (o anterior deixa de valer). O token do
 administrador vale 12 horas; o do cliente, 7 dias. Token vencido
@@ -282,6 +335,86 @@ POST /admin-logout/
 ```
 
 Apaga o token no servidor.
+
+---
+
+# Acesso ao painel
+
+```
+GET /painel/acesso/
+```
+
+Administrador logado. Devolve `eu` (id, username, nome, email,
+`dono_tecnico`, situacao, ultimo_acesso) e `administradores`: a lista de
+todos para o dono técnico (superusuário) e `null` para os demais.
+`situacao`: `ativo`, `convite_pendente` (ainda não criou a senha) ou
+`desativado`.
+
+```
+POST /painel/minha-senha/
+{"senha_atual": "...", "nova_senha": "..."}
+```
+
+Qualquer administrador. Senha atual errada, senha fraca ou igual à atual
+respondem `400`. Com sucesso devolve `mensagem` e um `token` novo (este
+aparelho continua; os outros saem), envia e-mail de aviso e registra no
+Histórico. Limite: 10 pedidos por hora.
+
+Só o dono técnico (os demais recebem `403`):
+
+```
+POST /painel/administradores/
+{"nome": "...", "username": "...", "email": "..."}
+```
+
+Cria o administrador sem senha (não é superusuário) e envia o convite
+para criar a senha em `admin-redefinir-senha.html` (válido por 48 horas).
+Usuário repetido (sem diferenciar maiúsculas) ou e-mail de outro
+administrador respondem `400`. Se o e-mail não sair, nada é criado
+(`503`).
+
+```
+POST /painel/administradores/<id>/convite/
+POST /painel/administradores/<id>/desativar/
+POST /painel/administradores/<id>/reativar/
+```
+
+Reenviar o convite (anula o anterior; só para quem ainda não criou a
+senha), desativar (sai do painel na hora; código e links pendentes deixam
+de valer) e reativar. Ninguém desativa a própria conta. Tudo fica no
+Histórico.
+
+---
+
+# Avaliação da festa
+
+O cliente recebe o link `avaliar.html?token=...` no dia seguinte à festa
+(tarefas_periodicas). O token vale 30 dias.
+
+```
+POST /avaliacao/consultar/
+{"token": "..."}
+```
+
+Devolve `nome` (só o primeiro), `data_festa`, `codigo` e `respondida`.
+Link inválido ou vencido: `404`.
+
+```
+POST /avaliacao/responder/
+{"token": "...", "nota": 1-5, "o_que_nao_foi_bom": "...", "sugestao": "..."}
+```
+
+Nota de 1 a 3 exige `o_que_nao_foi_bom`. Cada texto até 2000 caracteres.
+Só responde uma vez (`400` na segunda). Limite: 30 pedidos por hora por IP.
+
+```
+GET /painel/avaliacoes/?inicio=AAAA-MM-DD&fim=AAAA-MM-DD&nota_max=3
+```
+
+Administrador. Período pela data da festa; `nota_max` filtra a lista.
+Devolve `resumo` (enviadas, respondidas, media, distribuicao de 1 a 5) e
+`itens` (codigo, cliente, data_festa, nota, o_que_nao_foi_bom, sugestao,
+respondida_em), até 300, mais recentes primeiro.
 
 ---
 
@@ -316,6 +449,10 @@ POST /painel/nova-reserva/
 
 Reserva feita por telefone ou no balcão. Já nasce confirmada, sem passar
 pelo Mercado Pago, e o cliente recebe o e-mail de confirmação.
+
+A taxa de serviço da configuração entra no total por padrão; envie
+`"cobrar_taxa_servico": false` para não cobrar. A resposta (e a simulação)
+traz `valor_taxa_servico`.
 
 ## Cancelar reserva
 
@@ -396,6 +533,53 @@ GET|POST /dias-bloqueados/        GET|PUT|PATCH|DELETE /dias-bloqueados/{id}/
 
 A listagem de adicionais ativos e a configuração de horários também são
 lidas pela página pública de reserva.
+
+A configuração também guarda as informações da laje (`nome_laje`,
+`telefone`, `email_contato`, `endereco`). Elas vão no rodapé de todos os
+e-mails enviados aos clientes; campos vazios não aparecem. O `PUT` aceita só
+os campos que mudaram.
+
+`taxa_servico` (padrão `20.00`, não negativa) é a taxa de serviço somada a
+cada nova reserva depois do cupom. A reserva guarda o valor em
+`valor_taxa_servico`, que aparece nos `valores` da criação, no detalhe da
+Área do Cliente e no CSV; o relatório soma `taxas_de_servico`.
+
+---
+
+# Documentos (políticas, termos e regulamentos)
+
+Tipos: `privacidade`, `cookies`, `locacao` (Termos de Locação) e
+`regulamento` (Condições e Regulamento de Reservas).
+
+```
+GET /documentos/                       vigentes de cada tipo, sem o texto (público)
+GET /documentos/{tipo}/                versão vigente, com o texto (público)
+GET /documentos/{tipo}/versoes/        versões publicadas (público)
+GET /documentos/{tipo}/versoes/{n}/    uma versão publicada, com o texto (público)
+```
+
+Só versões publicadas aparecem. Cada uma traz `hash_conteudo` (SHA-256 do
+texto) e `natureza_na_reserva`: `ACEITE` (locação e regulamento),
+`CIENCIA` (privacidade) ou vazio (cookies).
+
+Administrador:
+
+```
+GET|POST         /painel/documentos/              POST cria rascunho (sem texto, copia a vigente)
+GET|PATCH|DELETE /painel/documentos/{id}/         PATCH e DELETE só em rascunho (publicado: 409)
+POST             /painel/documentos/{id}/publicar/
+GET              /painel/aceites/?cliente=&reserva=&tipo=&documento=
+```
+
+* Um rascunho por tipo (o segundo dá 409).
+* Publicar recusa (409) título ou texto vazios e texto com `[A CONFIRMAR`
+  (marca dos rascunhos sugeridos pelo sistema).
+* Publicado não muda nem é excluído: mudança é uma nova versão. A vigente
+  é a publicada de número mais alto.
+* Criar, editar, excluir e publicar ficam no histórico.
+* Aceites são só leitura: não há rota para alterar ou apagar. Cada aceite
+  guarda cliente, reserva, versão, data e hora, IP, navegador e o hash do
+  texto aceito.
 
 ---
 

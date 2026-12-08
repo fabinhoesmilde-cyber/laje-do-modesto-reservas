@@ -48,6 +48,15 @@ class Registro(models.Model):
     ALTERADO = "ALTERADO"
     EXCLUIDO = "EXCLUIDO"
 
+    # Acesso ao painel
+    LOGIN_ADMIN = "LOGIN_ADMIN"
+    LOGIN_ADMIN_FALHOU = "LOGIN_ADMIN_FALHOU"
+    SENHA_ADMIN_REDEFINIDA = "SENHA_ADMIN_REDEFINIDA"
+    SENHA_ADMIN_TROCADA = "SENHA_ADMIN_TROCADA"
+    ADMIN_CRIADO = "ADMIN_CRIADO"
+    ADMIN_DESATIVADO = "ADMIN_DESATIVADO"
+    ADMIN_REATIVADO = "ADMIN_REATIVADO"
+
     ACOES = [
         (RESERVA_CRIADA, "Reserva criada"),
         (PAGAMENTO_APROVADO, "Pagamento aprovado"),
@@ -69,6 +78,13 @@ class Registro(models.Model):
         (CRIADO, "Cadastro criado"),
         (ALTERADO, "Cadastro alterado"),
         (EXCLUIDO, "Cadastro excluído"),
+        (LOGIN_ADMIN, "Entrada no painel"),
+        (LOGIN_ADMIN_FALHOU, "Tentativa de entrada recusada"),
+        (SENHA_ADMIN_REDEFINIDA, "Senha do administrador redefinida"),
+        (SENHA_ADMIN_TROCADA, "Senha do administrador trocada no painel"),
+        (ADMIN_CRIADO, "Administrador adicionado"),
+        (ADMIN_DESATIVADO, "Administrador desativado"),
+        (ADMIN_REATIVADO, "Administrador reativado"),
     ]
 
     criado_em = models.DateTimeField(auto_now_add=True, db_index=True)

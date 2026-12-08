@@ -1,29 +1,82 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login Administrativo</title>
-    <link rel="stylesheet" href="../css/style.css">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel - Laje do Modesto</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin-login.css">
 </head>
-<body>
+<body class="adm-login-pagina">
 
-<div class="container">
-    <h1>Login Administrativo</h1>
-    <p>Acesse o painel da Laje do Modesto</p>
+  <main class="adm-login">
+    <a href="index.html" class="adm-login-marca">Laje do Modesto</a>
 
-    <form id="formAdminLogin">
-        <input type="text" id="username" placeholder="Usuário" required>
-        <input type="password" id="password" placeholder="Senha" required>
+    <section class="adm-login-cartao" aria-live="polite">
 
-        <button type="submit">Entrar</button>
-    </form>
+      <!-- 1. Usuário e senha -->
+      <form id="etapaSenha" class="adm-etapa" novalidate>
+        <span class="adm-selo" aria-hidden="true">🔒</span>
+        <h1>Painel do administrador</h1>
+        <p class="adm-sub">Entre com seu usuário e senha. Depois, vamos enviar um código para o seu e-mail.</p>
 
-    <p id="mensagemLogin"></p>
-</div>
+        <label for="username">Usuário</label>
+        <input type="text" id="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
 
-<script src="../js/config.js"></script>
-<script src="../js/admin-login.js"></script>
+        <label for="password">Senha</label>
+        <div class="adm-senha">
+          <input type="password" id="password" autocomplete="current-password" required>
+          <button type="button" class="adm-ver-senha" data-alvo="password" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+        </div>
 
+        <p class="adm-msg" id="msgSenha" role="alert"></p>
+
+        <button type="submit" class="adm-botao" id="btnEntrar">Continuar</button>
+        <button type="button" class="adm-link" id="abrirEsqueci">Esqueci a senha</button>
+      </form>
+
+      <!-- 2. Código enviado por e-mail -->
+      <form id="etapaCodigo" class="adm-etapa" hidden novalidate>
+        <span class="adm-selo" aria-hidden="true">✉️</span>
+        <h1>Digite o código</h1>
+        <p class="adm-sub" id="textoCodigo">Enviamos um código de 6 números para o seu e-mail.</p>
+
+        <label for="codigo">Código de acesso</label>
+        <input type="text" id="codigo" class="adm-codigo" inputmode="numeric" autocomplete="one-time-code"
+               maxlength="7" pattern="[0-9 ]*" placeholder="000000" required>
+
+        <p class="adm-msg" id="msgCodigo" role="alert"></p>
+
+        <button type="submit" class="adm-botao" id="btnCodigo">Entrar no painel</button>
+        <div class="adm-acoes">
+          <button type="button" class="adm-link" id="reenviarCodigo">Reenviar código</button>
+          <button type="button" class="adm-link" id="voltarSenha">Voltar</button>
+        </div>
+        <p class="adm-dica">Não chegou? Confira o spam. O código vale por poucos minutos.</p>
+      </form>
+
+      <!-- 3. Esqueci a senha -->
+      <form id="etapaEsqueci" class="adm-etapa" hidden novalidate>
+        <span class="adm-selo" aria-hidden="true">🔑</span>
+        <h1>Esqueci a senha</h1>
+        <p class="adm-sub">Informe o e-mail do administrador. Se estiver certo, enviamos um link para criar uma nova senha.</p>
+
+        <label for="emailEsqueci">E-mail</label>
+        <input type="email" id="emailEsqueci" autocomplete="email" required>
+
+        <p class="adm-msg" id="msgEsqueci" role="alert"></p>
+
+        <button type="submit" class="adm-botao" id="btnEsqueci">Enviar link</button>
+        <button type="button" class="adm-link" id="voltarDoEsqueci">Voltar para entrar</button>
+      </form>
+
+    </section>
+
+    <a href="index.html" class="adm-voltar-site">← Voltar ao site</a>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/admin-login.js"></script>
 </body>
 </html>

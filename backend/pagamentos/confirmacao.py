@@ -26,6 +26,7 @@ from historico.registro import dinheiro, registrar
 from reservas.disponibilidade import existe_conflito, travar_agenda
 from reservas.emails import (
     agendar_pagamento_devolvido,
+    agendar_aviso_admins_nova_reserva,
     agendar_reserva_confirmada,
 )
 from reservas import alteracao
@@ -112,6 +113,7 @@ def _confirmar(reserva, info):
         reserva=reserva, origem=Registro.MERCADO_PAGO,
     )
     agendar_reserva_confirmada(reserva)
+    agendar_aviso_admins_nova_reserva(reserva)
 
     return CONFIRMADA
 

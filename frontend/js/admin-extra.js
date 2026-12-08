@@ -141,96 +141,7 @@ function tabela(pai, colunas, linhas, vazio) {
     });
 }
 
-// ---------- HORÁRIOS ----------
-
-function abrirHorarios() {
-    const conteudo = document.getElementById("conteudoConfiguracoes");
-    conteudo.replaceChildren();
-
-    const voltar = elx("button", "btn-voltar-config", " Voltar", conteudo);
-    voltar.prepend(elx("i", "fa-solid fa-arrow-left"));
-    voltar.addEventListener("click", voltarConfiguracoes);
-
-    const topo = elx("div", "cabecalho-configuracoes", undefined, conteudo);
-    elx("span", "modal-subtitulo", "Configurações", topo);
-    elx("h2", "", "🕒 Horários", topo);
-    elx("p", "", "Defina em que horários a festa pode começar e até que horas pode ir. A festa tem 8 horas, mais as horas extras.", topo);
-
-    const caixa = elx("div", "info-box form-configuracoes", undefined, conteudo);
-
-    function seletor(rotulo, de, ate, id) {
-        const r = elx("label", "", rotulo, caixa);
-        r.htmlFor = id;
-        const s = elx("select", "", undefined, caixa);
-        s.id = id;
-        for (let h = de; h <= ate; h++) {
-            const t = `${String(h).padStart(2, "0")}:00`;
-            const o = elx("option", "", t, s);
-            o.value = t;
-        }
-        return s;
-    }
-
-    const primeira = seletor("Primeiro horário de início", 0, 23, "cfgHoraPrimeira");
-    const ultima = seletor("Último horário de início", 0, 23, "cfgHoraUltima");
-    const limite = seletor("A festa termina no máximo às (dia seguinte)", 0, 12, "cfgHoraLimite");
-
-    const exemplo = elx("p", "painel-dica", "", caixa);
-    const aviso = elx("p", "painel-aviso", "", caixa);
-
-    function atualizarExemplo() {
-        const u = parseInt(ultima.value, 10);
-        const fim = (u + 8) % 24;
-        const extras = 24 + parseInt(limite.value, 10) - (u + 8);
-        exemplo.textContent = extras < 0
-            ? "⚠ Começando no último horário, as 8 horas passariam do limite."
-            : `Quem começar às ${ultima.value} termina às ${String(fim).padStart(2, "0")}:00 e pode contratar até ${extras} hora(s) extra(s).`;
-    }
-
-    [primeira, ultima, limite].forEach((s) => s.addEventListener("change", atualizarExemplo));
-
-    elx("p", "painel-dica", "Reservas já feitas não mudam. A mudança vale para as próximas reservas e pedidos de alteração.", caixa);
-
-    const acoes = elx("div", "acoes-configuracoes", undefined, conteudo);
-    const salvar = elx("button", "btn-salvar-config", " Salvar horários", acoes);
-    salvar.prepend(elx("i", "fa-solid fa-floppy-disk"));
-
-    salvar.addEventListener("click", async () => {
-        salvar.disabled = true;
-        aviso.textContent = "Salvando...";
-        try {
-            const resposta = await fetchAdmin(`${API_URL}/configuracao-laje/reserva/`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    hora_inicio_minima: primeira.value,
-                    hora_inicio_maxima: ultima.value,
-                    hora_limite_fim: limite.value
-                })
-            });
-            const dados = await lerJson(resposta);
-            aviso.textContent = resposta.ok
-                ? "✅ Horários salvos."
-                : "❌ " + mensagemDeErro(dados, "Não foi possível salvar.");
-        } catch (erro) {
-            aviso.textContent = "❌ Não foi possível salvar.";
-        }
-        salvar.disabled = false;
-    });
-
-    (async () => {
-        try {
-            const resposta = await fetchAdmin(`${API_URL}/configuracao-laje/reserva/`);
-            const dados = await lerJson(resposta);
-            primeira.value = String(dados.hora_inicio_minima || "08:00").slice(0, 5);
-            ultima.value = String(dados.hora_inicio_maxima || "21:00").slice(0, 5);
-            limite.value = String(dados.hora_limite_fim || "05:00").slice(0, 5);
-            atualizarExemplo();
-        } catch (erro) {
-            aviso.textContent = "❌ Não foi possível carregar os horários atuais.";
-        }
-    })();
-}
+// Horários: ver admin-config.js.
 
 // ---------- PAGAMENTOS ----------
 
@@ -399,6 +310,7 @@ function abrirRelatorios() {
                 ["Ticket médio", reaisx(r.ticket_medio)],
                 ["Taxas de cancelamento", reaisx(r.taxas_de_cancelamento)],
                 ["Descontos de cupom", reaisx(r.descontos)],
+                ["Taxas de serviço", reaisx(r.taxas_de_servico)],
                 ["Horas extras vendidas", String(r.horas_extras), `${r.convidados} convidados`]
             ]);
 
@@ -585,6 +497,15 @@ async function abrirNovaReserva() {
     const desconto = campo(blocoPag, "Desconto (R$)", "number", "nrDesconto", { min: 0, step: "0.01", value: "0" });
     desconto.addEventListener("change", atualizarPrevia);
 
+    // Taxa de serviço: cobrada por padrão; o administrador pode tirar.
+    const rotTaxa = elx("label", "opcao-adicional", undefined, blocoPag);
+    const cobrarTaxa = elx("input", "", undefined, rotTaxa);
+    cobrarTaxa.type = "checkbox";
+    cobrarTaxa.id = "nrCobrarTaxa";
+    cobrarTaxa.checked = true;
+    elx("span", "", "Cobrar a taxa de serviço", rotTaxa);
+    cobrarTaxa.addEventListener("change", atualizarPrevia);
+
     const rotCob = elx("label", "", "Pagamento", blocoPag);
     rotCob.htmlFor = "nrCobranca";
     const cobranca = elx("select", "", undefined, blocoPag);
@@ -631,6 +552,7 @@ async function abrirNovaReserva() {
             adicionais: [...estado.adicionais],
             convidados: Number(convidados.value),
             desconto: desconto.value || "0",
+            cobrar_taxa_servico: cobrarTaxa.checked,
             cobranca: cobranca.value,
             forma_pagamento: forma.value,
             observacao: obs.value
@@ -657,7 +579,7 @@ async function abrirNovaReserva() {
                     return;
                 }
                 elx("span", "", `${dataBr(estado.data)}, ${estado.horario} às ${d.horario_fim} · `, previa);
-                elx("span", "", `Base ${reaisx(d.valor_base)} + horas ${reaisx(d.valor_horas_extras)} + adicionais ${reaisx(d.valor_adicionais)} − desconto ${reaisx(d.desconto)} = `, previa);
+                elx("span", "", `Base ${reaisx(d.valor_base)} + horas ${reaisx(d.valor_horas_extras)} + adicionais ${reaisx(d.valor_adicionais)} − desconto ${reaisx(d.desconto)}${Number(d.valor_taxa_servico) > 0 ? ` + taxa de serviço ${reaisx(d.valor_taxa_servico)}` : ""} = `, previa);
                 elx("strong", "", reaisx(d.valor_total), previa);
                 criarBotao.disabled = false;
             } catch (erro) {
@@ -691,7 +613,6 @@ async function abrirNovaReserva() {
     });
 }
 
-window.abrirHorarios = abrirHorarios;
 window.abrirPagamentos = abrirPagamentos;
 window.abrirRelatorios = abrirRelatorios;
 window.abrirNovaReserva = abrirNovaReserva;
