@@ -128,6 +128,36 @@ Os rascunhos sugeridos são cadastrados uma vez com `python manage.py criar_rasc
 
 ---
 
+# Acesso ao painel (senha e administradores)
+
+Em **Configurações > Acesso ao painel**:
+
+**Minha senha** (todo administrador): informe a senha atual e a nova duas
+vezes. Você continua conectado neste aparelho e sai dos outros. Chega um
+e-mail avisando da troca.
+
+**Administradores** (só a conta do dono técnico vê e usa esta parte):
+
+* A lista mostra quem tem acesso, o usuário, o e-mail, o último acesso e a
+  situação: *Ativo*, *Aguardando criar a senha* ou *Desativado*.
+* **Adicionar administrador:** informe nome, usuário (para entrar) e
+  e-mail. Ninguém digita a senha de outra pessoa: o novo administrador
+  recebe um convite por e-mail (válido por 48 horas) e cria a própria
+  senha. Se o link vencer, use o botão de reenviar o convite.
+* O novo administrador tem as mesmas permissões no dia a dia (reservas,
+  pagamentos, configurações etc.), mas não adiciona nem desativa
+  administradores.
+* **Desativar:** a pessoa sai do painel na hora e não consegue mais entrar.
+  A conta não é apagada: o Histórico continua mostrando o que ela fez.
+  Dá para reativar depois. Ninguém desativa a própria conta.
+* Cada administrador precisa de um e-mail próprio: é para ele que vão o
+  código de acesso e o "Esqueci a senha".
+
+Trocas de senha, administradores adicionados, desativados e reativados
+ficam no **Histórico**, com quem fez.
+
+---
+
 # Logout
 
 Ao finalizar o uso do sistema, o administrador deverá utilizar a opção **Sair**, encerrando a sessão com segurança.

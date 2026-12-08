@@ -1503,6 +1503,31 @@ body{
 .cfg-cor-dias,        [data-tela="dias"]        { --cor: #dc2626; --cor-fundo: #fef2f2; --cor-borda: #fecaca; }
 .cfg-cor-adicionais,  [data-tela="adicionais"]  { --cor: #9333ea; --cor-fundo: #faf5ff; --cor-borda: #e9d5ff; }
 .cfg-cor-cupons,      [data-tela="cupons"]      { --cor: #db2777; --cor-fundo: #fdf2f8; --cor-borda: #fbcfe8; }
+.cfg-cor-acesso,      [data-tela="acesso"]      { --cor: #0f766e; --cor-fundo: #f0fdfa; --cor-borda: #99f6e4; }
+
+/* Acesso ao painel */
+.cfg-acesso-direita {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.cfg-mostrar-senhas {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 4px;
+    font-size: 13px;
+    color: #374151;
+    cursor: pointer;
+    text-align: left;
+}
+
+.cfg-mostrar-senhas input {
+    width: auto;
+    margin: 0;
+}
 
 .modal-configuracoes {
     width: 94%;

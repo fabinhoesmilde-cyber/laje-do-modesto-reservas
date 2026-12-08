@@ -20,7 +20,15 @@ function linhasDaAlteracao(a) {
 window.linhasDaAlteracao = linhasDaAlteracao;
 
 
-const adminToken = localStorage.getItem("adminToken");
+let adminToken = localStorage.getItem("adminToken");
+
+// Depois de trocar a senha o servidor devolve um token novo para este
+// aparelho continuar no painel.
+function trocarTokenAdmin(token) {
+    adminToken = token;
+    localStorage.setItem("adminToken", token);
+}
+window.trocarTokenAdmin = trocarTokenAdmin;
 const adminUsername = localStorage.getItem("adminUsername");
 
 function sairPorSessaoVencida() {

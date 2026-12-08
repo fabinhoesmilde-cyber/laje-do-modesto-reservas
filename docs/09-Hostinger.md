@@ -175,10 +175,15 @@ cd /srv/laje/app/backend
 /srv/laje/venv/bin/python manage.py check --deploy
 ```
 
-O `createsuperuser` cria o administrador do painel: quem digita a senha é
-o dono. **Informe um e-mail que o dono lê**: é para ele que vão o código
+O `createsuperuser` cria a conta do **dono técnico** (superusuário): quem
+digita a senha é ele. **Informe um e-mail que o dono lê**: é para ele que vão o código
 de acesso e o link de "Esqueci a senha". Sem e-mail o login do painel
 não termina.
+
+Os outros administradores (por exemplo, quem cuida da laje no dia a dia)
+**não** são criados aqui: o dono técnico entra no painel e usa
+Configurações > Acesso ao painel > Adicionar administrador. A pessoa
+recebe um convite por e-mail e cria a própria senha.
 
 Para entrar no painel: `https://SEU_DOMINIO/painel` (ou o link "Área do
 administrador" no rodapé do site). O banco começa vazio, então não é preciso zerar dados de teste

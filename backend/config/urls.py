@@ -20,6 +20,14 @@ from django.conf import settings
 
 from .auth_views import admin_login, admin_login_codigo, admin_logout
 from .senha_admin import admin_esqueci_senha, admin_redefinir_senha
+from .acesso_admin import (
+    acesso_ao_painel,
+    adicionar_administrador,
+    desativar_administrador,
+    reativar_administrador,
+    reenviar_convite,
+    trocar_minha_senha,
+)
 
 urlpatterns = [
     path('api/admin-login/', admin_login, name='admin_login'),
@@ -27,6 +35,14 @@ urlpatterns = [
     path('api/admin-esqueci-senha/', admin_esqueci_senha, name='admin_esqueci_senha'),
     path('api/admin-redefinir-senha/', admin_redefinir_senha, name='admin_redefinir_senha'),
     path('api/admin-logout/', admin_logout, name='admin_logout'),
+
+    # Acesso ao painel: a própria senha e os administradores
+    path('api/painel/acesso/', acesso_ao_painel, name='painel_acesso'),
+    path('api/painel/minha-senha/', trocar_minha_senha, name='painel_minha_senha'),
+    path('api/painel/administradores/', adicionar_administrador, name='painel_adicionar_admin'),
+    path('api/painel/administradores/<int:admin_id>/convite/', reenviar_convite, name='painel_reenviar_convite'),
+    path('api/painel/administradores/<int:admin_id>/desativar/', desativar_administrador, name='painel_desativar_admin'),
+    path('api/painel/administradores/<int:admin_id>/reativar/', reativar_administrador, name='painel_reativar_admin'),
 
     path('api/', include('clientes.urls')),
     path('api/', include('reservas.urls')),

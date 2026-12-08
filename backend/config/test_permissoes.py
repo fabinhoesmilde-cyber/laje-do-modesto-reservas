@@ -21,6 +21,7 @@ NEGADO = (401, 403)
 #   cliente  -> só cliente logado
 #   admin    -> só administrador
 #   leitura  -> GET para todos; escrita só administrador
+#   dono     -> só o dono técnico (superusuário); nem administrador comum
 ROTAS = [
     # Públicas
     ("post", "/api/admin-login/", "publico"),
@@ -42,6 +43,12 @@ ROTAS = [
     # Leitura pública, escrita do administrador
     ("get", "/api/adicionais/", "publico"),
     ("post", "/api/adicionais/", "admin"),
+    ("get", "/api/painel/acesso/", "admin"),
+    ("post", "/api/painel/minha-senha/", "admin"),
+    ("post", "/api/painel/administradores/", "dono"),
+    ("post", "/api/painel/administradores/1/convite/", "dono"),
+    ("post", "/api/painel/administradores/1/desativar/", "dono"),
+    ("post", "/api/painel/administradores/1/reativar/", "dono"),
     ("get", "/api/configuracao-laje/reserva/", "publico"),
     ("put", "/api/configuracao-laje/reserva/", "admin"),
     ("get", "/api/dias-bloqueados/", "publico"),
@@ -135,6 +142,7 @@ class TesteMatrizDePermissoes(TestCase):
             "publico": {"visitante": True, "cliente": True, "admin": True},
             "cliente": {"visitante": False, "cliente": True, "admin": False},
             "admin": {"visitante": False, "cliente": False, "admin": True},
+            "dono": {"visitante": False, "cliente": False, "admin": False},
         }
 
         for metodo, rota, regra in ROTAS:

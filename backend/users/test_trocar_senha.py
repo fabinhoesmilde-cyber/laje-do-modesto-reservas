@@ -112,6 +112,15 @@ class TesteTrocarSenha(TestCase):
         self.assertIn("esqueci-senha.html", aviso.body)
         self.assertNotIn(SENHA_NOVA, aviso.body)
 
+    def test_aviso_sai_enquanto_o_token_antigo_ainda_vale(self):
+        def conferir(*args, **kwargs):
+            self.assertTrue(Token.objects.filter(key=self.token).exists())
+
+        with mock.patch("users.senha.send_mail", side_effect=conferir) as envio:
+            self.assertEqual(self.trocar().status_code, 200)
+
+        envio.assert_called_once()
+
     def test_falha_no_aviso_nao_desfaz_a_troca(self):
         with mock.patch(
             "users.senha.send_mail", side_effect=OSError("smtp fora")

@@ -3,7 +3,7 @@
 //
 // Tela inicial com um cartão por seção (com um resumo do que está salvo)
 // e as telas: Informações da laje, Valores, Horários, Dias bloqueados,
-// Adicionais e Cupons.
+// Adicionais, Cupons e Acesso ao painel.
 //
 // Usa fetchAdmin, API_URL (admin.js), avisar/confirmar (avisos.js) e
 // elx, lerJson, mensagemDeErro, reaisx, dataBr, hojeIso (admin-extra.js).
@@ -36,6 +36,10 @@ const SECOES_CONFIG = [
     {
         chave: "cupons", titulo: "Cupons", icone: "fa-ticket",
         descricao: "Códigos de desconto", abrir: () => abrirCupons()
+    },
+    {
+        chave: "acesso", titulo: "Acesso ao painel", icone: "fa-user-shield",
+        descricao: "Sua senha e quem entra no painel", abrir: () => abrirAcessoPainel()
     }
 ];
 
@@ -194,12 +198,22 @@ async function carregarResumosConfig(resumos) {
         alvo.textContent = texto;
     };
 
-    const [config, dias, adicionais, cupons] = await Promise.all([
+    const [config, dias, adicionais, cupons, acesso] = await Promise.all([
         pedirConfig(URL_CONFIG()).catch(() => null),
         pedirConfig(`${API_URL}/dias-bloqueados/`).catch(() => null),
         pedirConfig(`${API_URL}/adicionais/`).catch(() => null),
-        pedirConfig(`${API_URL}/cupons/`).catch(() => null)
+        pedirConfig(`${API_URL}/cupons/`).catch(() => null),
+        pedirConfig(URL_ACESSO()).catch(() => null)
     ]);
+
+    if (acesso?.ok) {
+        const lista = acesso.dados.administradores;
+        escrever("acesso", Array.isArray(lista)
+            ? `${lista.filter((a) => a.situacao !== "desativado").length} administrador(es) com acesso`
+            : `Entrando como ${acesso.dados.eu.username}`);
+    } else {
+        escrever("acesso", "Não foi possível carregar");
+    }
 
     if (config?.ok) {
         const c = config.dados;
@@ -1051,6 +1065,220 @@ async function alterarStatusCupom(id, ativo, codigo) {
     }
 }
 
+// ---------- ACESSO AO PAINEL ----------
+
+const URL_ACESSO = () => `${API_URL}/painel/acesso/`;
+const URL_ADMINS = () => `${API_URL}/painel/administradores/`;
+
+const SITUACAO_ADMIN = {
+    ativo: ["Ativo", "ativo"],
+    convite_pendente: ["Aguardando criar a senha", "alerta"],
+    desativado: ["Desativado", "neutro"]
+};
+
+function dataHoraBr(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+}
+
+function postJson(url, corpo) {
+    return pedirConfig(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(corpo || {})
+    });
+}
+
+function abrirAcessoPainel() {
+    const conteudo = telaConfig("acesso", "Troque a sua senha e veja quem tem acesso ao painel.");
+    if (!conteudo) return;
+
+    const colunas = elx("div", "cfg-colunas cfg-colunas-lista", undefined, conteudo);
+    montarMinhaSenha(colunas);
+
+    const direita = elx("div", "cfg-acesso-direita", undefined, colunas);
+    direita.id = "acessoDireita";
+    elx("div", "cfg-lista", "Carregando…", direita);
+
+    carregarAcessoPainel();
+}
+
+function montarMinhaSenha(pai) {
+    const painel = painelCfg(pai, "Minha senha", "fa-key");
+    const grade = elx("div", "cfg-grade cfg-grade-uma", undefined, painel);
+
+    const atual = campoCfg(grade, { rotulo: "Senha atual", id: "admSenhaAtual", tipo: "password", autocomplete: "current-password" });
+    const nova = campoCfg(grade, {
+        rotulo: "Nova senha", id: "admNovaSenha", tipo: "password", autocomplete: "new-password", minlength: "8",
+        ajuda: "Pelo menos 8 caracteres, sem ser só números nem uma senha comum."
+    });
+    const repetir = campoCfg(grade, { rotulo: "Repita a nova senha", id: "admRepetirSenha", tipo: "password", autocomplete: "new-password", minlength: "8" });
+    const campos = [atual, nova, repetir];
+
+    const mostrar = elx("label", "cfg-mostrar-senhas", undefined, painel);
+    const caixa = elx("input", "", undefined, mostrar);
+    caixa.type = "checkbox";
+    elx("span", "", "Mostrar senhas", mostrar);
+    caixa.addEventListener("change", () => campos.forEach((c) => { c.type = caixa.checked ? "text" : "password"; }));
+
+    elx("p", "cfg-ajuda", "Você continua conectado neste aparelho; os outros saem do painel. Enviamos um e-mail avisando da troca.", painel);
+
+    const { salvar } = rodapeCfg(painel, "Trocar senha", "fa-key");
+    salvar.addEventListener("click", () => comBotaoOcupado(salvar, "Salvando…", async () => {
+        if (!atual.value || !nova.value) {
+            avisar("Informe a senha atual e a nova senha.", "erro");
+            return;
+        }
+        if (nova.value !== repetir.value) {
+            avisar("As duas novas senhas não são iguais.", "erro");
+            repetir.focus();
+            return;
+        }
+        try {
+            const { ok, dados } = await postJson(`${API_URL}/painel/minha-senha/`, {
+                senha_atual: atual.value,
+                nova_senha: nova.value
+            });
+            if (!ok) {
+                avisar(mensagemDeErro(dados, "Não foi possível trocar a senha."), "erro");
+                return;
+            }
+            if (dados.token) trocarTokenAdmin(dados.token);
+            campos.forEach((c) => { c.value = ""; c.type = "password"; });
+            caixa.checked = false;
+            avisar(dados.mensagem || "Senha alterada.", "sucesso");
+        } catch {
+            avisar("Não foi possível conectar ao servidor.", "erro");
+        }
+    }));
+}
+
+async function carregarAcessoPainel() {
+    const direita = document.getElementById("acessoDireita");
+    if (!direita) return;
+
+    try {
+        const { ok, dados } = await pedirConfig(URL_ACESSO());
+        if (!ok) throw new Error();
+        direita.replaceChildren();
+
+        if (!Array.isArray(dados.administradores)) {
+            const painel = painelCfg(direita, "Administradores", "fa-users");
+            elx("p", "cfg-ajuda", `Você entra como "${dados.eu.username}". Para adicionar ou desativar administradores, fale com o dono técnico do sistema.`, painel);
+            return;
+        }
+
+        montarListaAdmins(direita, dados);
+        montarNovoAdmin(direita);
+    } catch {
+        direita.replaceChildren();
+        listaVaziaCfg(elx("div", "cfg-lista", undefined, direita), "fa-triangle-exclamation", "Não foi possível carregar os administradores.");
+    }
+}
+
+function montarListaAdmins(pai, dados) {
+    const painel = painelCfg(pai, "Administradores", "fa-users");
+    const lista = elx("div", "cfg-lista", undefined, painel);
+
+    dados.administradores.forEach((adm) => {
+        const [situacao, tipoSelo] = SITUACAO_ADMIN[adm.situacao] || [adm.situacao, "neutro"];
+        const item = elx("div", "cfg-item" + (adm.situacao === "desativado" ? " cfg-item-apagado" : ""), undefined, lista);
+
+        const info = elx("div", "cfg-item-info", undefined, item);
+        const linha = elx("div", "cfg-item-linha", undefined, info);
+        elx("strong", "", adm.nome || adm.username, linha);
+        seloCfg(situacao, tipoSelo, linha);
+        if (adm.dono_tecnico) seloCfg("Dono técnico", "info", linha);
+        if (adm.id === dados.eu.id) seloCfg("Você", "neutro", linha);
+
+        elx("span", "", `Usuário: ${adm.username} · ${adm.email || "sem e-mail"}`, info);
+        elx("span", "", adm.ultimo_acesso ? `Último acesso: ${dataHoraBr(adm.ultimo_acesso)}` : "Ainda não entrou no painel", info);
+
+        if (adm.id === dados.eu.id) return;
+        const acoes = elx("div", "cfg-item-acoes", undefined, item);
+
+        if (adm.situacao === "convite_pendente") {
+            const reenviar = botaoCfg("", "cfg-icone-btn", "fa-paper-plane", acoes);
+            reenviar.title = "Reenviar convite";
+            reenviar.setAttribute("aria-label", `Reenviar convite para ${adm.username}`);
+            reenviar.addEventListener("click", () => reenviarConviteAdmin(adm));
+        }
+
+        const ativo = adm.situacao !== "desativado";
+        const status = botaoCfg("", "cfg-icone-btn", ativo ? "fa-user-slash" : "fa-user-check", acoes);
+        status.title = ativo ? "Desativar" : "Reativar";
+        status.setAttribute("aria-label", `${ativo ? "Desativar" : "Reativar"} ${adm.username}`);
+        status.addEventListener("click", () => alterarSituacaoAdmin(adm, !ativo));
+    });
+}
+
+function montarNovoAdmin(pai) {
+    const painel = painelCfg(pai, "Adicionar administrador", "fa-user-plus");
+    const grade = elx("div", "cfg-grade", undefined, painel);
+
+    const nome = campoCfg(grade, { rotulo: "Nome", id: "novoAdmNome", maxlength: "150", placeholder: "Ex.: José Modesto", largo: true });
+    const usuario = campoCfg(grade, { rotulo: "Usuário (para entrar)", id: "novoAdmUsuario", maxlength: "150", placeholder: "Ex.: modesto", autocapitalize: "none", autocomplete: "off", largo: true,
+        ajuda: "Sem espaços nem acentos. É o que ele digita para entrar." });
+    const email = campoCfg(grade, { rotulo: "E-mail", id: "novoAdmEmail", tipo: "email", maxlength: "254", placeholder: "Ex.: nome@gmail.com", autocomplete: "off", largo: true });
+
+    elx("p", "cfg-ajuda", "Ele recebe um convite neste e-mail para criar a própria senha (o link vale 48 horas). Ele terá as mesmas permissões que você no dia a dia, mas não poderá adicionar nem desativar administradores. O código de acesso de cada entrada também vai para este e-mail.", painel);
+
+    const { salvar } = rodapeCfg(painel, "Adicionar e enviar convite", "fa-paper-plane");
+    salvar.addEventListener("click", () => comBotaoOcupado(salvar, "Enviando…", async () => {
+        if (!nome.value.trim() || !usuario.value.trim() || !email.value.trim()) {
+            avisar("Preencha o nome, o usuário e o e-mail.", "erro");
+            return;
+        }
+        try {
+            const { ok, dados } = await postJson(URL_ADMINS(), {
+                nome: nome.value.trim(),
+                username: usuario.value.trim(),
+                email: email.value.trim()
+            });
+            if (!ok) {
+                avisar(mensagemDeErro(dados, "Não foi possível adicionar o administrador."), "erro");
+                return;
+            }
+            avisar(dados.mensagem || "Administrador adicionado.", "sucesso");
+            await carregarAcessoPainel();
+        } catch {
+            avisar("Não foi possível conectar ao servidor.", "erro");
+        }
+    }));
+}
+
+async function reenviarConviteAdmin(adm) {
+    const ok = await confirmar(`Reenviar o convite para ${adm.email}? O link anterior deixa de valer.`, { ok: "Reenviar" });
+    if (!ok) return;
+    try {
+        const resposta = await postJson(`${URL_ADMINS()}${adm.id}/convite/`);
+        avisar(resposta.ok ? resposta.dados.mensagem : mensagemDeErro(resposta.dados, "Não foi possível reenviar o convite."), resposta.ok ? "sucesso" : "erro");
+    } catch {
+        avisar("Não foi possível conectar ao servidor.", "erro");
+    }
+}
+
+async function alterarSituacaoAdmin(adm, ativar) {
+    const nome = adm.nome || adm.username;
+    const ok = await confirmar(ativar
+        ? `Reativar o acesso de ${nome} ao painel?`
+        : `Desativar ${nome}? Ele sai do painel na hora e não consegue mais entrar. O que ele fez continua no Histórico.`,
+        { ok: ativar ? "Reativar" : "Desativar", perigo: !ativar });
+    if (!ok) return;
+    try {
+        const resposta = await postJson(`${URL_ADMINS()}${adm.id}/${ativar ? "reativar" : "desativar"}/`);
+        if (!resposta.ok) {
+            avisar(mensagemDeErro(resposta.dados, "Não foi possível alterar o administrador."), "erro");
+            return;
+        }
+        avisar(ativar ? `${nome} foi reativado.` : `${nome} foi desativado.`, "sucesso");
+        await carregarAcessoPainel();
+    } catch {
+        avisar("Não foi possível conectar ao servidor.", "erro");
+    }
+}
+
 // Fecha com Esc e clicando fora da janela.
 document.addEventListener("keydown", (e) => {
     const modal = document.getElementById("modalConfiguracoes");
@@ -1070,5 +1298,6 @@ Object.assign(window, {
     abrirDiasBloqueados, carregarDiasBloqueados, salvarDiaBloqueado, excluirDiaBloqueado,
     abrirAdicionais, carregarAdicionais, salvarAdicional, editarAdicional,
     alterarStatusAdicional, excluirAdicional,
-    abrirCupons, carregarCupons, salvarCupom, editarCupom, alterarStatusCupom
+    abrirCupons, carregarCupons, salvarCupom, editarCupom, alterarStatusCupom,
+    abrirAcessoPainel, carregarAcessoPainel
 });

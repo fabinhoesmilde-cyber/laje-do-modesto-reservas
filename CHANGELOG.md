@@ -4,6 +4,20 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Acesso ao painel: senha e administradores
+
+* Configurações > Acesso ao painel: todo administrador troca a própria
+  senha (mantém este aparelho, desconecta os outros, e-mail de aviso).
+* O dono técnico (superusuário) adiciona administradores por convite por
+  e-mail (a pessoa cria a própria senha; link de 48 horas), reenvia o
+  convite, desativa e reativa. Ninguém é apagado nem desativa a si mesmo.
+* Histórico: senha trocada no painel, administrador adicionado,
+  desativado e reativado.
+* Na troca de senha (cliente e administrador) o e-mail de aviso sai antes
+  de trocar o token, para o aparelho não cair enquanto o e-mail é enviado.
+
+---
+
 # Trocar a senha na Minha conta
 
 * Bloco "Senha" na área do cliente: senha atual, nova e confirmação.

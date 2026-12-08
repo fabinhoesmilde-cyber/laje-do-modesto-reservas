@@ -278,6 +278,14 @@ def trocar_senha(request):
     except ValidationError as problema:
         return erro(" ".join(problema.messages))
 
+    # O aviso sai antes de gravar: o envio pode levar segundos e, até a
+    # troca do token, este aparelho continua com acesso.
+    try:
+        enviar_aviso_senha_trocada(usuario)
+    except Exception:
+        # O aviso é um extra: a troca acontece mesmo assim
+        logger.exception("Falha ao enviar o aviso de senha alterada.")
+
     with transaction.atomic():
         usuario.set_password(nova_senha)
         usuario.save(update_fields=["password"])
@@ -290,12 +298,6 @@ def trocar_senha(request):
             user=usuario,
             usado_em__isnull=True,
         ).delete()
-
-    try:
-        enviar_aviso_senha_trocada(usuario)
-    except Exception:
-        # A senha já foi trocada; o aviso é um extra
-        logger.exception("Falha ao enviar o aviso de senha alterada.")
 
     return Response({
         "mensagem": "Senha alterada. Os outros aparelhos foram desconectados.",

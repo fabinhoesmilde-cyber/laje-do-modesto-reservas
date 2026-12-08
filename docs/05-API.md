@@ -338,6 +338,54 @@ Apaga o token no servidor.
 
 ---
 
+# Acesso ao painel
+
+```
+GET /painel/acesso/
+```
+
+Administrador logado. Devolve `eu` (id, username, nome, email,
+`dono_tecnico`, situacao, ultimo_acesso) e `administradores`: a lista de
+todos para o dono técnico (superusuário) e `null` para os demais.
+`situacao`: `ativo`, `convite_pendente` (ainda não criou a senha) ou
+`desativado`.
+
+```
+POST /painel/minha-senha/
+{"senha_atual": "...", "nova_senha": "..."}
+```
+
+Qualquer administrador. Senha atual errada, senha fraca ou igual à atual
+respondem `400`. Com sucesso devolve `mensagem` e um `token` novo (este
+aparelho continua; os outros saem), envia e-mail de aviso e registra no
+Histórico. Limite: 10 pedidos por hora.
+
+Só o dono técnico (os demais recebem `403`):
+
+```
+POST /painel/administradores/
+{"nome": "...", "username": "...", "email": "..."}
+```
+
+Cria o administrador sem senha (não é superusuário) e envia o convite
+para criar a senha em `admin-redefinir-senha.html` (válido por 48 horas).
+Usuário repetido (sem diferenciar maiúsculas) ou e-mail de outro
+administrador respondem `400`. Se o e-mail não sair, nada é criado
+(`503`).
+
+```
+POST /painel/administradores/<id>/convite/
+POST /painel/administradores/<id>/desativar/
+POST /painel/administradores/<id>/reativar/
+```
+
+Reenviar o convite (anula o anterior; só para quem ainda não criou a
+senha), desativar (sai do painel na hora; código e links pendentes deixam
+de valer) e reativar. Ninguém desativa a própria conta. Tudo fica no
+Histórico.
+
+---
+
 # Painel do administrador
 
 Todas as rotas abaixo exigem o token de administrador
