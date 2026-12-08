@@ -4,6 +4,17 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Publicação na VPS
+
+* Pasta `deploy/`: Nginx (site e API no mesmo domínio), serviços do
+  systemd para a API (Gunicorn), tarefas a cada 5 minutos e backup diário,
+  e script de atualização.
+* `requirements-producao.txt` com o Gunicorn.
+* `config.js` usa `/api` sozinho quando o site não está em 127.0.0.1.
+* Guia [docs/09-Hostinger.md](docs/09-Hostinger.md).
+
+---
+
 # Documentos, aceites e LGPD (etapas 1 a 6)
 
 * Documentos com versão: Termos de Locação, Condições e Regulamento de

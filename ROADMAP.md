@@ -97,6 +97,8 @@ Legenda: ✅ pronto · 🔄 em andamento · ⏳ não começado
 * ⏳ Revisar e publicar os documentos (pontos `[A CONFIRMAR]`)
 * ⏳ Trocar para a conta do vendedor no Mercado Pago (passo a passo no guia)
 * ⏳ Zerar os dados de teste na publicação
+* ✅ Hospedagem escolhida (VPS Hostinger) e arquivos do servidor prontos
+  (`deploy/`, guia [docs/09-Hostinger.md](docs/09-Hostinger.md))
 * ⏳ Contratar hospedagem e domínio
 * ⏳ Publicar com HTTPS
 * ⏳ Backup automático e monitoramento

@@ -80,6 +80,9 @@ postman/    coleção para testar a API
 Ver [docs/08-Deploy.md](docs/08-Deploy.md): variáveis do `.env`,
 PostgreSQL, HTTPS, tarefas automáticas, Mercado Pago, logs e backup.
 
+Passo a passo na VPS da Hostinger: [docs/09-Hostinger.md](docs/09-Hostinger.md)
+(arquivos do servidor na pasta `deploy/`).
+
 ---
 
 ## Autor

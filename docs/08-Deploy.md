@@ -8,6 +8,12 @@ Passo a passo para publicar o sistema com segurança. Tudo o que muda entre
 o computador de desenvolvimento e o servidor fica no arquivo `backend/.env`
 (modelo em `backend/.env.example`). O código é o mesmo nos dois lugares.
 
+**Hospedagem escolhida:** VPS da Hostinger, com site e API no mesmo
+domínio. O passo a passo, na ordem, está em
+[09-Hostinger.md](09-Hostinger.md), e os arquivos do servidor em `deploy/`.
+Os exemplos abaixo com `api.seudominio.com.br` valem para quem separar a API
+num subdomínio; no formato da Hostinger, use o domínio do site.
+
 ---
 
 # Como o sistema é montado
@@ -210,7 +216,9 @@ nela; o token é uma senha e não deve ser enviado por mensagem.
    pede alguns dados do negócio) e copie o **Access Token** (começa com
    `APP_USR-`).
 3. Em **Webhooks > Configurar notificações**, no modo **produção**:
-   * URL: `https://api.seudominio.com.br/api/pagamentos/webhook/`
+   * URL: `https://seudominio.com.br/api/pagamentos/webhook/` (API no mesmo
+     domínio, como na Hostinger) ou `https://api.seudominio.com.br/api/pagamentos/webhook/`
+     se a API estiver num subdomínio
    * Evento: **Order**
    * Salve e copie a **assinatura secreta**.
 4. No `backend/.env` do servidor, troque:

@@ -1,0 +1,8 @@
+# Backup diário do PostgreSQL (roda como o usuário postgres).
+[Unit]
+Description=Laje do Modesto - backup do banco
+
+[Service]
+Type=oneshot
+User=postgres
+ExecStart=/srv/laje/app/deploy/backup.sh
