@@ -37,7 +37,7 @@ Para realizar uma reserva o cliente deverá:
 4. Escolher adicionais (quando disponíveis), tocando nos cartões.
 5. Informar a quantidade de convidados (máximo de 100). Os seus dados vêm da conta.
 6. Ler e aceitar os Termos de Locação e as Condições e Regulamento de Reservas, e declarar ciência da Política de Privacidade.
-7. Conferir o resumo, aplicar cupom de desconto (opcional) e confirmar.
+7. Conferir o resumo (a taxa de serviço aparece em linha própria), aplicar cupom de desconto (opcional; não vale para a taxa de serviço) e confirmar.
 8. Entrar na conta (ou criar uma), se ainda não entrou. As suas escolhas ficam guardadas e a reserva continua de onde parou.
 9. Pagar pelo Mercado Pago em até **30 minutos**.
 
@@ -120,7 +120,7 @@ Em uma reserva confirmada, até o horário de início da festa, clique em **Canc
 
 * Cancelamentos até **7 dias antes do evento**: cancelamento imediato, **sem taxa**, com devolução integral.
 * **Arrependimento:** nos **7 dias seguintes à contratação**, o cancelamento também é imediato, **sem taxa**, com devolução integral, mesmo com o evento perto (art. 49 do Código de Defesa do Consumidor).
-* Fora desses casos (menos de **7 dias** para o evento e mais de 7 dias da contratação): taxa de **20% do valor total**. O pedido fica aguardando a aprovação do administrador.
+* Fora desses casos (menos de **7 dias** para o evento e mais de 7 dias da contratação): a taxa de serviço fica retida e há multa de **20% do restante** do valor. O pedido fica aguardando a aprovação do administrador.
 
 A devolução é feita pelo Mercado Pago, no mesmo meio de pagamento. O prazo para aparecer na sua conta ou fatura depende do Mercado Pago e do seu banco.
 

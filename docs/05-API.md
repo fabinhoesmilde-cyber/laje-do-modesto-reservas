@@ -199,7 +199,7 @@ GET /cliente/minhas-reservas/
 GET /cliente/minhas-reservas/{codigo}/
 ```
 
-Cada reserva traz `quantidade_convidados`, `pode_cancelar` e `pode_alterar` e, quando cabível, `previa_cancelamento` com `dentro_do_prazo`, `taxa` e `reembolso`. Reserva de outra pessoa responde `404`, igual a um código inexistente.
+Cada reserva traz `quantidade_convidados`, `pode_cancelar` e `pode_alterar` e, quando cabível, `previa_cancelamento` com `dentro_do_prazo`, `taxa` (total retido), `taxa_servico_retida`, `multa` e `reembolso`. Reserva de outra pessoa responde `404`, igual a um código inexistente.
 
 ## Cancelar reserva
 
@@ -450,6 +450,10 @@ POST /painel/nova-reserva/
 Reserva feita por telefone ou no balcão. Já nasce confirmada, sem passar
 pelo Mercado Pago, e o cliente recebe o e-mail de confirmação.
 
+A taxa de serviço da configuração entra no total por padrão; envie
+`"cobrar_taxa_servico": false` para não cobrar. A resposta (e a simulação)
+traz `valor_taxa_servico`.
+
 ## Cancelar reserva
 
 ```
@@ -534,6 +538,11 @@ A configuração também guarda as informações da laje (`nome_laje`,
 `telefone`, `email_contato`, `endereco`). Elas vão no rodapé de todos os
 e-mails enviados aos clientes; campos vazios não aparecem. O `PUT` aceita só
 os campos que mudaram.
+
+`taxa_servico` (padrão `20.00`, não negativa) é a taxa de serviço somada a
+cada nova reserva depois do cupom. A reserva guarda o valor em
+`valor_taxa_servico`, que aparece nos `valores` da criação, no detalhe da
+Área do Cliente e no CSV; o relatório soma `taxas_de_servico`.
 
 ---
 

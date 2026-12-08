@@ -646,6 +646,7 @@ def criar_reserva(request):
 
         valor_base = configuracao.valor_base
         valor_hora_extra = configuracao.valor_hora_extra
+        taxa_servico = configuracao.taxa_servico
 
         # 3. Validar data, horário e horas extras
         data = datetime.strptime(
@@ -770,7 +771,8 @@ def criar_reserva(request):
 
             valor_desconto = cupom.calcular_desconto(subtotal)
 
-        valor_total = subtotal - valor_desconto
+        # A taxa de serviço entra depois do desconto: o cupom não a desconta
+        valor_total = subtotal - valor_desconto + taxa_servico
 
         # 5.1 Pagamento online: cada pessoa só pode ter UMA reserva
         # aguardando pagamento por vez.
@@ -792,6 +794,7 @@ def criar_reserva(request):
                         "valor_base": str(pendente.valor_base),
                         "valor_adicionais": str(pendente.valor_adicionais),
                         "valor_desconto": str(pendente.valor_desconto),
+                        "valor_taxa_servico": str(pendente.valor_taxa_servico),
                         "valor_total": str(pendente.valor_total),
                     },
                 }, status=status.HTTP_200_OK)
@@ -845,6 +848,7 @@ def criar_reserva(request):
             valor_base=valor_base,
             valor_desconto=valor_desconto,
             valor_adicionais=valor_adicionais,
+            valor_taxa_servico=taxa_servico,
             valor_total=valor_total,
             horas_extras=horas_extras,
             quantidade_convidados=convidados,
@@ -943,6 +947,7 @@ def criar_reserva(request):
                 "valor_horas_extras": str(valor_extras),
                 "valor_adicionais": str(valor_adicionais),
                 "valor_desconto": str(valor_desconto),
+                "valor_taxa_servico": str(taxa_servico),
                 "valor_total": str(valor_total)
             }
         }, status=status.HTTP_201_CREATED)

@@ -19,7 +19,7 @@ const SECOES_CONFIG = [
     },
     {
         chave: "valores", titulo: "Valores da Reserva", icone: "fa-money-bill-wave",
-        descricao: "Valor da festa e da hora extra", abrir: () => abrirValoresReserva()
+        descricao: "Festa, hora extra e taxa de serviço", abrir: () => abrirValoresReserva()
     },
     {
         chave: "horarios", titulo: "Horários", icone: "fa-clock",
@@ -219,7 +219,7 @@ async function carregarResumosConfig(resumos) {
         const c = config.dados;
         const contatos = [c.telefone, c.email_contato].filter(Boolean);
         escrever("informacoes", contatos.length ? contatos.join(" · ") : "Contato ainda não preenchido");
-        escrever("valores", `${reaisx(c.valor_base)} · hora extra ${reaisx(c.valor_hora_extra)}`);
+        escrever("valores", `${reaisx(c.valor_base)} · hora extra ${reaisx(c.valor_hora_extra)} · taxa ${reaisx(c.taxa_servico)}`);
         escrever("horarios", `Início das ${hora5(c.hora_inicio_minima, "08:00")} às ${hora5(c.hora_inicio_maxima, "21:00")}`);
     } else {
         ["informacoes", "valores", "horarios"].forEach((k) => escrever(k, "Não foi possível carregar"));
@@ -353,6 +353,11 @@ function abrirValoresReserva() {
         rotulo: "Valor de cada hora extra", id: "configValorHoraExtra", tipo: "number",
         min: "0", step: "0.01", inputmode: "decimal", placeholder: "0,00"
     });
+    const taxa = campoCfg(grade, {
+        rotulo: "Taxa de serviço (por reserva)", id: "configTaxaServico", tipo: "number",
+        min: "0", step: "0.01", inputmode: "decimal", placeholder: "0,00",
+        ajuda: "Cobrada à parte e mostrada ao cliente antes de pagar. O cupom não desconta a taxa. Use 0 para não cobrar."
+    });
 
     const { salvar } = rodapeCfg(painel, "Salvar valores");
     salvar.addEventListener("click", () => salvarValoresReserva(salvar));
@@ -360,19 +365,20 @@ function abrirValoresReserva() {
     const simulacao = painelCfg(colunas, "Simulação", "fa-calculator");
     simulacao.classList.add("cfg-previa");
     const tabela = elx("div", "cfg-simulacao", undefined, simulacao);
-    elx("p", "cfg-ajuda", "Sem adicionais e sem cupom.", simulacao);
+    elx("p", "cfg-ajuda", "Sem adicionais e sem cupom, já com a taxa de serviço.", simulacao);
 
     const atualizar = () => {
         tabela.replaceChildren();
         const vb = Number(base.value) || 0;
         const vh = Number(extra.value) || 0;
+        const vt = Number(taxa.value) || 0;
         [0, 1, 2, 4].forEach((h) => {
             const linha = elx("div", "cfg-simulacao-linha", undefined, tabela);
             elx("span", "", h ? `${8 + h} horas (${h} extra${h > 1 ? "s" : ""})` : "8 horas", linha);
-            elx("strong", "", reaisx(vb + vh * h), linha);
+            elx("strong", "", reaisx(vb + vh * h + vt), linha);
         });
     };
-    [base, extra].forEach((c) => c.addEventListener("input", atualizar));
+    [base, extra, taxa].forEach((c) => c.addEventListener("input", atualizar));
 
     carregarValoresReserva().then(atualizar);
 }
@@ -385,6 +391,8 @@ async function carregarValoresReserva() {
         const extra = document.getElementById("configValorHoraExtra");
         if (base) base.value = Number(dados.valor_base).toFixed(2);
         if (extra) extra.value = Number(dados.valor_hora_extra).toFixed(2);
+        const taxa = document.getElementById("configTaxaServico");
+        if (taxa) taxa.value = Number(dados.taxa_servico || 0).toFixed(2);
     } catch {
         avisar("Não foi possível carregar os valores atuais.", "erro");
     }
@@ -393,12 +401,13 @@ async function carregarValoresReserva() {
 async function salvarValoresReserva(botao) {
     const valorBase = parseFloat(document.getElementById("configValorBase").value);
     const valorHoraExtra = parseFloat(document.getElementById("configValorHoraExtra").value);
+    const taxaServico = parseFloat(document.getElementById("configTaxaServico").value);
 
-    if (isNaN(valorBase) || isNaN(valorHoraExtra)) {
+    if (isNaN(valorBase) || isNaN(valorHoraExtra) || isNaN(taxaServico)) {
         avisar("Preencha todos os valores corretamente.", "erro");
         return;
     }
-    if (valorBase < 0 || valorHoraExtra < 0) {
+    if (valorBase < 0 || valorHoraExtra < 0 || taxaServico < 0) {
         avisar("Os valores não podem ser negativos.", "erro");
         return;
     }
@@ -408,7 +417,7 @@ async function salvarValoresReserva(botao) {
             const { ok, dados } = await pedirConfig(URL_CONFIG(), {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ valor_base: valorBase, valor_hora_extra: valorHoraExtra })
+                body: JSON.stringify({ valor_base: valorBase, valor_hora_extra: valorHoraExtra, taxa_servico: taxaServico })
             });
             if (!ok) {
                 avisar(mensagemDeErro(dados, "Não foi possível salvar os valores."), "erro");

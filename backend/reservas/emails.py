@@ -25,12 +25,14 @@ def _reais(valor):
 
 
 def _detalhes(reserva):
+    taxa = Decimal(getattr(reserva, "valor_taxa_servico", 0) or 0)
+    inclui = f" (inclui taxa de serviço de {_reais(taxa)})" if taxa > 0 else ""
     return (
         f"Código da reserva: {reserva.codigo_reserva}\n"
         f"Data: {reserva.data_reserva.strftime('%d/%m/%Y')}\n"
         f"Horário: {reserva.hora_inicio.strftime('%H:%M')} às "
         f"{reserva.hora_fim.strftime('%H:%M')}\n"
-        f"Valor total: {_reais(reserva.valor_total)}\n"
+        f"Valor total: {_reais(reserva.valor_total)}{inclui}\n"
     )
 
 

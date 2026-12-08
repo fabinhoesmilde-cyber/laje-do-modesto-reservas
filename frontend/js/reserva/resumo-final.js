@@ -171,6 +171,9 @@ class ResumoFinal {
         texto("final-desconto", `− ${reaisResumo(resumo.desconto)}`);
         mostrarLinha("final-linha-desconto", resumo.desconto > 0);
 
+        texto("final-taxa", reaisResumo(resumo.taxaServico));
+        mostrarLinha("final-linha-taxa", resumo.taxaServico > 0);
+
         texto("final-total", reaisResumo(resumo.total));
 
         const nota = document.querySelector(".resumo-nota");

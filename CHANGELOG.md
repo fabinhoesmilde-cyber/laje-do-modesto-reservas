@@ -4,6 +4,20 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Taxa de serviço
+
+* Taxa de serviço fixa por reserva (padrão R$ 20,00), editável em
+  Configurações > Valores; aparece em linha própria no resumo da reserva,
+  no e-mail, no detalhe da Área do Cliente, no painel e no CSV.
+* O cupom não desconta a taxa. Reserva do painel cobra por padrão, com
+  opção de tirar. Relatório soma as taxas de serviço.
+* Cancelamento: no prazo grátis e no arrependimento a taxa volta; fora do
+  prazo fica retida e a multa de 20% vale sobre o restante.
+* Home: o "a partir de" mostra o valor já com a taxa.
+* Rascunho do Regulamento: cláusula da taxa [A CONFIRMAR].
+
+---
+
 # Avaliações, aviso de nova reserva e crédito do desenvolvedor
 
 * E-mail de agradecimento no dia seguinte à festa (a partir das 10h, uma

@@ -52,10 +52,14 @@
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (c) {
             if (!c) return;
-            var valor = Number(c.valor_base);
-            if (valor > 0) {
+            // Preço anunciado = o que o cliente paga: base + taxa de serviço.
+            var taxa = Number(c.taxa_servico) || 0;
+            var valor = Number(c.valor_base) + taxa;
+            if (Number(c.valor_base) > 0) {
                 document.getElementById("homePreco").textContent =
                     valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+                // O detalhe (festa + taxa) aparece no resumo da reserva.
+                if (taxa > 0) document.getElementById("homePrecoItem").title = "Já inclui a taxa de serviço";
                 document.getElementById("homePrecoItem").hidden = false;
             }
         })

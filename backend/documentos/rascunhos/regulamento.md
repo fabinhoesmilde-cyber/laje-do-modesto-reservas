@@ -25,10 +25,11 @@ Só é possível reservar com conta no site. Os dados da reserva são os do seu 
 - Você tem **30 minutos** para pagar. Durante esse tempo a data fica separada para você.
 - Se o pagamento não for feito nesse prazo, a reserva expira e a data volta a ficar livre. Nada é cobrado.
 - A reserva só é **confirmada** quando o Mercado Pago aprova o pagamento. Você recebe a confirmação por e-mail e pode acompanhar tudo em "Minha conta".
+- Cada reserva tem uma **taxa de serviço** de valor fixo, mostrada em linha própria no resumo do preço desde o início, antes de você reservar. O cupom de desconto não se aplica a ela. Ela é devolvida integralmente no direito de arrependimento e no cancelamento com 7 dias ou mais de antecedência. [A CONFIRMAR: o que a taxa de serviço cobre (por exemplo, a tarifa do meio de pagamento e a administração da reserva) e o valor.]
 
 ## 4. Cupons de desconto
 
-Cupons válidos são aplicados no resumo da reserva, antes do pagamento. O desconto aparece separado no valor total. [A CONFIRMAR: regras gerais dos cupons, se houver, como validade e uso único.]
+Cupons válidos são aplicados no resumo da reserva, antes do pagamento. O desconto aparece separado no valor total e não se aplica à taxa de serviço. [A CONFIRMAR: regras gerais dos cupons, se houver, como validade e uso único.]
 
 ## 5. Alteração da reserva
 
@@ -56,7 +57,7 @@ Você pode cancelar em "Minha conta" enquanto a reserva estiver confirmada e **a
 
 - **Direito de arrependimento (art. 49 do Código de Defesa do Consumidor):** em até **7 dias da contratação** (contados da confirmação do pagamento), o cancelamento é gratuito, com devolução integral e na hora pelo Mercado Pago, qualquer que seja a data do evento.
 - **Com 7 dias ou mais de antecedência** da data do evento: cancelamento gratuito. O valor pago é devolvido integralmente, na hora, pelo Mercado Pago.
-- **Com menos de 7 dias de antecedência e depois dos 7 dias da contratação:** fica retida uma taxa de **20% do valor total** da reserva, e o restante é devolvido. Nesse caso o cancelamento passa pela aprovação da Laje do Modesto antes da devolução.
+- **Com menos de 7 dias de antecedência e depois dos 7 dias da contratação:** ficam retidas a **taxa de serviço** e uma taxa de **20% do restante** do valor da reserva, e o resto é devolvido. Nesse caso o cancelamento passa pela aprovação da Laje do Modesto antes da devolução.
 
 O site mostra a taxa e o valor a devolver antes de você confirmar o cancelamento.
 

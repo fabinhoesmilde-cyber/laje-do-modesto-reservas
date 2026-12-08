@@ -77,6 +77,14 @@ class Reserva(models.Model):
         default=0
     )
 
+    # Taxa de serviço cobrada nesta reserva (guardada: mudar a configuração
+    # não muda reservas já feitas). Já está somada em valor_total.
+    valor_taxa_servico = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
+
     valor_total = models.DecimalField(
         max_digits=10,
         decimal_places=2

@@ -158,6 +158,17 @@ ficam no **Histórico**, com quem fez.
 
 ---
 
+# Taxa de serviço
+
+Em **Configurações > Valores** fica a **taxa de serviço** (padrão R$ 20,00),
+somada a cada reserva nova; 0 deixa de cobrar. O cupom não a desconta. Na
+**Nova reserva** do painel ela vem marcada em "Cobrar a taxa de serviço";
+desmarque para não cobrar. No cancelamento grátis ela volta ao cliente; fora
+do prazo fica retida, e a multa de 20% vale sobre o resto. O relatório mostra
+o total de taxas de serviço do período.
+
+---
+
 # Avisos de nova reserva
 
 Quando uma reserva é **confirmada** (paga pelo Mercado Pago, sem pagamento

@@ -310,6 +310,7 @@ function abrirRelatorios() {
                 ["Ticket médio", reaisx(r.ticket_medio)],
                 ["Taxas de cancelamento", reaisx(r.taxas_de_cancelamento)],
                 ["Descontos de cupom", reaisx(r.descontos)],
+                ["Taxas de serviço", reaisx(r.taxas_de_servico)],
                 ["Horas extras vendidas", String(r.horas_extras), `${r.convidados} convidados`]
             ]);
 
@@ -496,6 +497,15 @@ async function abrirNovaReserva() {
     const desconto = campo(blocoPag, "Desconto (R$)", "number", "nrDesconto", { min: 0, step: "0.01", value: "0" });
     desconto.addEventListener("change", atualizarPrevia);
 
+    // Taxa de serviço: cobrada por padrão; o administrador pode tirar.
+    const rotTaxa = elx("label", "opcao-adicional", undefined, blocoPag);
+    const cobrarTaxa = elx("input", "", undefined, rotTaxa);
+    cobrarTaxa.type = "checkbox";
+    cobrarTaxa.id = "nrCobrarTaxa";
+    cobrarTaxa.checked = true;
+    elx("span", "", "Cobrar a taxa de serviço", rotTaxa);
+    cobrarTaxa.addEventListener("change", atualizarPrevia);
+
     const rotCob = elx("label", "", "Pagamento", blocoPag);
     rotCob.htmlFor = "nrCobranca";
     const cobranca = elx("select", "", undefined, blocoPag);
@@ -542,6 +552,7 @@ async function abrirNovaReserva() {
             adicionais: [...estado.adicionais],
             convidados: Number(convidados.value),
             desconto: desconto.value || "0",
+            cobrar_taxa_servico: cobrarTaxa.checked,
             cobranca: cobranca.value,
             forma_pagamento: forma.value,
             observacao: obs.value
@@ -568,7 +579,7 @@ async function abrirNovaReserva() {
                     return;
                 }
                 elx("span", "", `${dataBr(estado.data)}, ${estado.horario} às ${d.horario_fim} · `, previa);
-                elx("span", "", `Base ${reaisx(d.valor_base)} + horas ${reaisx(d.valor_horas_extras)} + adicionais ${reaisx(d.valor_adicionais)} − desconto ${reaisx(d.desconto)} = `, previa);
+                elx("span", "", `Base ${reaisx(d.valor_base)} + horas ${reaisx(d.valor_horas_extras)} + adicionais ${reaisx(d.valor_adicionais)} − desconto ${reaisx(d.desconto)}${Number(d.valor_taxa_servico) > 0 ? ` + taxa de serviço ${reaisx(d.valor_taxa_servico)}` : ""} = `, previa);
                 elx("strong", "", reaisx(d.valor_total), previa);
                 criarBotao.disabled = false;
             } catch (erro) {

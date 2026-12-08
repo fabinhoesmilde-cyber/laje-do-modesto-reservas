@@ -38,6 +38,8 @@ def previa_do_cancelamento(reserva):
         "dentro_do_prazo": resultado["dentro_do_prazo"],
         "arrependimento": resultado["arrependimento"],
         "taxa": dinheiro(resultado["taxa"]),
+        "taxa_servico_retida": dinheiro(resultado["taxa_servico_retida"]),
+        "multa": dinheiro(resultado["multa"]),
         "reembolso": dinheiro(resultado["reembolso"]),
     }
 
@@ -124,6 +126,7 @@ def dados_da_reserva(reserva, detalhado=False):
             "valor_base": dinheiro(reserva.valor_base),
             "valor_desconto": dinheiro(reserva.valor_desconto),
             "valor_adicionais": dinheiro(reserva.valor_adicionais),
+            "valor_taxa_servico": dinheiro(reserva.valor_taxa_servico),
             "horas_extras": reserva.horas_extras,
             "adicionais": [
                 {

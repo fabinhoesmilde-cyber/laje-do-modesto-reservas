@@ -15,6 +15,11 @@ class ConfiguracaoReservaSerializer(serializers.ModelSerializer):
         model = ConfiguracaoReserva
         fields = "__all__"
 
+    def validate_taxa_servico(self, valor):
+        if valor < 0:
+            raise serializers.ValidationError("A taxa de serviço não pode ser negativa.")
+        return valor
+
     def validate(self, dados):
         atual = self.instance
         minima = dados.get(

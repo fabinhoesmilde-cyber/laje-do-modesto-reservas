@@ -106,7 +106,7 @@ Só reservas **confirmadas** podem ser canceladas, e somente pelo próprio clien
 
 * **Até 7 dias antes do evento:** o cancelamento é automático, sem taxa, com reembolso integral do valor pago.
 * **Arrependimento (art. 49 do CDC):** em até **7 dias da contratação**, o cancelamento também é automático, sem taxa e com reembolso integral, qualquer que seja a data do evento. A contratação é a data do primeiro pagamento (sem pagamento, a criação da reserva); o dia da contratação não conta e o 7º dia conta. Pagamentos de alteração não reabrem o prazo.
-* **Com menos de 7 dias para o evento e depois dos 7 dias da contratação:** é cobrada taxa de **20% do valor total** da reserva. O pedido fica em `CANCELAMENTO_SOLICITADO` e depende da aprovação do administrador.
+* **Com menos de 7 dias para o evento e depois dos 7 dias da contratação:** fica retida a **taxa de serviço** (RN-208) e é cobrada multa de **20% do restante** do valor da reserva. O pedido fica em `CANCELAMENTO_SOLICITADO` e depende da aprovação do administrador.
 
 A taxa e o valor a devolver são calculados no momento do pedido e guardados na reserva. Antes de confirmar, o cliente vê esses valores.
 
@@ -129,6 +129,16 @@ Só reservas **confirmadas** e de **data futura** podem ter alteração solicita
 * Diferença a pagar: o cliente paga pelo Mercado Pago em até 30 minutos, e só então o pedido vai para o administrador. Se for rejeitado, a diferença é devolvida.
 * Diferença a receber: é devolvida na aprovação.
 * Se um documento mudou de forma relevante desde a reserva, o pedido exige o aceite da versão nova (RN-600).
+
+---
+
+## RN-208 — Taxa de serviço
+
+Cada reserva tem uma **taxa de serviço** fixa (padrão **R$ 20,00**), cobrada à parte e mostrada em linha própria no resumo, antes do pagamento. O administrador muda o valor em **Configurações > Valores** (0 = não cobra); reservas já feitas guardam o valor da época.
+
+* O **cupom não desconta** a taxa: o desconto vale sobre festa, horas extras e adicionais; a taxa entra depois.
+* Na reserva criada pelo painel a taxa é cobrada por padrão, e o administrador pode tirar.
+* No cancelamento grátis (prazo ou arrependimento) a taxa **volta junto**. Fora do prazo grátis ela fica retida e a multa de 20% vale só sobre o restante.
 
 ---
 

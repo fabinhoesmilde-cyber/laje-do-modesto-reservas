@@ -15,6 +15,17 @@ class ConfiguracaoReserva(models.Model):
         default=60.00
     )
 
+    # Taxa de serviço: valor fixo somado a cada reserva, mostrado em linha
+    # própria desde o resumo do preço (CDC, arts. 6º, III, e 31). O cupom
+    # não desconta a taxa. Ela volta inteira no arrependimento (art. 49) e
+    # no cancelamento dentro do prazo grátis; fora dele fica retida.
+    taxa_servico = models.DecimalField(
+        "taxa de serviço",
+        max_digits=10,
+        decimal_places=2,
+        default=20.00
+    )
+
     # Horários da festa (configurados no painel, em "Horários").
     # O início é sempre em hora cheia; o fim máximo é no dia seguinte.
     hora_inicio_minima = models.TimeField(default="08:00")

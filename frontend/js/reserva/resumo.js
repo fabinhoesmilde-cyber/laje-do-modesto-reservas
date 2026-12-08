@@ -45,6 +45,13 @@ function atualizarResumo() {
     document.getElementById("summary-desconto").textContent =
         reaisDoResumo(resumo.desconto);
 
+    const taxa = document.getElementById("summary-taxa");
+    if (taxa) {
+        taxa.textContent = reaisDoResumo(resumo.taxaServico);
+        const linhaTaxa = document.getElementById("summary-linha-taxa");
+        if (linhaTaxa) linhaTaxa.hidden = !(resumo.taxaServico > 0);
+    }
+
     document.getElementById("summary-total").textContent =
         reaisDoResumo(resumo.total);
 

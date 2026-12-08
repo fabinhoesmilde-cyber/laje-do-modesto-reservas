@@ -113,7 +113,7 @@ def horas_extras_maximas(data, hora_inicio):
 
 # Regras de cancelamento (decididas pelo dono do negócio):
 # - cancelamento grátis até 7 dias antes da data do evento;
-# - depois disso, cobra-se 20% do valor total da reserva;
+# - depois disso, a taxa de serviço fica retida e cobra-se 20% do restante;
 # - direito de arrependimento (art. 49 do Código de Defesa do Consumidor):
 #   em até 7 dias da contratação o cancelamento é grátis, com devolução
 #   integral, qualquer que seja a data do evento.
@@ -135,7 +135,8 @@ def dentro_do_arrependimento(contratado_em, hoje):
     return (hoje - contratado_em).days <= PRAZO_ARREPENDIMENTO_DIAS
 
 
-def calcular_cancelamento(data_reserva, valor_total, hoje=None, contratado_em=None):
+def calcular_cancelamento(data_reserva, valor_total, hoje=None, contratado_em=None,
+                          taxa_servico=0):
     """
     Calcula o que acontece se a reserva for cancelada hoje.
 
@@ -145,8 +146,13 @@ def calcular_cancelamento(data_reserva, valor_total, hoje=None, contratado_em=No
     Retorna um dicionário com:
     - dentro_do_prazo: True se o cancelamento é grátis;
     - arrependimento: True se é grátis por estar em até 7 dias da contratação;
-    - taxa: valor retido pela laje;
+    - taxa: valor retido pela laje (taxa de serviço + multa);
+    - taxa_servico_retida e multa: as duas partes da taxa;
     - reembolso: valor que volta para o cliente.
+
+    taxa_servico: a taxa de serviço já somada em valor_total. No prazo grátis
+    e no arrependimento ela volta inteira (CDC, art. 49, parágrafo único);
+    fora dele fica retida e a multa vale só sobre o resto.
     """
     if hoje is None:
         # Data de hoje no fuso configurado em settings.TIME_ZONE
@@ -161,17 +167,26 @@ def calcular_cancelamento(data_reserva, valor_total, hoje=None, contratado_em=No
     arrependimento = not antecedencia and dentro_do_arrependimento(contratado_em, hoje)
     dentro_do_prazo = antecedencia or arrependimento
 
+    zero = Decimal("0.00")
+    taxa_servico = min(max(Decimal(taxa_servico or 0), zero), valor_total)
+
     if dentro_do_prazo:
-        taxa = Decimal("0.00")
+        servico_retido = zero
+        multa = zero
     else:
-        taxa = (valor_total * TAXA_CANCELAMENTO).quantize(
+        servico_retido = taxa_servico
+        multa = ((valor_total - taxa_servico) * TAXA_CANCELAMENTO).quantize(
             CENTAVOS, rounding=ROUND_HALF_UP
         )
+
+    taxa = servico_retido + multa
 
     return {
         "dentro_do_prazo": dentro_do_prazo,
         "arrependimento": arrependimento,
         "taxa": taxa,
+        "taxa_servico_retida": servico_retido,
+        "multa": multa,
         "reembolso": valor_total - taxa,
     }
 
@@ -197,6 +212,7 @@ def calcular_cancelamento_da_reserva(reserva, hoje=None):
         reserva.valor_total,
         hoje=hoje,
         contratado_em=data_da_contratacao(reserva),
+        taxa_servico=reserva.valor_taxa_servico,
     )
 
 def festa_ja_comecou(reserva, agora=None):

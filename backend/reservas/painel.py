@@ -196,6 +196,7 @@ def relatorio(request):
     faturamento = sum((Decimal(r.valor_total) for r in ativas), ZERO)
     taxas = sum((Decimal(r.taxa_cancelamento or 0) for r in canceladas), ZERO)
     descontos = sum((Decimal(r.valor_desconto or 0) for r in ativas), ZERO)
+    taxas_servico = sum((Decimal(r.valor_taxa_servico or 0) for r in ativas), ZERO)
 
     por_mes = defaultdict(lambda: {"reservas": 0, "valor": ZERO})
     for r in ativas:
@@ -236,6 +237,7 @@ def relatorio(request):
             ),
             "taxas_de_cancelamento": _dinheiro(taxas),
             "descontos": _dinheiro(descontos),
+            "taxas_de_servico": _dinheiro(taxas_servico),
             "horas_extras": sum(r.horas_extras or 0 for r in ativas),
             "convidados": sum(r.quantidade_convidados or 0 for r in ativas),
         },
@@ -426,7 +428,11 @@ def nova_reserva(request):
         )
         subtotal = valor_base + valor_extras + valor_adicionais
         desconto = min(pedido["desconto"], subtotal)
-        total = subtotal - desconto
+        # Taxa de serviço: vem marcada; o administrador pode tirar numa
+        # reserva combinada por fora. O desconto não a reduz.
+        cobrar_taxa = dados.get("cobrar_taxa_servico", True) is not False
+        taxa_servico = Decimal(configuracao.taxa_servico) if cobrar_taxa else ZERO
+        total = subtotal - desconto + taxa_servico
 
         if dados.get("simular") is True:
             # Só a prévia do valor, para o formulário do painel.
@@ -436,6 +442,7 @@ def nova_reserva(request):
                 "valor_horas_extras": _dinheiro(valor_extras),
                 "valor_adicionais": _dinheiro(valor_adicionais),
                 "desconto": _dinheiro(desconto),
+                "valor_taxa_servico": _dinheiro(taxa_servico),
                 "valor_total": _dinheiro(total),
                 "horario_fim": fim_dt.strftime("%H:%M"),
             })
@@ -467,6 +474,7 @@ def nova_reserva(request):
         valor_base=valor_base,
         valor_desconto=desconto,
         valor_adicionais=valor_adicionais,
+        valor_taxa_servico=taxa_servico,
         valor_total=total,
         horas_extras=pedido["horas"],
         quantidade_convidados=pedido["convidados"],

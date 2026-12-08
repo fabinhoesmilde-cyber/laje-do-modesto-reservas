@@ -168,7 +168,7 @@ function montarCartao(reserva) {
 
     if (reserva.taxa_cancelamento !== undefined) {
         cartao.append(linha(
-            "Taxa de cancelamento",
+            "Valor retido",
             formatarReais(reserva.taxa_cancelamento)
         ));
         cartao.append(linha(
@@ -224,8 +224,12 @@ function abrirCancelamento(cartao, reserva) {
         caixa.append(criar(
             "p",
             `Faltam menos de 7 dias para o evento e já passaram 7 dias da ` +
-            `contratação: será cobrada uma taxa de ` +
-            `${formatarReais(previa.taxa)} e o valor a devolver é ` +
+            `contratação: ficam retidos ${formatarReais(previa.taxa)}` +
+            (Number(previa.taxa_servico_retida) > 0
+                ? ` (taxa de serviço de ${formatarReais(previa.taxa_servico_retida)} + ` +
+                  `${formatarReais(previa.multa)} de taxa de cancelamento)`
+                : "") +
+            ` e o valor a devolver é ` +
             `${formatarReais(previa.reembolso)}. O pedido depende de ` +
             `aprovação da Laje do Modesto.`
         ));

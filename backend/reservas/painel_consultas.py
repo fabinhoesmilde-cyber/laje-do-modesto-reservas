@@ -317,7 +317,7 @@ def exportar(request, tipo):
             f"reservas_{sufixo}",
             ["Código", "Data", "Início", "Fim", "Status", "Cliente", "CPF",
              "Telefone", "E-mail", "Convidados", "Horas extras", "Base",
-             "Adicionais", "Desconto", "Cupom", "Total", "Taxa cancelamento",
+             "Adicionais", "Desconto", "Cupom", "Taxa de serviço", "Total", "Taxa cancelamento",
              "Devolvido"],
             (
                 [
@@ -328,7 +328,7 @@ def exportar(request, tipo):
                     r.quantidade_convidados or "", r.horas_extras or 0,
                     _br(r.valor_base), _br(r.valor_adicionais),
                     _br(r.valor_desconto), r.cupom.codigo if r.cupom else "",
-                    _br(r.valor_total),
+                    _br(r.valor_taxa_servico), _br(r.valor_total),
                     _br(r.taxa_cancelamento) if r.taxa_cancelamento is not None else "",
                     _br(r.valor_reembolso) if r.valor_reembolso is not None else "",
                 ]

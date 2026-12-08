@@ -88,6 +88,7 @@ def _preco_hora_extra_paga(reserva):
             + Decimal(reserva.valor_desconto or 0)
             - Decimal(reserva.valor_base or 0)
             - Decimal(reserva.valor_adicionais or 0)
+            - Decimal(reserva.valor_taxa_servico or 0)
         )
         preco = (pago / horas).quantize(CENTAVOS)
 

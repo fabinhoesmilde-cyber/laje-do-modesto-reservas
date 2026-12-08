@@ -37,6 +37,7 @@ def _reserva_de_exemplo():
         hora_inicio=datetime.time(14, 0),
         hora_fim=datetime.time(22, 0),
         valor_total=Decimal("1140.00"),
+        valor_taxa_servico=Decimal("20.00"),
         valor_reembolso=Decimal("1140.00"),
     )
 
