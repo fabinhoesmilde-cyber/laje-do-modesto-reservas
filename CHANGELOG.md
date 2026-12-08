@@ -4,6 +4,14 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Trocar a senha na Minha conta
+
+* Bloco "Senha" na área do cliente: senha atual, nova e confirmação.
+* Mantém este aparelho conectado e desconecta os outros; anula links de
+  "Esqueci minha senha" pendentes; envia e-mail avisando da troca.
+
+---
+
 # Login do administrador
 
 * Mesma resposta para usuário inexistente, senha errada e conta de

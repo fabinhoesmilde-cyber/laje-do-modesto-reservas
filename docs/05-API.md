@@ -226,6 +226,20 @@ POST /cliente/redefinir-senha/
 
 O primeiro recebe `email` e envia um link (válido por 1 h). O segundo recebe `token` e `senha`, troca a senha e encerra os logins abertos.
 
+## Trocar a senha (logado)
+
+```
+POST /cliente/trocar-senha/
+{"senha_atual": "...", "nova_senha": "..."}
+```
+
+Exige o token do cliente. Senha atual errada, senha fraca ou igual à atual
+respondem `400` (o cliente continua logado). Com sucesso, devolve
+`mensagem` e um `token` novo: este aparelho continua logado com ele e os
+outros são desconectados. Links de "Esqueci minha senha" pendentes deixam
+de valer e o cliente recebe um e-mail avisando da troca. Limite: 10
+pedidos por hora.
+
 ---
 
 # Alterações (administrador)

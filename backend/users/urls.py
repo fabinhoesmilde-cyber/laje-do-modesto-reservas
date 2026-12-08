@@ -7,7 +7,7 @@ from .acoes_cliente import (
     previa_da_alteracao,
 )
 from .login import login_cliente, logout_cliente, meus_dados
-from .senha import esqueci_senha, redefinir_senha
+from .senha import esqueci_senha, redefinir_senha, trocar_senha
 from .minhas_reservas import detalhe_reserva, minhas_reservas
 
 urlpatterns = [
@@ -70,5 +70,10 @@ urlpatterns = [
         'cliente/redefinir-senha/',
         redefinir_senha,
         name='cliente-redefinir-senha'
+    ),
+    path(
+        'cliente/trocar-senha/',
+        trocar_senha,
+        name='cliente-trocar-senha'
     ),
 ]

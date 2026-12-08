@@ -49,6 +49,7 @@ ROTAS = [
 
     # Cliente
     ("get", "/api/cliente/meus-dados/", "cliente"),
+    ("post", "/api/cliente/trocar-senha/", "cliente"),
     ("get", "/api/cliente/minhas-reservas/", "cliente"),
     ("get", "/api/cliente/minhas-reservas/LDM-X/", "cliente"),
     ("post", "/api/cliente/minhas-reservas/LDM-X/cancelar/", "cliente"),

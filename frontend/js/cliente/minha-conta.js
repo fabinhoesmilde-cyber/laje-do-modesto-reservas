@@ -67,6 +67,70 @@ formDados.addEventListener("submit", async function (event) {
     mostrarMensagem(mensagemDados, "Dados atualizados.", "ok");
 });
 
+// ---------- senha ----------
+
+const formSenha = document.getElementById("formSenha");
+const mensagemSenha = document.getElementById("mensagemSenha");
+const camposSenha = ["senhaAtual", "novaSenha", "confirmaSenha"].map(
+    (id) => document.getElementById(id)
+);
+
+document.getElementById("mostrarSenhas").addEventListener("change", function () {
+    camposSenha.forEach((campo) => {
+        campo.type = this.checked ? "text" : "password";
+    });
+});
+
+formSenha.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const [senhaAtual, novaSenha, confirmaSenha] = camposSenha;
+
+    if (novaSenha.value !== confirmaSenha.value) {
+        mostrarMensagem(mensagemSenha, "As duas novas senhas não são iguais.", "erro");
+        confirmaSenha.focus();
+        return;
+    }
+
+    const botao = document.getElementById("botaoSenha");
+    botao.disabled = true;
+    mostrarMensagem(mensagemSenha, "Salvando...", "");
+
+    const resultado = await chamarApi("/cliente/trocar-senha/", {
+        metodo: "POST",
+        autenticado: true,
+        corpo: {
+            senha_atual: senhaAtual.value,
+            nova_senha: novaSenha.value
+        }
+    });
+
+    botao.disabled = false;
+
+    if (!resultado.ok) {
+        mostrarMensagem(
+            mensagemSenha,
+            resultado.dados.erro || "Não foi possível trocar a senha.",
+            "erro"
+        );
+        return;
+    }
+
+    // O servidor desconecta os outros aparelhos e manda um token novo
+    // para este continuar logado.
+    if (resultado.dados.token) {
+        guardarToken(resultado.dados.token);
+    }
+
+    formSenha.reset();
+    camposSenha.forEach((campo) => { campo.type = "password"; });
+    mostrarMensagem(
+        mensagemSenha,
+        resultado.dados.mensagem || "Senha alterada.",
+        "ok"
+    );
+});
+
 // ---------- reservas ----------
 
 function linha(rotulo, valor) {

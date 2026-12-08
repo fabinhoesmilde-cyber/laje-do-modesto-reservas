@@ -81,6 +81,9 @@ Entre com **e-mail e senha**. Se esquecer a senha, clique em **Esqueci minha sen
 Na **Minha Conta** você vê:
 
 * Seus dados (você pode alterar nome e telefone).
+* **Senha:** para trocar, informe a senha atual e a nova duas vezes. Você
+  continua conectado neste aparelho e sai dos outros. Enviamos um e-mail
+  avisando da troca; se não foi você, use **Esqueci minha senha**.
 * Todas as suas reservas, com data, horário, valor e situação.
 * Em cada reserva, os **documentos aceitos**: qual versão, quando, e o texto que você aceitou.
 

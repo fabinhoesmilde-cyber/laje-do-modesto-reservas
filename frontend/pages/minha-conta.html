@@ -54,6 +54,34 @@
       <p id="mensagemDados" class="msg" role="status"></p>
     </section>
 
+    <section class="cartao-bloco">
+      <h2>Senha</h2>
+
+      <form id="formSenha">
+        <label for="senhaAtual">Senha atual</label>
+        <input type="password" id="senhaAtual" autocomplete="current-password" required>
+
+        <label for="novaSenha">Nova senha</label>
+        <input type="password" id="novaSenha" autocomplete="new-password" minlength="8" required>
+        <p class="dica">Use pelo menos 8 caracteres, sem ser só números nem uma senha comum.</p>
+
+        <label for="confirmaSenha">Repita a nova senha</label>
+        <input type="password" id="confirmaSenha" autocomplete="new-password" minlength="8" required>
+
+        <label class="mostrar-senhas">
+          <input type="checkbox" id="mostrarSenhas"> Mostrar senhas
+        </label>
+
+        <button type="submit" id="botaoSenha">Trocar senha</button>
+      </form>
+
+      <p id="mensagemSenha" class="msg" role="status"></p>
+
+      <p class="senha-esqueci">
+        Não lembra a senha atual? <a href="esqueci-senha.html">Criar uma nova pelo e-mail</a>
+      </p>
+    </section>
+
     <div class="links-auxiliares">
       <a href="index.html">Voltar para a home</a>
     </div>
