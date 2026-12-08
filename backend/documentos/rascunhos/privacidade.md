@@ -20,6 +20,8 @@ O controlador dos dados é [A CONFIRMAR: nome completo ou razão social, CPF ou 
 
 **Histórico:** registro das ações feitas na reserva (criação, pagamento, alteração, cancelamento), com data e autor.
 
+**Avaliação da festa:** no dia seguinte à festa enviamos um único e-mail com um link para você avaliar a experiência. Se responder, guardamos a nota (de 1 a 5) e os comentários que escrever, ligados à sua reserva. Responder é opcional.
+
 **Pagamento:** o pagamento é feito no ambiente do Mercado Pago. **Não recebemos nem guardamos dados de cartão.** Recebemos do Mercado Pago a situação do pagamento e o seu identificador.
 
 **Dados técnicos:** registros de funcionamento e de erros do servidor. [A CONFIRMAR: se o servidor ou a hospedagem guarda registros de acesso (endereço IP, data e hora de cada acesso) e por quanto tempo.]
@@ -29,6 +31,7 @@ O controlador dos dados é [A CONFIRMAR: nome completo ou razão social, CPF ou 
 - **Fazer e gerir a sua reserva** (cadastro, pagamento, confirmação, alteração, cancelamento, devolução e e-mails sobre a reserva): execução do contrato e procedimentos preliminares a seu pedido (art. 7º, V, da LGPD).
 - **Cumprir obrigações legais**, como as fiscais: cumprimento de obrigação legal ou regulatória (art. 7º, II). [A CONFIRMAR: quais obrigações se aplicam, por exemplo a emissão de nota ou recibo.]
 - **Guardar o registro dos aceites e o histórico da reserva**, para comprovar o que foi contratado: exercício regular de direitos em processo judicial, administrativo ou arbitral (art. 7º, VI).
+- **Pedir a sua avaliação depois da festa e usar as respostas para melhorar o espaço e o atendimento:** legítimo interesse (art. 7º, IX, e art. 10 da LGPD). As avaliações são vistas só pela administração da laje e não são publicadas. [A CONFIRMAR: revisar este item.]
 - **Proteger a sua conta e o site** (login, prevenção de fraudes e de acessos indevidos): legítimo interesse (art. 7º, IX), limitado ao necessário.
 
 Não usamos os seus dados para publicidade e não os vendemos.

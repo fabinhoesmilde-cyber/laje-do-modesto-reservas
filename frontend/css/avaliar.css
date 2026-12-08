@@ -1,0 +1,109 @@
+/* Página de avaliação depois da festa */
+
+.pagina-avaliar {
+  background: #f5f6f8;
+}
+
+.avaliar-cartao {
+  max-width: 520px;
+  text-align: left;
+}
+
+.avaliar-cartao p,
+.avaliar-cartao label {
+  text-align: left;
+}
+
+.avaliar-cartao h1 {
+  text-align: left;
+  font-size: 26px;
+  margin: 6px 0 6px;
+}
+
+.avaliar-marca {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #b45309;
+  text-align: left;
+}
+
+.avaliar-sub {
+  color: #555;
+  margin: 0 0 18px;
+  text-align: left;
+}
+
+.estrelas {
+  border: 0;
+  padding: 0;
+  margin: 0 0 18px;
+}
+
+.estrelas legend {
+  font-weight: 700;
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+/* Em ordem invertida no HTML (5 → 1) para o "~" pintar as anteriores */
+.estrelas-grupo {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  gap: 4px;
+}
+
+.estrelas-grupo input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.estrelas-grupo label {
+  font-size: 42px;
+  line-height: 1;
+  color: #d1d5db;
+  cursor: pointer;
+  margin: 0;
+  transition: color .15s, transform .15s;
+}
+
+.estrelas-grupo label:hover,
+.estrelas-grupo label:hover ~ label,
+.estrelas-grupo input:checked ~ label {
+  color: #f59e0b;
+}
+
+.estrelas-grupo label:hover {
+  transform: scale(1.1);
+}
+
+.estrelas-grupo input:focus-visible + label {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.estrelas-texto {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #6b7280;
+  text-align: left;
+}
+
+.pagina-avaliar textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  margin-bottom: 14px;
+  font: inherit;
+}
+
+.pagina-avaliar .obrigatorio,
+.pagina-avaliar .opcional {
+  font-weight: normal;
+  font-size: 13px;
+  color: #6b7280;
+}

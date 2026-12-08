@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     'dias_bloqueados',
     'historico',
     'documentos',
+    'avaliacoes',
 ]
 
 MIDDLEWARE = [

@@ -3649,3 +3649,116 @@ i.cfg-titulo-icone {
     .doc-prova dl { grid-template-columns: 1fr; }
     .doc-prova dt { margin-top: 4px; }
 }
+
+
+/* =====================================================
+   AVALIAÇÕES (admin-avaliacoes.js)
+===================================================== */
+
+.aval-filtro {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 16px;
+    font-size: 14px;
+    color: #374151;
+    cursor: pointer;
+    text-align: left;
+}
+
+.aval-filtro input { width: auto; margin: 0; }
+
+.aval-distribuicao { margin: 16px 0; }
+
+.aval-barra-linha {
+    display: grid;
+    grid-template-columns: 40px 1fr 36px;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0;
+    font-size: 13px;
+}
+
+.aval-barra-rotulo { color: #6b7280; text-align: left; }
+.aval-barra-qtd { color: #374151; text-align: right; font-variant-numeric: tabular-nums; }
+
+.aval-barra-trilho {
+    height: 10px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    overflow: hidden;
+}
+
+.aval-barra-cheia {
+    height: 100%;
+    border-radius: 999px;
+    background: #f59e0b;
+}
+
+.aval-barra-cheia.aval-nota-1,
+.aval-barra-cheia.aval-nota-2 { background: #dc2626; }
+.aval-barra-cheia.aval-nota-3 { background: #d97706; }
+
+.aval-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.aval-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #16a34a;
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: left;
+}
+
+.aval-card-baixa { border-left-color: #dc2626; }
+
+.aval-card-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+}
+
+.aval-estrelas {
+    color: #f59e0b;
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.aval-estrelas.aval-nota-1,
+.aval-estrelas.aval-nota-2,
+.aval-estrelas.aval-nota-3 { color: #dc2626; }
+
+.aval-card-meta { color: #6b7280; font-size: 13px; }
+
+.aval-texto {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #f9fafb;
+    border-radius: 8px;
+}
+
+.aval-texto-ruim { background: #fef2f2; }
+
+.aval-texto-rotulo {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #6b7280;
+    margin-bottom: 4px;
+}
+
+.aval-texto p {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #111827;
+}
+
+.aval-sem-comentario { margin: 8px 0 0; color: #9ca3af; font-size: 13px; }

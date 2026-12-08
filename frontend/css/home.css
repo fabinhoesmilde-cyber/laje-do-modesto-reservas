@@ -439,6 +439,16 @@
 }
 .home-link-painel:hover { color: #e2e8f0; text-decoration: underline; }
 
+.home-dev {
+  max-width: 1120px;
+  margin: 8px auto 0 !important;
+  color: #64748b;
+  font-size: 12px;
+  letter-spacing: .02em;
+  text-align: center !important;
+}
+.home-dev strong { color: #94a3b8; font-weight: 600; }
+
 /* ---------- tablet e celular ---------- */
 
 @media (max-width: 900px) {

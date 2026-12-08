@@ -178,12 +178,16 @@ Agende para rodar **a cada 5 minutos**:
 python manage.py tarefas_periodicas
 ```
 
-Ela faz duas coisas:
+Ela faz três coisas:
 
 1. Confere no Mercado Pago as cobranças pendentes, caso o aviso do webhook
    tenha se perdido.
 2. Expira reservas e pedidos de alteração que passaram do prazo de
    pagamento, liberando a data.
+3. Envia o e-mail de agradecimento e avaliação das festas que já acabaram
+   (no dia seguinte, a partir das 10h; uma vez por reserva). Festas que
+   acabaram há mais de 3 dias da hora do envio não recebem: ao publicar o
+   sistema, as festas antigas não disparam e-mails de uma vez.
 
 Linux (cron, `crontab -e`):
 

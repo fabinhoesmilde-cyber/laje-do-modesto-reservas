@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Como foi a sua festa? - Laje do Modesto</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/aviso-cookies.css">
+  <link rel="stylesheet" href="../css/cliente.css">
+  <link rel="stylesheet" href="../css/avaliar.css">
+</head>
+<body class="pagina-avaliar">
+  <main class="container avaliar-cartao">
+    <p class="avaliar-marca">Laje do Modesto</p>
+
+    <div id="carregando"><p>Carregando…</p></div>
+
+    <div id="invalido" hidden>
+      <h1>Link inválido ou vencido</h1>
+      <p id="textoInvalido"></p>
+    </div>
+
+    <div id="jaRespondida" hidden>
+      <h1>Obrigado!</h1>
+      <p>Esta festa já foi avaliada. A sua opinião chegou ao dono da laje.</p>
+    </div>
+
+    <form id="formAvaliacao" hidden novalidate>
+      <h1 id="tituloAvaliacao">Como foi a sua festa?</h1>
+      <p id="subtituloAvaliacao" class="avaliar-sub"></p>
+
+      <fieldset class="estrelas">
+        <legend>Sua nota</legend>
+        <div class="estrelas-grupo">
+          <input type="radio" name="nota" id="nota5" value="5"><label for="nota5" title="Ótima">★</label>
+          <input type="radio" name="nota" id="nota4" value="4"><label for="nota4" title="Boa">★</label>
+          <input type="radio" name="nota" id="nota3" value="3"><label for="nota3" title="Regular">★</label>
+          <input type="radio" name="nota" id="nota2" value="2"><label for="nota2" title="Ruim">★</label>
+          <input type="radio" name="nota" id="nota1" value="1"><label for="nota1" title="Muito ruim">★</label>
+        </div>
+        <p id="textoNota" class="estrelas-texto" aria-live="polite">Toque nas estrelas</p>
+      </fieldset>
+
+      <div id="blocoMotivo" hidden>
+        <label for="naoFoiBom">O que não foi bom? <span class="obrigatorio">(obrigatório)</span></label>
+        <textarea id="naoFoiBom" maxlength="2000" rows="4" placeholder="Conte o que aconteceu"></textarea>
+      </div>
+
+      <label for="sugestao">O que você gostaria que melhorasse na laje? <span class="opcional">(opcional)</span></label>
+      <textarea id="sugestao" maxlength="2000" rows="4" placeholder="Ideias, pedidos, sugestões…"></textarea>
+
+      <button type="submit" id="botaoEnviar">Enviar avaliação</button>
+      <p id="mensagemAvaliacao" class="msg" role="status"></p>
+    </form>
+
+    <div id="obrigado" hidden>
+      <h1>Muito obrigado!</h1>
+      <p>A sua avaliação foi enviada direto para o dono da laje. Esperamos ver você de novo.</p>
+    </div>
+
+    <div class="links-auxiliares">
+      <a href="index.html">Ir para o site</a>
+    </div>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/cliente/api.js"></script>
+  <script src="../js/avaliar.js"></script>
+  <script src="../js/aviso-cookies.js"></script>
+</body>
+</html>

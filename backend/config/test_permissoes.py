@@ -37,6 +37,8 @@ ROTAS = [
     ("post", "/api/cliente/esqueci-senha/", "publico"),
     ("post", "/api/cliente/redefinir-senha/", "publico"),
     ("post", "/api/pagamentos/webhook/", "publico"),
+    ("post", "/api/avaliacao/consultar/", "publico"),
+    ("post", "/api/avaliacao/responder/", "publico"),
     # Criar reserva: a rota aceita todos, mas recusa quem não é cliente
     # com 401 (login_necessario). Conferido em reservas/tests.
 
@@ -44,6 +46,7 @@ ROTAS = [
     ("get", "/api/adicionais/", "publico"),
     ("post", "/api/adicionais/", "admin"),
     ("get", "/api/painel/acesso/", "admin"),
+    ("get", "/api/painel/avaliacoes/", "admin"),
     ("post", "/api/painel/minha-senha/", "admin"),
     ("post", "/api/painel/administradores/", "dono"),
     ("post", "/api/painel/administradores/1/convite/", "dono"),

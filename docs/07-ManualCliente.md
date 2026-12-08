@@ -89,6 +89,17 @@ Na **Minha Conta** você vê:
 
 ---
 
+# Avaliação da Festa
+
+No dia seguinte à festa você recebe um e-mail de agradecimento com um link
+para avaliar como foi (de 1 a 5 estrelas). Se a nota for de 1 a 3, pedimos
+que conte o que não foi bom; a sugestão do que melhorar na laje é opcional.
+O link vale 30 dias e cada festa só é avaliada uma vez. Responder é
+opcional, e as avaliações não são publicadas: vão só para a administração
+da laje.
+
+---
+
 # Alteração da Reserva
 
 Em uma reserva confirmada, você pode pedir a mudança de data, horário, horas extras ou adicionais.

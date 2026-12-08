@@ -158,6 +158,29 @@ ficam no **Histórico**, com quem fez.
 
 ---
 
+# Avisos de nova reserva
+
+Quando uma reserva é **confirmada** (paga pelo Mercado Pago, sem pagamento
+online ou criada pelo painel), todos os administradores ativos recebem um
+e-mail com o código, a data, o horário, o valor, os convidados e os dados
+do cliente. Quem criou a reserva pelo painel não recebe o próprio aviso.
+Dica: deixe as notificações do app de e-mail ligadas no celular.
+
+---
+
+# Avaliações
+
+No dia seguinte à festa (a partir das 10h), o cliente recebe um e-mail de
+agradecimento com um link para avaliar a festa de 1 a 5 estrelas. Notas de
+1 a 3 exigem dizer o que não foi bom; a sugestão de melhoria é opcional.
+
+No menu **Avaliações** você vê a nota média, quantas estrelas, quantos
+clientes responderam e cada avaliação com os comentários. Marque **Mostrar
+só as notas de 1 a 3** para ver o que precisa melhorar. As avaliações não
+aparecem no site.
+
+---
+
 # Logout
 
 Ao finalizar o uso do sistema, o administrador deverá utilizar a opção **Sair**, encerrando a sessão com segurança.

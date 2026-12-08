@@ -187,3 +187,60 @@ def enviar_reserva_alterada_pelo_admin(reserva):
 
 def agendar_reserva_alterada_pelo_admin(reserva):
     transaction.on_commit(lambda: enviar_reserva_alterada_pelo_admin(reserva))
+
+
+# ---------------------------------------------------------------------------
+# Aviso para a equipe: nova reserva confirmada
+# ---------------------------------------------------------------------------
+
+def _admins_para_avisar(exceto_id=None):
+    from django.contrib.auth import get_user_model
+
+    usuarios = get_user_model().objects.filter(
+        is_staff=True, is_active=True
+    ).exclude(email="")
+
+    if exceto_id is not None:
+        usuarios = usuarios.exclude(pk=exceto_id)
+
+    # Quem ainda não criou a senha (convite pendente) não recebe
+    return [u for u in usuarios if u.has_usable_password()]
+
+
+def enviar_aviso_admins_nova_reserva(reserva, exceto_id=None):
+    cliente = reserva.cliente
+    painel = f"{settings.FRONTEND_URL.rstrip('/')}/admin.html"
+    data = reserva.data_reserva.strftime("%d/%m/%Y")
+
+    mensagem = (
+        "Nova reserva confirmada na Laje do Modesto.\n\n"
+        f"{_detalhes(reserva)}"
+        f"Convidados: {reserva.quantidade_convidados}\n\n"
+        f"Cliente: {cliente.nome}\n"
+        f"Telefone: {cliente.telefone or '-'}\n"
+        f"E-mail: {cliente.email or '-'}\n\n"
+        f"Ver no painel: {painel}"
+    )
+
+    for admin in _admins_para_avisar(exceto_id):
+        try:
+            send_mail(
+                subject=f"Nova reserva: {data} ({reserva.codigo_reserva})",
+                message=mensagem,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[admin.email],
+                fail_silently=False,
+            )
+        except Exception:
+            logger.exception(
+                "Falha ao avisar %s da reserva %s.",
+                admin.get_username(), reserva.codigo_reserva,
+            )
+
+
+def agendar_aviso_admins_nova_reserva(reserva, exceto=None):
+    """Avisa a equipe quando a transação terminar (quem criou não recebe)."""
+    exceto_id = getattr(exceto, "pk", None)
+    transaction.on_commit(
+        lambda: enviar_aviso_admins_nova_reserva(reserva, exceto_id)
+    )

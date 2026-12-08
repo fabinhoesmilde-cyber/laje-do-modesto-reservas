@@ -31,7 +31,7 @@ from historico.registro import data_e_hora, dinheiro, registrar
 from pagamentos.models import Pagamento
 
 from .disponibilidade import existe_conflito, existe_dia_bloqueado, travar_agenda
-from .emails import agendar_reserva_confirmada
+from .emails import agendar_aviso_admins_nova_reserva, agendar_reserva_confirmada
 from .models import Reserva, ReservaAdicional, StatusReserva
 from .regras import (
     DURACAO_BASE_HORAS,
@@ -506,6 +506,7 @@ def nova_reserva(request):
     )
 
     agendar_reserva_confirmada(reserva)
+    agendar_aviso_admins_nova_reserva(reserva, exceto=request.user)
 
     return Response(
         {

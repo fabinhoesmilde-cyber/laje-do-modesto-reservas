@@ -9,11 +9,14 @@ Agende para rodar a cada 5 minutos (ver docs/08-Deploy.md):
    último minuto confirma a reserva em vez de ela expirar.
 2. Expira reservas e pedidos de alteração que passaram do prazo de
    pagamento, liberando a data.
+3. Envia o convite de avaliação das festas que já acabaram (no dia
+   seguinte, a partir das 10h).
 """
 import logging
 
 from django.core.management.base import BaseCommand
 
+from avaliacoes.envio import enviar_convites_pendentes
 from pagamentos.conferencia import conferir_pendentes
 from reservas.pagamento_reserva import expirar_vencidas
 
@@ -29,13 +32,15 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         conferidos = conferir_pendentes()
         expiradas = expirar_vencidas()
+        convites = enviar_convites_pendentes()
 
         texto = f"Pagamentos conferidos: {sum(conferidos.values())}"
         if conferidos:
             detalhe = ", ".join(f"{k}: {v}" for k, v in sorted(conferidos.items()))
             texto += f" ({detalhe})"
         texto += f". Reservas expiradas agora: {expiradas}."
+        texto += f" Convites de avaliação enviados: {convites}."
 
-        if expiradas or conferidos:
+        if expiradas or conferidos or convites:
             logger.info(texto)
         self.stdout.write(texto)

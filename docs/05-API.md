@@ -386,6 +386,38 @@ Histórico.
 
 ---
 
+# Avaliação da festa
+
+O cliente recebe o link `avaliar.html?token=...` no dia seguinte à festa
+(tarefas_periodicas). O token vale 30 dias.
+
+```
+POST /avaliacao/consultar/
+{"token": "..."}
+```
+
+Devolve `nome` (só o primeiro), `data_festa`, `codigo` e `respondida`.
+Link inválido ou vencido: `404`.
+
+```
+POST /avaliacao/responder/
+{"token": "...", "nota": 1-5, "o_que_nao_foi_bom": "...", "sugestao": "..."}
+```
+
+Nota de 1 a 3 exige `o_que_nao_foi_bom`. Cada texto até 2000 caracteres.
+Só responde uma vez (`400` na segunda). Limite: 30 pedidos por hora por IP.
+
+```
+GET /painel/avaliacoes/?inicio=AAAA-MM-DD&fim=AAAA-MM-DD&nota_max=3
+```
+
+Administrador. Período pela data da festa; `nota_max` filtra a lista.
+Devolve `resumo` (enviadas, respondidas, media, distribuicao de 1 a 5) e
+`itens` (codigo, cliente, data_festa, nota, o_que_nao_foi_bom, sugestao,
+respondida_em), até 300, mais recentes primeiro.
+
+---
+
 # Painel do administrador
 
 Todas as rotas abaixo exigem o token de administrador

@@ -31,7 +31,7 @@ from .models import ReservaAdicional
 from configuracao_laje.models import ConfiguracaoReserva
 
 from .models import StatusReserva, Reserva
-from .emails import agendar_reserva_confirmada
+from .emails import agendar_aviso_admins_nova_reserva, agendar_reserva_confirmada
 from .acoes import (
     ErroDeRegra,
     devolver_ao_cliente,
@@ -921,6 +921,7 @@ def criar_reserva(request):
         # confirmada: o e-mail de confirmação sai agora.
         if not exige_pagamento:
             agendar_reserva_confirmada(reserva)
+            agendar_aviso_admins_nova_reserva(reserva)
 
         registrar(
             Registro.RESERVA_CRIADA,

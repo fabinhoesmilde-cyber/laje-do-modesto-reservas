@@ -4,6 +4,20 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Avaliações, aviso de nova reserva e crédito do desenvolvedor
+
+* E-mail de agradecimento no dia seguinte à festa (a partir das 10h, uma
+  vez por reserva) com link para avaliar de 1 a 5 estrelas; notas de 1 a 3
+  pedem o que não foi bom; sugestão de melhoria opcional.
+* Página pública `avaliar.html` e menu **Avaliações** no painel (média,
+  distribuição, filtro de notas baixas e comentários).
+* Administradores ativos recebem e-mail quando uma reserva é confirmada
+  (quem criou pelo painel não recebe o próprio aviso).
+* Rascunho da Política de Privacidade: item sobre a avaliação [A CONFIRMAR].
+* Rodapé do site: "Desenvolvido por Fabio Esmilde".
+
+---
+
 # Acesso ao painel: senha e administradores
 
 * Configurações > Acesso ao painel: todo administrador troca a própria
