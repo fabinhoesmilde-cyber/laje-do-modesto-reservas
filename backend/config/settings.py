@@ -201,6 +201,14 @@ DEFAULT_FROM_EMAIL = config(
 # Endereço do site, usado nos links enviados por e-mail
 FRONTEND_URL = config('FRONTEND_URL', default='http://127.0.0.1:5500')
 
+# Entrada no painel em duas etapas: senha + código enviado ao e-mail do
+# administrador (config/auth_views.py). Só desligue para testes locais.
+LOGIN_ADMIN_COM_CODIGO = config('LOGIN_ADMIN_COM_CODIGO', default=True, cast=bool)
+
+# Admin do Django em /admin/ (entra sem o código por e-mail). Em produção,
+# deixe False: tudo o que o dono precisa está no painel.
+ADMIN_DJANGO_ATIVO = config('ADMIN_DJANGO_ATIVO', default=True, cast=bool)
+
 # Limite de tentativas nos endpoints públicos
 REST_FRAMEWORK = {
     # Fechado por padrão: rota pública precisa dizer AllowAny de propósito.

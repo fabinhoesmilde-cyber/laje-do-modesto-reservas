@@ -24,6 +24,9 @@ NEGADO = (401, 403)
 ROTAS = [
     # Públicas
     ("post", "/api/admin-login/", "publico"),
+    ("post", "/api/admin-login/codigo/", "publico"),
+    ("post", "/api/admin-esqueci-senha/", "publico"),
+    ("post", "/api/admin-redefinir-senha/", "publico"),
     ("get", "/api/disponibilidade/", "publico"),
     ("get", "/api/situacao-pagamento/", "publico"),
     ("post", "/api/validar-cupom/", "publico"),

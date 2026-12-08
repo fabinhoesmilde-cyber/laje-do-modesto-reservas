@@ -39,3 +39,27 @@ class ReinicioSenha(models.Model):
 
     def __str__(self):
         return f"{self.user} ({self.criado_em:%d/%m/%Y %H:%M})"
+
+class CodigoAcessoAdmin(models.Model):
+    """
+    Segunda etapa da entrada no painel: depois da senha certa, um código de
+    6 dígitos vai para o e-mail do administrador. O navegador recebe um
+    "desafio" (texto aleatório) que precisa voltar junto com o código.
+    Só os hashes ficam no banco.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="codigos_de_acesso",
+    )
+    desafio_hash = models.CharField(max_length=64, unique=True)
+    codigo_hash = models.CharField(max_length=64)
+
+    criado_em = models.DateTimeField(auto_now_add=True)
+    expira_em = models.DateTimeField()
+    tentativas = models.PositiveSmallIntegerField(default=0)
+    usado_em = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.user} ({self.criado_em:%d/%m/%Y %H:%M})"

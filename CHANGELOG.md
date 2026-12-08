@@ -4,6 +4,20 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Login do administrador
+
+* Mesma resposta para usuário inexistente, senha errada e conta de
+  cliente; bloqueio de 15 minutos depois de 5 erros seguidos.
+* Código de 6 números por e-mail na segunda etapa do login (10 minutos,
+  5 tentativas).
+* "Esqueci a senha" do administrador, com link de 1 hora.
+* Entradas, falhas e trocas de senha no Histórico.
+* Tela de login nova, link "Área do administrador" no rodapé e atalho
+  `/painel` no servidor.
+* `/admin/` do Django pode ser desligado (`ADMIN_DJANGO_ATIVO=False`).
+
+---
+
 # Publicação na VPS
 
 * Pasta `deploy/`: Nginx (site e API no mesmo domínio), serviços do

@@ -11,7 +11,7 @@ Passo a passo para colocar o sistema no ar numa **VPS KVM 1 da Hostinger**
 | --- | --- |
 | `https://SEU_DOMINIO/` | Páginas do site (`frontend/pages`) |
 | `https://SEU_DOMINIO/api/` | API Django (Gunicorn) |
-| `https://SEU_DOMINIO/admin/` | Admin do Django |
+| `https://SEU_DOMINIO/painel` | Atalho para o login do administrador |
 
 Com tudo no mesmo domínio há um só certificado HTTPS e não há CORS. As
 regras gerais (variáveis, logs, Mercado Pago, dados de teste) continuam em
@@ -21,7 +21,7 @@ Os arquivos de configuração estão na pasta [`deploy/`](../deploy):
 
 | Arquivo | Para quê |
 | --- | --- |
-| `deploy/nginx/laje.conf` | Nginx: páginas, `/api/`, `/admin/` |
+| `deploy/nginx/laje.conf` | Nginx: páginas, `/api/` e o atalho `/painel` |
 | `deploy/systemd/laje-api.service` | API com Gunicorn, reinicia sozinha |
 | `deploy/systemd/laje-tarefas.service` + `.timer` | `tarefas_periodicas` a cada 5 minutos |
 | `deploy/systemd/laje-backup.service` + `.timer` | Backup do banco todo dia às 03:00 (guarda 14 dias) |
@@ -149,7 +149,14 @@ CACHE_NO_BANCO=True
 LOG_ARQUIVO=/var/log/laje/laje.log
 
 PAGAMENTO_ONLINE_ATIVO=False   # liga no passo 8, com a conta do vendedor
+
+ADMIN_DJANGO_ATIVO=False       # desliga o /admin/ do Django (não pede o código por e-mail)
 ```
+
+O login do painel pede um código de 6 números enviado ao e-mail do
+administrador (`LOGIN_ADMIN_COM_CODIGO=True`, o padrão). Por isso o
+e-mail (passo 5 e 08-Deploy) precisa estar funcionando antes do primeiro
+acesso.
 
 As páginas usam `/api` sozinhas quando não estão em `127.0.0.1`
 (`frontend/js/config.js`): não precisa editar nada no site.
@@ -169,7 +176,12 @@ cd /srv/laje/app/backend
 ```
 
 O `createsuperuser` cria o administrador do painel: quem digita a senha é
-o dono. O banco começa vazio, então não é preciso zerar dados de teste
+o dono. **Informe um e-mail que o dono lê**: é para ele que vão o código
+de acesso e o link de "Esqueci a senha". Sem e-mail o login do painel
+não termina.
+
+Para entrar no painel: `https://SEU_DOMINIO/painel` (ou o link "Área do
+administrador" no rodapé do site). O banco começa vazio, então não é preciso zerar dados de teste
 aqui (só se você levar os dados do computador, ver 08-Deploy seção 2).
 
 ---

@@ -16,12 +16,16 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from .auth_views import admin_login, admin_logout
+from django.conf import settings
+
+from .auth_views import admin_login, admin_login_codigo, admin_logout
+from .senha_admin import admin_esqueci_senha, admin_redefinir_senha
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-
     path('api/admin-login/', admin_login, name='admin_login'),
+    path('api/admin-login/codigo/', admin_login_codigo, name='admin_login_codigo'),
+    path('api/admin-esqueci-senha/', admin_esqueci_senha, name='admin_esqueci_senha'),
+    path('api/admin-redefinir-senha/', admin_redefinir_senha, name='admin_redefinir_senha'),
     path('api/admin-logout/', admin_logout, name='admin_logout'),
 
     path('api/', include('clientes.urls')),
@@ -44,3 +48,8 @@ urlpatterns = [
     ),
 
 ]
+
+# Admin do Django (/admin/): entra só com usuário e senha, sem o código por
+# e-mail do painel. Em produção, desligue com ADMIN_DJANGO_ATIVO=False.
+if settings.ADMIN_DJANGO_ATIVO:
+    urlpatterns.insert(0, path('admin/', admin.site.urls))

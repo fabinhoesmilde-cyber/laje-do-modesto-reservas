@@ -12,14 +12,27 @@ O administrador é o responsável pelo gerenciamento completo das reservas e pel
 
 # Acesso ao Sistema
 
-O acesso ao painel administrativo é realizado através da página de login.
+Para chegar ao login do painel:
 
-O administrador deverá informar:
+* clique em **Área do administrador**, no rodapé da página inicial; ou
+* digite `seudominio.com.br/painel`.
 
-* Usuário
-* Senha
+O login tem duas etapas:
 
-Após a autenticação, o sistema gerará um Token de acesso que permitirá utilizar as funcionalidades administrativas.
+1. Informe **usuário** e **senha** e clique em **Continuar**.
+2. Abra o e-mail do administrador e digite o **código de 6 números**. O
+   código vale 10 minutos. Se não chegar, confira o spam ou clique em
+   **Reenviar código**.
+
+Errar a senha 5 vezes seguidas bloqueia o login por 15 minutos.
+
+**Esqueci a senha:** na tela de login, clique em **Esqueci a senha** e
+informe o e-mail do administrador. Chega um link (válido por 1 hora) para
+criar uma senha nova. Ao trocar a senha, quem estava no painel com a senha
+antiga é desconectado.
+
+Entradas no painel, tentativas erradas e trocas de senha ficam em
+**Histórico**.
 
 ---
 

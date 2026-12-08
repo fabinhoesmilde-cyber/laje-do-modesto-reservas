@@ -1,0 +1,236 @@
+/* =========================================================
+   ENTRADA NO PAINEL (admin-login.html e admin-redefinir-senha.html)
+   no padrão dos cartões do site: branco, cantos 16px, azul #2563eb
+========================================================= */
+
+body.adm-login-pagina {
+    min-height: 100vh;
+    margin: 0;
+    background:
+        radial-gradient(1200px 500px at 50% -10%, #dbeafe 0%, transparent 60%),
+        #f3f4f6;
+}
+
+.adm-login {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 32px 16px;
+    box-sizing: border-box;
+}
+
+.adm-login-marca {
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    color: #111827;
+    text-decoration: none;
+}
+
+.adm-login-cartao {
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
+    padding: 28px 26px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    text-align: left;
+}
+
+.adm-etapa {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.adm-etapa[hidden] {
+    display: none;
+}
+
+.adm-selo {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #eff6ff;
+    font-size: 22px;
+    margin-bottom: 14px;
+}
+
+.adm-etapa h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    color: #111827;
+    text-align: left;
+}
+
+.adm-sub {
+    margin: 0 0 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #6b7280;
+    text-align: left;
+}
+
+.adm-etapa label {
+    margin: 10px 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.adm-etapa input {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 11px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 16px;
+    background: #fff;
+    color: #111827;
+}
+
+.adm-etapa input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+.adm-senha {
+    position: relative;
+}
+
+.adm-senha input {
+    padding-right: 84px;
+}
+
+.adm-login-pagina .adm-ver-senha {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    width: auto;
+    margin: 0;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.adm-login-pagina .adm-ver-senha:hover {
+    background: #eff6ff;
+}
+
+.adm-codigo {
+    text-align: center;
+    font-size: 26px !important;
+    letter-spacing: 0.35em;
+    font-variant-numeric: tabular-nums;
+}
+
+.adm-msg {
+    min-height: 0;
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: left;
+}
+
+.adm-msg:empty {
+    display: none;
+}
+
+.adm-msg-erro {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.adm-msg-ok {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f0fdf4;
+    color: #166534;
+}
+
+.adm-login-pagina .adm-botao {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 18px 0 0;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.adm-login-pagina .adm-botao:hover {
+    background: #1d4ed8;
+}
+
+.adm-login-pagina .adm-botao:disabled {
+    background: #93c5fd;
+    cursor: wait;
+}
+
+.adm-login-pagina .adm-link {
+    width: auto;
+    margin: 12px auto 0;
+    padding: 4px 6px;
+    border: none;
+    background: transparent;
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.adm-login-pagina .adm-link:hover {
+    background: transparent;
+    text-decoration: underline;
+}
+
+.adm-acoes {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.adm-acoes .adm-link {
+    margin: 12px 0 0;
+}
+
+.adm-dica {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: #9ca3af;
+    text-align: center;
+}
+
+.adm-voltar-site {
+    font-size: 14px;
+    color: #6b7280;
+    text-decoration: none;
+}
+
+.adm-voltar-site:hover {
+    color: #111827;
+}

@@ -60,6 +60,10 @@ DB_PORT=5432
 CACHE_NO_BANCO=True
 LOG_ARQUIVO=/var/log/laje/laje.log
 
+# Login do painel: código por e-mail ligado e /admin/ do Django desligado
+LOGIN_ADMIN_COM_CODIGO=True
+ADMIN_DJANGO_ATIVO=False
+
 EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
 EMAIL_HOST=smtp.seuprovedor.com
 EMAIL_PORT=587
@@ -161,7 +165,7 @@ gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3
 ```
 
 O Nginx recebe o HTTPS, serve a pasta `frontend/` e `backend/staticfiles/`,
-e repassa `/api/` e `/admin/` para o Gunicorn com o cabeçalho
+e repassa `/api/` para o Gunicorn com o cabeçalho
 `X-Forwarded-Proto` (por isso `ATRAS_DE_PROXY=True`).
 
 ---
@@ -343,6 +347,8 @@ o rodapé tem os dados de Configurações > Informações da Laje.
 * [ ] `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` e
       `FRONTEND_URL` com o domínio real.
 * [ ] `CORS_ALLOW_ALL_ORIGINS` ausente ou `False`.
+* [ ] `ADMIN_DJANGO_ATIVO=False` e administrador com e-mail cadastrado
+      (o login do painel envia um código para ele).
 * [ ] HTTPS funcionando e `USAR_HTTPS=True`.
 * [ ] PostgreSQL com `migrate` e `createcachetable` feitos.
 * [ ] E-mails testados com `testar_emails --para` e Informações da Laje

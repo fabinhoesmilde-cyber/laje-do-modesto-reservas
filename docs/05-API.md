@@ -266,12 +266,51 @@ Os pedidos de cancelamento e alteração são feitos pela Área do Cliente. As a
 
 ```
 POST /admin-login/
+{"username": "...", "password": "..."}
 ```
 
-Retorna:
+Usuário inexistente, senha errada, conta de cliente ou conta desativada
+recebem a mesma resposta: `401` "Usuário ou senha inválidos.". Depois de 5
+erros seguidos no mesmo usuário, o login fica bloqueado por 15 minutos
+(`429`). Limite: 10 pedidos por hora por IP.
 
-* Token
-* Nome do administrador
+Com a senha certa, o servidor envia um código de 6 números para o e-mail
+do administrador e responde:
+
+```
+{"etapa": "codigo", "desafio": "...", "email": "f****@gmail.com", "validade_minutos": 10}
+```
+
+```
+POST /admin-login/codigo/
+{"desafio": "...", "codigo": "123456"}
+```
+
+Retorna o token e o nome do administrador. O código vale 10 minutos e
+aceita 5 tentativas; um novo login invalida o código anterior.
+
+Com `LOGIN_ADMIN_COM_CODIGO=False` o `/admin-login/` devolve o token
+direto, sem código.
+
+```
+POST /admin-esqueci-senha/
+{"email": "..."}
+```
+
+Sempre a mesma resposta, exista ou não o administrador. Se existir, envia
+um link para `admin-redefinir-senha.html`, válido por 1 hora. Limite: 5
+pedidos por hora por IP.
+
+```
+POST /admin-redefinir-senha/
+{"token": "...", "senha": "..."}
+```
+
+Troca a senha (regras de senha do Django), encerra as sessões abertas e
+registra no histórico. Link de cliente não serve aqui, e vice-versa.
+
+Logins, falhas e troca de senha ficam no Histórico (com IP, nunca a
+senha).
 
 Cada login gera um token novo (o anterior deixa de valer). O token do
 administrador vale 12 horas; o do cliente, 7 dias. Token vencido
