@@ -12,11 +12,11 @@ from reservas.models import Reserva, StatusReserva
 
 class TesteAprovacaoAlteracao(TestCase):
     def setUp(self):
-        self.confirmada = StatusReserva.objects.create(nome="CONFIRMADA")
-        self.pendente = StatusReserva.objects.create(
+        self.confirmada = StatusReserva.objects.get_or_create(nome="CONFIRMADA")[0]
+        self.pendente = StatusReserva.objects.get_or_create(
             nome="ALTERACAO_SOLICITADA"
-        )
-        self.cancelada = StatusReserva.objects.create(nome="CANCELADA")
+        )[0]
+        self.cancelada = StatusReserva.objects.get_or_create(nome="CANCELADA")[0]
 
         self.cliente = Cliente.objects.create(
             nome="Maria Teste",

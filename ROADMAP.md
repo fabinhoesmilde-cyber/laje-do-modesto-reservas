@@ -95,13 +95,16 @@ Legenda: ✅ pronto · 🔄 em andamento · ⏳ não começado
   aceites imutáveis, página "Documentos e políticas" e aviso de cookies
 * ✅ Direito de arrependimento (art. 49 do CDC) no cancelamento
 * ⏳ Revisar e publicar os documentos (pontos `[A CONFIRMAR]`)
-* ⏳ Trocar para a conta do vendedor no Mercado Pago (passo a passo no guia)
-* ⏳ Zerar os dados de teste na publicação
+* ✅ Conta do vendedor no Mercado Pago (credenciais de produção e webhook),
+  testada com Pix real: confirmação e devolução
+* ✅ Servidor começou com banco vazio (sem dados de teste para zerar)
 * ✅ Hospedagem escolhida (VPS Hostinger) e arquivos do servidor prontos
   (`deploy/`, guia [docs/09-Hostinger.md](docs/09-Hostinger.md))
-* ⏳ Contratar hospedagem e domínio
-* ⏳ Publicar com HTTPS
-* ⏳ Backup automático e monitoramento
+* ✅ Hospedagem (VPS Hostinger) e domínio `lajedomodesto.com.br` contratados
+* ✅ Publicado com HTTPS (Let's Encrypt, renovação automática)
+* ✅ Backup automático diário do banco
+* ⏳ Cópia dos backups fora da VPS
+* ⏳ Monitoramento (aviso se o site cair)
 
 Guia: [docs/08-Deploy.md](docs/08-Deploy.md)
 
@@ -121,4 +124,4 @@ Guia: [docs/08-Deploy.md](docs/08-Deploy.md)
 
 **Próxima Versão:** 2.0 (produção)
 
-**Status Geral:** Pronto para publicar, faltando a hospedagem
+**Status Geral:** No ar em https://lajedomodesto.com.br; faltam publicar os documentos e a cópia externa dos backups

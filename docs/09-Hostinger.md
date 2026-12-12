@@ -206,7 +206,7 @@ systemctl status laje-api
 Conferir:
 
 ```bash
-curl -s http://127.0.0.1:8000/api/configuracao-laje/reserva/   # responde JSON
+curl -s -H "Host: SEU_DOMINIO" http://127.0.0.1:8000/api/configuracao-laje/reserva/   # responde JSON
 systemctl list-timers 'laje-*'                                   # próximos disparos
 journalctl -u laje-tarefas -n 20                                 # últimas execuções
 ```
@@ -250,6 +250,20 @@ Siga a seção 5 do [08-Deploy.md](08-Deploy.md), com o webhook em:
 ```
 https://SEU_DOMINIO/api/pagamentos/webhook/
 ```
+
+Na criação da aplicação no Mercado Pago escolha **Checkout Pro** e tipo de
+API **API de Orders** (é a que o sistema usa).
+
+Em **Credenciais de produção** aparecem duas chaves que começam com
+`APP_USR-`. Use o **Access Token** (o longo, uns 70 a 80 caracteres). A
+**Public Key** (44 caracteres, com hífens no formato de um código) não dá
+acesso à conta: com ela o `conferir_mercadopago` falha com HTTP 403
+(`PA_UNAUTHORIZED_RESULT_FROM_POLICIES`).
+
+Em **Configuração de webhooks**, aba **Produção**: a URL acima e só o
+evento **Order (Mercado Pago)**. Depois de salvar, copie a **assinatura
+secreta** dessa tela. O botão de simular nem sempre aparece para o evento
+Order: o teste de verdade é o pagamento e a devolução abaixo.
 
 Quem cola o Access Token e a assinatura no `.env` é o dono da conta. Depois:
 
@@ -300,6 +314,10 @@ o `check --deploy` e reinicia a API.
 | Reservas não expiram | `journalctl -u laje-tarefas -n 20` |
 | Nginx não sobe | `nginx -t` |
 | Certificado | `certbot certificates` |
+| Teste da API com `curl` responde 400 | Falta o cabeçalho do domínio: `curl -H "Host: SEU_DOMINIO" ...` (o Django só aceita os endereços de `ALLOWED_HOSTS`) |
+| `conferir_mercadopago` dá HTTP 403 | Foi colada a Public Key no lugar do Access Token (ver passo 8) |
+| Pix pago e a reserva não confirma | `grep webhook /var/log/nginx/access.log \| tail` (200 = aviso aceito; 401 = assinatura do `.env` diferente da do painel; nenhuma linha = webhook não salvo no Mercado Pago). A conferência a cada 5 minutos confirma mesmo sem o webhook: `journalctl -u laje-tarefas -n 20` |
+| Colagem no terminal sai com `[www...](https://...)` | É o chat/editor transformando o endereço em link na cópia: confira o arquivo com `grep -c '\[' arquivo` (tem de dar 0) |
 
 ---
 

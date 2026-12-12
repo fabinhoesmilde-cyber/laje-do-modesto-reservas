@@ -17,8 +17,8 @@ class BaseConflito(TestCase):
             valor_base=Decimal("700.00"),
             valor_hora_extra=Decimal("60.00"),
         )
-        self.confirmada = StatusReserva.objects.create(nome="CONFIRMADA")
-        self.cancelada = StatusReserva.objects.create(nome="CANCELADA")
+        self.confirmada = StatusReserva.objects.get_or_create(nome="CONFIRMADA")[0]
+        self.cancelada = StatusReserva.objects.get_or_create(nome="CANCELADA")[0]
 
         self.cliente = Cliente.objects.create(
             nome="Maria Teste",

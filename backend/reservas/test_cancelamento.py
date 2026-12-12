@@ -11,9 +11,9 @@ from reservas.apoio_testes import contratada_ha
 
 class BaseCancelamento(TestCase):
     def setUp(self):
-        self.confirmada = StatusReserva.objects.create(nome="CONFIRMADA")
-        StatusReserva.objects.create(nome="CANCELAMENTO_SOLICITADO")
-        StatusReserva.objects.create(nome="CANCELADA")
+        self.confirmada = StatusReserva.objects.get_or_create(nome="CONFIRMADA")[0]
+        StatusReserva.objects.get_or_create(nome="CANCELAMENTO_SOLICITADO")[0]
+        StatusReserva.objects.get_or_create(nome="CANCELADA")[0]
 
         self.cliente = Cliente.objects.create(
             nome="Maria Teste",

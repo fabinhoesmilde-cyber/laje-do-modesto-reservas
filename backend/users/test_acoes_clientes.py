@@ -17,14 +17,14 @@ class BaseAcoes(TestCase):
     def setUp(self):
         cache.clear()
 
-        self.confirmada = StatusReserva.objects.create(nome="CONFIRMADA")
-        self.cancelada = StatusReserva.objects.create(nome="CANCELADA")
-        self.cancelamento_pendente = StatusReserva.objects.create(
+        self.confirmada = StatusReserva.objects.get_or_create(nome="CONFIRMADA")[0]
+        self.cancelada = StatusReserva.objects.get_or_create(nome="CANCELADA")[0]
+        self.cancelamento_pendente = StatusReserva.objects.get_or_create(
             nome="CANCELAMENTO_SOLICITADO"
-        )
-        self.alteracao_pendente = StatusReserva.objects.create(
+        )[0]
+        self.alteracao_pendente = StatusReserva.objects.get_or_create(
             nome="ALTERACAO_SOLICITADA"
-        )
+        )[0]
 
         usuario = get_user_model().objects.create_user(
             username="maria@teste.com",
