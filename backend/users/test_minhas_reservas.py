@@ -18,11 +18,11 @@ class TesteMinhasReservas(TestCase):
     def setUp(self):
         cache.clear()
 
-        self.confirmada = StatusReserva.objects.create(nome="CONFIRMADA")
-        self.cancelada = StatusReserva.objects.create(nome="CANCELADA")
-        self.pendente = StatusReserva.objects.create(
+        self.confirmada = StatusReserva.objects.get_or_create(nome="CONFIRMADA")[0]
+        self.cancelada = StatusReserva.objects.get_or_create(nome="CANCELADA")[0]
+        self.pendente = StatusReserva.objects.get_or_create(
             nome="ALTERACAO_SOLICITADA"
-        )
+        )[0]
 
         self.usuario = get_user_model().objects.create_user(
             username="maria@teste.com",

@@ -4,6 +4,16 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Correção: banco novo sem as situações de reserva
+
+* Migration `reservas/0016_cria_todos_os_status` cria as 8 situações de
+  reserva em qualquer banco novo. Antes só AGUARDANDO_PAGAMENTO e EXPIRADA
+  eram criadas, e no servidor recém-instalado o pagamento aprovado não
+  conseguia confirmar a reserva (faltava CONFIRMADA).
+* Testes passam a reaproveitar as situações criadas pela migration.
+
+---
+
 # Taxa de serviço
 
 * Taxa de serviço fixa por reserva (padrão R$ 20,00), editável em

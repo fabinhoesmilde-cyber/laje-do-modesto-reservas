@@ -113,9 +113,9 @@ class TesteCriacaoReservaComCupom(TestCase):
             taxa_servico=Decimal("0"),
         )
 
-        self.status = StatusReserva.objects.create(
+        self.status = StatusReserva.objects.get_or_create(
             nome="CONFIRMADA"
-        )
+        )[0]
 
         self.cupom = Cupom.objects.create(
             codigo="TESTE_RESERVA",
@@ -355,9 +355,9 @@ class TesteValidacaoCupomSerializer(TestCase):
 
 class TesteSolicitarAlteracao(TestCase):
     def setUp(self):
-        self.confirmada = StatusReserva.objects.create(nome="CONFIRMADA")
-        StatusReserva.objects.create(nome="ALTERACAO_SOLICITADA")
-        self.cancelada = StatusReserva.objects.create(nome="CANCELADA")
+        self.confirmada = StatusReserva.objects.get_or_create(nome="CONFIRMADA")[0]
+        StatusReserva.objects.get_or_create(nome="ALTERACAO_SOLICITADA")[0]
+        self.cancelada = StatusReserva.objects.get_or_create(nome="CANCELADA")[0]
 
         self.cliente = Cliente.objects.create(
             nome="Maria Teste",

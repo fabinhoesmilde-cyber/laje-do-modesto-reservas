@@ -36,7 +36,7 @@ class TesteHorarioInicioNaCriacao(TestCase):
             valor_base=Decimal("700.00"),
             valor_hora_extra=Decimal("60.00"),
         )
-        StatusReserva.objects.create(nome="CONFIRMADA")
+        StatusReserva.objects.get_or_create(nome="CONFIRMADA")[0]
         self.data = date.today() + timedelta(days=40)
 
     def criar(self, hora_inicio, numero=1):
