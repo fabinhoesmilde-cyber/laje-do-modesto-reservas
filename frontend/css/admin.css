@@ -1376,6 +1376,19 @@ body{
     background: #1d4ed8;
 }
 
+/* Reserva que ainda segura o dia, mas pede atenção */
+#admin-calendar .fc-event.agenda-aguardando,
+#admin-calendar .fc-event.agenda-aguardando:hover {
+    background: #d97706;
+    border-color: #d97706;
+}
+
+#admin-calendar .fc-event.agenda-pedido,
+#admin-calendar .fc-event.agenda-pedido:hover {
+    background: #7c3aed;
+    border-color: #7c3aed;
+}
+
 /* Número de reservas adicionais */
 
 #admin-calendar .fc-daygrid-more-link {
