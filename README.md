@@ -1,8 +1,41 @@
 # Sistema de Reservas - Laje do Modesto
 
-Sistema para gerenciar as reservas da Laje do Modesto: agenda, pagamento
-online, pedidos de alteração e cancelamento, área do cliente e painel do
-administrador.
+Sistema completo de reservas para um espaço de eventos, **em produção e
+usado de verdade**: o cliente escolhe a data, paga pelo Mercado Pago e a
+reserva se confirma sozinha; o dono administra tudo por um painel.
+
+🌐 **No ar:** [lajedomodesto.com.br](https://lajedomodesto.com.br)
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
+![DRF](https://img.shields.io/badge/Django%20REST%20Framework-3.17-A30000)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![Nginx](https://img.shields.io/badge/Nginx-009639?logo=nginx&logoColor=white)
+![Testes](https://img.shields.io/badge/testes-653%20passando-brightgreen)
+
+---
+
+## Destaques
+
+- **Pagamento online real** (Pix e cartão) pelo Mercado Pago (Orders API),
+  com **webhook validado por assinatura HMAC** e uma tarefa automática que
+  confirma o pagamento mesmo se o aviso não chegar.
+- **Devolução pelo painel**, integral ou pela regra do prazo, incluindo o
+  direito de arrependimento do Código de Defesa do Consumidor (art. 49).
+- **653 testes automatizados** cobrindo regras de negócio, pagamentos,
+  permissões e cancelamentos.
+- **Segurança:** login do painel com **código enviado por e-mail** (dois
+  fatores), limite de tentativas nas rotas públicas, login com validade,
+  permissão checada por objeto (um cliente não vê a reserva de outro),
+  textos do usuário sempre exibidos como texto (sem XSS) e cabeçalhos de
+  proteção (HSTS, X-Frame-Options, nosniff).
+- **LGPD:** termos e políticas versionados, com registro de aceite que não
+  pode ser alterado depois.
+- **Deploy feito do zero** numa VPS Ubuntu: Nginx, Gunicorn, PostgreSQL,
+  serviços do systemd, HTTPS com Let's Encrypt e backup diário do banco.
+- **Documentação** de requisitos, regras de negócio, API, banco, manuais e
+  diagramas na pasta [`docs/`](docs).
 
 ---
 
@@ -34,8 +67,9 @@ administrador.
 
 - **Back-end:** Python, Django 5, Django REST Framework
 - **Front-end:** HTML, CSS e JavaScript (sem framework)
-- **Banco:** SQLite no desenvolvimento, PostgreSQL em produção
+- **Banco:** PostgreSQL (SQLite também funciona no desenvolvimento)
 - **Pagamentos:** Mercado Pago (Orders API e webhook)
+- **Servidor:** Ubuntu 24.04, Nginx, Gunicorn, systemd, Let's Encrypt
 
 ---
 
@@ -67,10 +101,11 @@ python manage.py test --parallel 4
 
 ```text
 backend/    API Django (apps: reservas, pagamentos, clientes, cupons,
-            adicionais, configuracao_laje, dias_bloqueados, historico, users)
+            adicionais, configuracao_laje, dias_bloqueados, historico,
+            users, documentos, avaliacoes)
 frontend/   páginas, CSS e JavaScript
+deploy/     configuração do servidor (Nginx, systemd, backup, atualização)
 docs/       documentação (requisitos, regras, API, manuais, deploy)
-postman/    coleção para testar a API
 ```
 
 ---
