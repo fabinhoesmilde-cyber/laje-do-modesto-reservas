@@ -22,6 +22,7 @@ Os arquivos de configuração estão na pasta [`deploy/`](../deploy):
 | Arquivo | Para quê |
 | --- | --- |
 | `deploy/nginx/laje.conf` | Nginx: páginas, `/api/` e o atalho `/painel` |
+| `deploy/nginx/seguranca.conf` | Cabeçalhos de proteção das páginas (moldura, HTTPS, tipo de arquivo) |
 | `deploy/systemd/laje-api.service` | API com Gunicorn, reinicia sozinha |
 | `deploy/systemd/laje-tarefas.service` + `.timer` | `tarefas_periodicas` a cada 5 minutos |
 | `deploy/systemd/laje-backup.service` + `.timer` | Backup do banco todo dia às 03:00 (guarda 14 dias) |
@@ -216,6 +217,7 @@ journalctl -u laje-tarefas -n 20                                 # últimas exec
 # 7. Nginx e HTTPS
 
 ```bash
+cp /srv/laje/app/deploy/nginx/seguranca.conf /etc/nginx/snippets/laje-seguranca.conf
 cp /srv/laje/app/deploy/nginx/laje.conf /etc/nginx/sites-available/laje
 sed -i 's/SEU_DOMINIO/seudominio.com.br/g' /etc/nginx/sites-available/laje   # o domínio real
 ln -s /etc/nginx/sites-available/laje /etc/nginx/sites-enabled/laje
@@ -313,6 +315,7 @@ o `check --deploy` e reinicia a API.
 | Erro na API | `/var/log/laje/laje.log` |
 | Reservas não expiram | `journalctl -u laje-tarefas -n 20` |
 | Nginx não sobe | `nginx -t` |
+| `seguranca.conf` mudou no GitHub | Depois do `atualizar.sh`: `cp /srv/laje/app/deploy/nginx/seguranca.conf /etc/nginx/snippets/laje-seguranca.conf && nginx -t && systemctl reload nginx` |
 | Certificado | `certbot certificates` |
 | Teste da API com `curl` responde 400 | Falta o cabeçalho do domínio: `curl -H "Host: SEU_DOMINIO" ...` (o Django só aceita os endereços de `ALLOWED_HOSTS`) |
 | `conferir_mercadopago` dá HTTP 403 | Foi colada a Public Key no lugar do Access Token (ver passo 8) |
