@@ -69,6 +69,7 @@
         <strong>Reserva</strong>
         <span id="summary-reserva">R$ 0,00</span>
     </div>
+    <p class="summary-incluso" data-incluso-nomes></p>
 
     <div class="summary-item">
         <strong>Horas Extras</strong>
@@ -153,6 +154,11 @@
             <section class="step" id="step-adicionais">
 
                 <h2>🎉 Adicionais</h2>
+
+                <div class="incluso-reserva">
+                    <strong>Já incluso na locação, sem custo:</strong>
+                    <span data-incluso-itens></span>
+                </div>
 
                 <p>
                     Escolha os adicionais que deseja incluir na sua reserva.
@@ -420,6 +426,7 @@
 <script src="../js/reserva/wizard.js"></script>
 
 <script src="../js/reserva/app.js"></script>
+<script src="../js/incluso.js"></script>
 <script src="../js/reserva/rascunho.js"></script>
 
 <!-- ===========================

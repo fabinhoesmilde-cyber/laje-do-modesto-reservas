@@ -19,6 +19,7 @@
     </button>
     <nav id="topoNav" class="home-nav" aria-label="Menu principal">
       <a href="#sobre">O espaço</a>
+      <a href="#incluso">O que inclui</a>
       <a href="#galeria">Fotos</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="minha-conta.html">Minha conta</a>
@@ -87,6 +88,16 @@
           <p>Veja os dias livres e garanta a data pelo site.</p>
         </article>
       </div>
+    </section>
+
+    <section id="incluso" class="home-secao home-incluso" aria-labelledby="inclusoTitulo">
+      <div class="home-cabecalho incluso-cabecalho">
+        <span class="home-sobretitulo">Incluso na locação</span>
+        <h2 id="inclusoTitulo">Já vem com tudo isso, sem pagar a mais</h2>
+        <p class="incluso-valor" data-incluso-valor>Tudo isso já está no valor da locação, sem cobrança adicional.</p>
+      </div>
+      <ul id="inclusoLista" class="incluso-lista" aria-label="Itens inclusos na locação"></ul>
+      <p class="incluso-taxa" data-incluso-taxa hidden></p>
     </section>
 
     <section id="galeria" class="home-secao home-galeria">
@@ -175,6 +186,7 @@
 
   <script src="../js/config.js"></script>
   <script src="../js/home.js"></script>
+  <script src="../js/incluso.js"></script>
   <script src="../js/aviso-cookies.js"></script>
 </body>
 </html>

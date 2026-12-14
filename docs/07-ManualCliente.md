@@ -29,6 +29,8 @@ Na página inicial o cliente poderá:
 
 # Realizando uma Reserva
 
+Já vêm inclusos na locação, sem custo adicional: **Wi-Fi liberado, churrasqueira e freezer**.
+
 Para realizar uma reserva o cliente deverá:
 
 1. Escolher a data desejada (datas já reservadas ou bloqueadas aparecem em vermelho e não podem ser escolhidas).
