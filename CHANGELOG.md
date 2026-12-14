@@ -4,6 +4,19 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# O que está incluso na locação
+
+* Página inicial: seção "Incluso na locação" (Wi-Fi liberado,
+  churrasqueira e freezer, sem cobrança adicional), com o valor da locação
+  vindo de Configurações > Valores e a taxa de serviço informada à parte.
+  Link "O que inclui" no menu.
+* Reserva: aviso no passo de adicionais e linha "Inclui ..." no resumo.
+* Lista única em `frontend/js/incluso.js` (para mudar os itens, só ali).
+* Exemplo do campo de adicionais no painel deixou de sugerir
+  "Churrasqueira" (é item incluso, não adicional pago).
+
+---
+
 # Comprovante em PDF e e-mail de cancelamento
 
 * O e-mail de reserva confirmada leva o **comprovante em PDF** (ReportLab):

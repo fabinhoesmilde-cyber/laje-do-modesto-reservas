@@ -652,7 +652,7 @@ function abrirAdicionais() {
     const painel = painelCfg(colunas, "Novo adicional", "fa-plus");
     painel.id = "painelAdicional";
     const grade = elx("div", "cfg-grade cfg-grade-uma", undefined, painel);
-    campoCfg(grade, { rotulo: "Nome", id: "adicionalNome", maxlength: "100", placeholder: "Ex.: Churrasqueira" });
+    campoCfg(grade, { rotulo: "Nome", id: "adicionalNome", maxlength: "100", placeholder: "Ex.: Som Profissional" });
     campoCfg(grade, { rotulo: "Descrição (opcional)", id: "adicionalDescricao", tag: "textarea", rows: "3", placeholder: "O que está incluído" });
     campoCfg(grade, { rotulo: "Valor (R$)", id: "adicionalValor", tipo: "number", min: "0", step: "0.01", inputmode: "decimal", placeholder: "0,00" });
 
