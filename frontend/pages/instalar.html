@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Aplicativo (PWA): manifest, ícones e telas de abertura (ver js/pwa.js) -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/icons/favicon-16.png">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Laje">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="../assets/splash/abertura-1320x2868.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="../assets/splash/abertura-1290x2796.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="../assets/splash/abertura-1206x2622.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="../assets/splash/abertura-1179x2556.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="../assets/splash/abertura-1284x2778.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="../assets/splash/abertura-1170x2532.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="../assets/splash/abertura-1242x2688.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="../assets/splash/abertura-1125x2436.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="../assets/splash/abertura-828x1792.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="../assets/splash/abertura-750x1334.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="../assets/splash/abertura-640x1136.png">
+  <script src="../js/pwa.js"></script>
+  <title>Instalar o aplicativo - Laje do Modesto</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/aviso-cookies.css">
+  <link rel="stylesheet" href="../css/documentos.css">
+  <link rel="stylesheet" href="../css/instalar.css">
+</head>
+<body class="pagina-documentos">
+
+  <header class="docs-topo">
+    <a href="index.html" class="docs-marca">Laje do Modesto</a>
+    <nav aria-label="Atalhos">
+      <a href="reservas.html">Reservar</a>
+      <a href="minha-conta.html">Minha conta</a>
+    </nav>
+  </header>
+
+  <main class="docs-pagina instalar">
+    <img class="instalar-logo" src="../assets/icons/icone-192.png" alt="" width="96" height="96">
+    <h1>Instale o aplicativo da Laje</h1>
+    <p class="docs-intro">
+      Coloque a Laje do Modesto na tela inicial do celular e abra como um
+      aplicativo, sem baixar nada da loja. É grátis e ocupa pouco espaço.
+    </p>
+
+    <p class="instalar-pronto" id="instalarPronto" hidden>
+      ✅ O aplicativo já está instalado neste aparelho.
+    </p>
+
+    <button type="button" class="instalar-botao" data-instalar-app hidden>
+      Instalar o aplicativo
+    </button>
+
+    <section class="instalar-passos" id="passosIphone">
+      <h2>No iPhone ou iPad</h2>
+      <ol>
+        <li>Abra <strong>lajedomodesto.com.br</strong> no <strong>Safari</strong>.</li>
+        <li>Toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima, na barra de baixo).</li>
+        <li>Role a lista e toque em <strong>Adicionar à Tela de Início</strong>.</li>
+        <li>Confirme em <strong>Adicionar</strong>. O ícone da Laje aparece na tela inicial.</li>
+      </ol>
+    </section>
+
+    <section class="instalar-passos" id="passosAndroid">
+      <h2>No Android</h2>
+      <ol>
+        <li>Abra <strong>lajedomodesto.com.br</strong> no <strong>Chrome</strong>.</li>
+        <li>Toque no botão <strong>Instalar o aplicativo</strong> acima, se ele aparecer.</li>
+        <li>Se não aparecer: toque no menu <strong>⋮</strong> e em <strong>Instalar app</strong> (ou <strong>Adicionar à tela inicial</strong>).</li>
+      </ol>
+    </section>
+
+    <section class="instalar-passos">
+      <h2>Para quem administra</h2>
+      <p>
+        Faça o mesmo a partir da página de entrada do painel
+        (<strong>lajedomodesto.com.br/painel</strong>). O ícone instalado
+        se chama <strong>Laje Painel</strong> e abre direto no painel.
+      </p>
+    </section>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/aviso-cookies.js"></script>
+  <script>
+    // Mostra primeiro os passos do aparelho da pessoa.
+    (function () {
+      if (window.lajeApp && window.lajeApp.jaInstalado()) {
+        document.getElementById("instalarPronto").hidden = false;
+      }
+      if (window.lajeApp && !window.lajeApp.ehIphone()) {
+        var android = document.getElementById("passosAndroid");
+        android.parentNode.insertBefore(android, document.getElementById("passosIphone"));
+      }
+    })();
+  </script>
+</body>
+</html>

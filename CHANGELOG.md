@@ -4,6 +4,28 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Aplicativo (PWA)
+
+* O site pode ser instalado na tela inicial do iPhone e do Android, sem
+  loja: `pages/manifest.json` ("Laje do Modesto", nome curto "Laje") e
+  `pages/manifest-painel.json` ("Laje Painel", abre direto no painel, usado
+  pelas páginas admin*).
+* Ícones (192, 512, maskable, apple-touch-icon, favicon) e telas de
+  abertura do iPhone gerados a partir do logotipo, em `assets/icons` e
+  `assets/splash`.
+* Service worker (`pages/sw.js`): páginas públicas, CSS e JS com a
+  internet primeiro (cópia só sem conexão); imagens da cópia guardada.
+  **Nunca guarda a API nem as páginas do painel.** Sem internet, mostra
+  `offline.html`.
+* `js/pwa.js` registra o service worker (só em HTTPS ou no computador) e
+  mostra o botão "Instalar o aplicativo" quando o navegador permite.
+* Página `instalar.html` com o passo a passo (iPhone e Android), com link
+  no rodapé da página inicial.
+* No servidor não muda nada: o manifest é `.json` (o Nginx já entrega com
+  o tipo certo).
+
+---
+
 # O que está incluso na locação
 
 * Página inicial: seção "Incluso na locação" (Wi-Fi liberado,
