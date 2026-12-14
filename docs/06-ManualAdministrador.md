@@ -169,6 +169,18 @@ o total de taxas de serviço do período.
 
 ---
 
+# Aplicativo do painel no celular
+
+Abra **lajedomodesto.com.br/painel** no celular e instale:
+
+* **iPhone (Safari):** Compartilhar → **Adicionar à Tela de Início**.
+* **Android (Chrome):** menu ⋮ → **Instalar app**.
+
+O ícone se chama **Laje Painel** e abre direto no painel. O aplicativo não
+guarda no celular nenhum dado do painel: tudo vem do servidor na hora.
+
+---
+
 # Avisos de nova reserva
 
 Quando uma reserva é **confirmada** (paga pelo Mercado Pago, sem pagamento

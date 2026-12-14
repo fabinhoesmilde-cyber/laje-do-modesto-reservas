@@ -27,6 +27,17 @@ Na página inicial o cliente poderá:
 
 ---
 
+# Aplicativo no celular
+
+O site pode virar um aplicativo na tela inicial, sem baixar nada da loja:
+
+* **iPhone/iPad (Safari):** Compartilhar → **Adicionar à Tela de Início**.
+* **Android (Chrome):** botão **Instalar o aplicativo** (quando aparecer) ou menu ⋮ → **Instalar app**.
+
+O passo a passo fica em **Instalar o aplicativo**, no rodapé do site.
+
+---
+
 # Realizando uma Reserva
 
 Já vêm inclusos na locação, sem custo adicional: **Wi-Fi liberado, churrasqueira e freezer**.

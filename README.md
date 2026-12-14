@@ -32,6 +32,8 @@ reserva se confirma sozinha; o dono administra tudo por um painel.
   proteção (HSTS, X-Frame-Options, nosniff).
 - **LGPD:** termos e políticas versionados, com registro de aceite que não
   pode ser alterado depois.
+- **Aplicativo (PWA):** instalável no iPhone e no Android, com ícone,
+  tela de abertura e modo offline que nunca guarda dados da API.
 - **Deploy feito do zero** numa VPS Ubuntu: Nginx, Gunicorn, PostgreSQL,
   serviços do systemd, HTTPS com Let's Encrypt e backup diário do banco.
 - **Documentação** de requisitos, regras de negócio, API, banco, manuais e
