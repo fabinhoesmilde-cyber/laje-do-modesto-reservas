@@ -439,6 +439,11 @@ document.addEventListener("keydown", function (event) {
 
 async function logoutAdmin() {
 
+    // Este aparelho deixa de receber as notificações (js/admin-notificacoes.js).
+    if (typeof window.desligarPushDesteAparelho === "function") {
+        await window.desligarPushDesteAparelho();
+    }
+
     // Encerra a sessão no servidor (os cookies saem do navegador).
     try {
         await fetchPainel(`${API_URL}/admin-logout/`, { method: "POST" });

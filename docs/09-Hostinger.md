@@ -305,6 +305,23 @@ su - laje
 Ele baixa o código, instala pacotes, roda as migrações, o `collectstatic`,
 o `check --deploy` e reinicia a API.
 
+## Notificações no celular (uma vez)
+
+As notificações no aparelho (Web Push) precisam de um par de chaves
+VAPID. Gere **no servidor** (o comando grava no `.env` sem mostrar a chave
+privada e não faz nada se elas já existirem):
+
+```bash
+su - laje
+cd /srv/laje/app/backend
+/srv/laje/venv/bin/python manage.py gerar_chaves_push
+exit
+systemctl restart laje-api
+```
+
+Não troque as chaves depois: os aparelhos teriam de ativar de novo. O
+backup do `.env` guarda as chaves junto com o resto.
+
 ---
 
 # Quando algo não funciona

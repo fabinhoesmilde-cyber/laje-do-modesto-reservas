@@ -195,6 +195,54 @@ guarda no celular nenhum dado do painel: tudo vem do servidor na hora.
 
 ---
 
+# Central de notificações
+
+O **sino** no topo do painel mostra quantas notificações você ainda não
+leu (confere a cada 1 minuto com o painel aberto). Clique nele para ver a
+lista, com o tipo, a data e a hora e um resumo:
+
+* **Nova reserva** — reserva confirmada (paga, sem pagamento online ou
+  criada por outro administrador no painel);
+* **Cancelamento** — o cliente cancelou ou pediu o cancelamento com taxa;
+* **Pedido de alteração** — o cliente pediu alteração ou pagou a diferença;
+* **Reserva alterada** — alteração aprovada ou reserva editada por outro
+  administrador;
+* **Pagamento** — pagamento devolvido, diferença devolvida ou prazo de
+  pagamento vencido.
+
+Em cada uma: **Ver reserva** (abre a reserva e marca como lida) e
+**Marcar como lida**. No topo, **Marcar todas como lidas**; no fim,
+**Carregar mais** mostra as mais antigas. Cada administrador tem a
+própria lista; quem fez a ação não recebe aviso dela. As lidas há mais de
+12 meses são apagadas sozinhas (as reservas e o histórico continuam).
+
+## Notificações no celular
+
+Em **Configurações → Notificações no celular** (ou **Receber no celular**,
+no fim da lista do sino):
+
+1. Abra o painel no aparelho que vai receber. **No iPhone** (iOS 16.4 ou
+   mais novo) só funciona com o painel **instalado na tela inicial** e
+   aberto pelo ícone (veja "Aplicativo do painel no celular"). No Android
+   e no computador, Chrome, Edge ou Firefox.
+2. Toque em **Ativar neste aparelho** e permita as notificações.
+3. Toque em **Enviar notificação de teste** para conferir.
+
+Os avisos chegam mesmo com o painel fechado, com o título **LAJE DO
+MODESTO** e um texto curto (por exemplo, "Nova reserva recebida!"). Por
+privacidade, o texto **não mostra nome, telefone nem valores** do cliente:
+toque na notificação para abrir a reserva no painel.
+
+**Sair** do painel desliga as notificações naquele aparelho. A lista
+**Aparelhos que recebem** mostra os seus aparelhos, e a lixeira para de
+enviar para um deles. Administrador desativado para de receber.
+
+Se aparecer "bloqueadas", libere as notificações do site nas
+configurações do navegador (no iPhone: Ajustes → Notificações → Laje
+Painel) e ative de novo.
+
+---
+
 # Avisos de nova reserva
 
 Quando uma reserva é **confirmada** (paga pelo Mercado Pago, sem pagamento
@@ -234,7 +282,7 @@ aparecem no site.
 
 # Logout
 
-Ao finalizar o uso do sistema, o administrador deverá utilizar a opção **Sair**, encerrando a sessão com segurança. Num aparelho confiável, **Sair** fecha o painel, mas a próxima entrada continua pedindo só a senha até o fim dos 30 dias; para desfazer, use **Deixar de confiar** em **Sessões e aparelhos**.
+Ao finalizar o uso do sistema, o administrador deverá utilizar a opção **Sair**, encerrando a sessão com segurança. **Sair** também desliga as notificações no celular daquele aparelho. Num aparelho confiável, **Sair** fecha o painel, mas a próxima entrada continua pedindo só a senha até o fim dos 30 dias; para desfazer, use **Deixar de confiar** em **Sessões e aparelhos**.
 
 ---
 

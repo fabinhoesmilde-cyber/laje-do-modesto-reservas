@@ -42,6 +42,7 @@ from configuracao_laje.contato import com_assinatura
 from documentos.aceites import ip_do_pedido
 from historico.models import Registro
 from historico.registro import registrar
+from notificacoes.models import InscricaoPush
 from users.cadastro import erro
 from users.models import CodigoAcessoAdmin, ReinicioSenha, SessaoAdmin
 from users.servicos import gerar_hash
@@ -376,6 +377,7 @@ def _mudar_situacao(request, admin_id, ativo):
             # Sai do painel na hora e nenhum código ou link pendente vale
             Token.objects.filter(user=alvo).delete()
             encerrar_tudo(alvo)
+            InscricaoPush.objects.filter(usuario=alvo).delete()
             CodigoAcessoAdmin.objects.filter(user=alvo, usado_em__isnull=True).delete()
             ReinicioSenha.objects.filter(user=alvo, usado_em__isnull=True).delete()
 

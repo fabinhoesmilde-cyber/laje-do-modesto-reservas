@@ -398,3 +398,8 @@ def agendar_aviso_admins_nova_reserva(reserva, exceto=None):
     transaction.on_commit(
         lambda: enviar_aviso_admins_nova_reserva(reserva, exceto_id)
     )
+
+    # Central de notificações do painel + aviso no celular
+    from notificacoes.gerar import notificar_nova_reserva
+
+    notificar_nova_reserva(reserva, exceto=exceto_id)
