@@ -316,6 +316,7 @@ o `check --deploy` e reinicia a API.
 | Reservas não expiram | `journalctl -u laje-tarefas -n 20` |
 | Nginx não sobe | `nginx -t` |
 | `seguranca.conf` mudou no GitHub | Depois do `atualizar.sh`: `cp /srv/laje/app/deploy/nginx/seguranca.conf /etc/nginx/snippets/laje-seguranca.conf && nginx -t && systemctl reload nginx` |
+| Depois de atualizar, o painel diz "sessão expirou" ou mostra a versão antiga | O navegador usou CSS/JS guardados. O Nginx deve mandar `Cache-Control: no-cache`: `grep -n "expires 1h" /etc/nginx/sites-available/laje` tem de dar vazio (senão: `sed -i 's/expires 1h;/add_header Cache-Control "no-cache";/' /etc/nginx/sites-available/laje && nginx -t && systemctl reload nginx`). No aparelho: Ctrl+Shift+R |
 | Certificado | `certbot certificates` |
 | Teste da API com `curl` responde 400 | Falta o cabeçalho do domínio: `curl -H "Host: SEU_DOMINIO" ...` (o Django só aceita os endereços de `ALLOWED_HOSTS`) |
 | `conferir_mercadopago` dá HTTP 403 | Foi colada a Public Key no lugar do Access Token (ver passo 8) |
