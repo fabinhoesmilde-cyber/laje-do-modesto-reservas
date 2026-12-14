@@ -39,7 +39,41 @@ def _reserva_de_exemplo():
         valor_total=Decimal("1140.00"),
         valor_taxa_servico=Decimal("20.00"),
         valor_reembolso=Decimal("1140.00"),
+        taxa_cancelamento=Decimal("0"),
+        valor_pago_exemplo=Decimal("1140.00"),
     )
+
+
+def _reserva_cancelada_com_taxa():
+    r = _reserva_de_exemplo()
+    r.taxa_cancelamento = Decimal("244.00")
+    r.valor_reembolso = Decimal("896.00")
+    return r
+
+
+def _comprovante_de_exemplo(r):
+    """Dados do PDF de exemplo (os mesmos campos de dados_do_comprovante)."""
+    from django.utils import timezone
+    from reservas.comprovante import _contato
+
+    return {
+        "cliente": r.cliente.nome,
+        "codigo": r.codigo_reserva,
+        "data": r.data_reserva,
+        "inicio": r.hora_inicio,
+        "fim": r.hora_fim,
+        "situacao": "Confirmada",
+        "pagamento": "Pago (Pix)",
+        "itens": [
+            ("Locação do espaço (8 horas)", Decimal("700.00")),
+            ("2 horas extras", Decimal("120.00")),
+            ("Som Ambiente", Decimal("300.00")),
+            ("Taxa de serviço", Decimal("20.00")),
+        ],
+        "total": r.valor_total,
+        "contato": _contato(),
+        "emitido_em": timezone.localtime(),
+    }
 
 
 # (nome na lista, função que envia)
@@ -51,8 +85,18 @@ def _exemplos():
          lambda: enviar_email_confirmacao("cliente@exemplo.com", "Maria", "TOKEN-DE-EXEMPLO")),
         ("Esqueci a senha",
          lambda: enviar_email_reinicio(usuario, "TOKEN-DE-EXEMPLO")),
-        ("Reserva confirmada (pagamento aprovado)",
-         lambda: emails.enviar_reserva_confirmada(r)),
+        ("Reserva confirmada (pagamento aprovado), com o comprovante em PDF",
+         lambda: emails.enviar_reserva_confirmada(r, _comprovante_de_exemplo(r))),
+        ("Cancelada pelo cliente no prazo de arrependimento",
+         lambda: emails.enviar_reserva_cancelada_pelo_cliente(
+             r, {"automatico": Decimal("1140.00"), "manual": Decimal("0")}, "arrependimento")),
+        ("Cancelada pelo cliente com mais de 7 dias de antecedência",
+         lambda: emails.enviar_reserva_cancelada_pelo_cliente(
+             r, {"automatico": Decimal("1140.00"), "manual": Decimal("0")}, "prazo")),
+        ("Cancelamento com taxa aprovado pelo administrador",
+         lambda: emails.enviar_reserva_cancelada_pelo_cliente(
+             _reserva_cancelada_com_taxa(),
+             {"automatico": Decimal("896.00"), "manual": Decimal("0")}, "aprovado")),
         ("Pagamento devolvido (pagou depois do prazo e a data foi ocupada)",
          lambda: emails.enviar_pagamento_devolvido(r)),
         ("Alteração aprovada",
@@ -100,7 +144,9 @@ def _html(gerados):
             "<section>"
             f"<h2>{i}. {html.escape(nome)}</h2>"
             f"<p><b>Assunto:</b> {html.escape(msg.subject)}<br>"
-            f"<b>De:</b> {html.escape(msg.from_email)}</p>"
+            f"<b>De:</b> {html.escape(msg.from_email)}"
+            + "".join(f"<br><b>Anexo:</b> {html.escape(anexo[0])}" for anexo in msg.attachments)
+            + "</p>"
             f"<pre>{html.escape(msg.body)}</pre>"
             "</section>"
         )

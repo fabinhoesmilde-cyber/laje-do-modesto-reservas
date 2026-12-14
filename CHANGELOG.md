@@ -4,6 +4,26 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Comprovante em PDF e e-mail de cancelamento
+
+* O e-mail de reserva confirmada leva o **comprovante em PDF** (ReportLab):
+  logotipo, código, data, horário, serviços e valores discriminados
+  (locação, horas extras, adicionais, cupom, taxa), total, situação do
+  pagamento e contato da Laje. Diz que não é documento fiscal e não leva
+  CPF (LGPD, art. 6º, III).
+* O cliente que **cancela** passa a receber a confirmação por e-mail (antes
+  não recebia nada): no cancelamento grátis, na hora; no pedido com taxa,
+  só quando o administrador aprova. Informa valor pago, valor retido e a
+  devolução (Mercado Pago ou direta).
+* Sem duplicidade: campos `comprovante_enviado_em` e
+  `email_cancelamento_enviado_em` (migration `reservas/0017`); se o envio
+  falha, a marca é desfeita.
+* Logotipo oficial em `frontend/assets/img/logo-laje.png` (fundo de fora
+  do círculo removido; a marca não foi alterada).
+* `testar_emails` mostra os e-mails novos e o PDF de exemplo.
+
+---
+
 # Correção: banco novo sem as situações de reserva
 
 * Migration `reservas/0016_cria_todos_os_status` cria as 8 situações de
