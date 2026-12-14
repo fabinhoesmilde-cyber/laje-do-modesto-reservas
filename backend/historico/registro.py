@@ -44,7 +44,7 @@ def registrar(acao, descricao, *, reserva=None, usuario=None, origem=None,
     if usuario is not None and not usuario.is_authenticated:
         usuario = None
 
-    return Registro.objects.create(
+    registro = Registro.objects.create(
         acao=acao,
         descricao=descricao,
         origem=origem or _origem_de(usuario),
@@ -55,6 +55,13 @@ def registrar(acao, descricao, *, reserva=None, usuario=None, origem=None,
         objeto=objeto[:150],
         dados=dados or {},
     )
+
+    # Central de notificações do painel (cancelamentos, alterações,
+    # pagamentos...): mesma transação, então some junto se a ação falhar.
+    from notificacoes.gerar import notificar_pelo_registro
+
+    notificar_pelo_registro(registro)
+    return registro
 
 
 # Textos

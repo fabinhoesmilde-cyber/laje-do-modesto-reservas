@@ -188,6 +188,19 @@ Esse usuário será responsável por toda a administração do sistema.
 
 ---
 
+# Notificações do painel
+
+* **Notificacao** (`notificacoes`): uma por administrador — tipo, título,
+  texto, reserva e código, criada em, lida em. Lidas há mais de 12 meses
+  são apagadas por `tarefas_periodicas`.
+* **InscricaoPush**: aparelho que recebe notificações (Web Push) —
+  administrador, endereço de entrega do navegador (`endpoint`, único),
+  chaves públicas do navegador (`p256dh`, `auth`), nome do aparelho,
+  último envio e falhas seguidas. Sai sozinha quando o aparelho recusa
+  (HTTP 404/410) ou depois de 10 falhas seguidas.
+
+---
+
 # Relacionamentos
 
 Um cliente pode possuir várias reservas.

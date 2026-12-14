@@ -12,6 +12,9 @@
 // - as páginas do painel (admin*.html);
 // - nada de outros sites (Mercado Pago, fontes, bibliotecas).
 //
+// Notificações do painel (Web Push): mostra o aviso que o servidor mandou
+// e, ao tocar, abre o painel na reserva (só endereços deste site).
+//
 // Para forçar todos a baixarem tudo de novo, aumente a VERSAO.
 // ======================================
 
@@ -104,3 +107,60 @@ self.addEventListener("fetch", (evento) => {
         evento.respondWith(internetPrimeiro(pedido, false));
     }
 });
+
+// ---------- Notificações do painel (Web Push) ----------
+
+function enderecoDoPainel(url) {
+    try {
+        const destino = new URL(url || "admin.html", BASE);
+        if (destino.origin === self.location.origin) return destino.href;
+    } catch (erro) {
+        // endereço inválido: abre o painel
+    }
+    return new URL("admin.html", BASE).href;
+}
+
+self.addEventListener("push", (evento) => {
+    let dados = {};
+    try {
+        dados = evento.data ? evento.data.json() : {};
+    } catch (erro) {
+        dados = { texto: evento.data ? evento.data.text() : "" };
+    }
+
+    const opcoes = {
+        body: dados.texto || "Acesse o painel para conferir.",
+        icon: new URL("../assets/icons/icone-192.png", BASE).href,
+        badge: new URL("../assets/icons/icone-192.png", BASE).href,
+        data: { url: enderecoDoPainel(dados.url) },
+    };
+    if (dados.tag) {
+        opcoes.tag = dados.tag;
+        opcoes.renotify = true;
+    }
+
+    evento.waitUntil(
+        self.registration.showNotification(dados.titulo || "LAJE DO MODESTO", opcoes)
+    );
+});
+
+self.addEventListener("notificationclick", (evento) => {
+    evento.notification.close();
+    const url = enderecoDoPainel(evento.notification.data && evento.notification.data.url);
+
+    evento.waitUntil((async () => {
+        const janelas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        const painel = janelas.find((j) => new URL(j.url).pathname.includes("/admin"));
+        if (painel) {
+            try {
+                await painel.focus();
+                await painel.navigate(url);
+                return;
+            } catch (erro) {
+                // janela que não dá para mudar: abre outra
+            }
+        }
+        await self.clients.openWindow(url);
+    })());
+});
+

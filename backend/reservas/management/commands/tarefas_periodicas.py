@@ -11,12 +11,14 @@ Agende para rodar a cada 5 minutos (ver docs/08-Deploy.md):
    pagamento, liberando a data.
 3. Envia o convite de avaliação das festas que já acabaram (no dia
    seguinte, a partir das 10h).
+4. Apaga as notificações do painel lidas há mais de 12 meses.
 """
 import logging
 
 from django.core.management.base import BaseCommand
 
 from avaliacoes.envio import enviar_convites_pendentes
+from notificacoes.gerar import apagar_lidas_antigas
 from pagamentos.conferencia import conferir_pendentes
 from reservas.pagamento_reserva import expirar_vencidas
 
@@ -33,6 +35,7 @@ class Command(BaseCommand):
         conferidos = conferir_pendentes()
         expiradas = expirar_vencidas()
         convites = enviar_convites_pendentes()
+        apagar_lidas_antigas()
 
         texto = f"Pagamentos conferidos: {sum(conferidos.values())}"
         if conferidos:

@@ -3,7 +3,8 @@
 //
 // Tela inicial com um cartão por seção (com um resumo do que está salvo)
 // e as telas: Informações da laje, Valores, Horários, Dias bloqueados,
-// Adicionais, Cupons e Acesso ao painel.
+// Adicionais, Cupons, Acesso ao painel e Notificações no celular (esta em
+// js/admin-notificacoes.js).
 //
 // Usa fetchAdmin, API_URL (admin.js), avisar/confirmar (avisos.js) e
 // elx, lerJson, mensagemDeErro, reaisx, dataBr, hojeIso (admin-extra.js).
@@ -40,6 +41,11 @@ const SECOES_CONFIG = [
     {
         chave: "acesso", titulo: "Acesso ao painel", icone: "fa-user-shield",
         descricao: "Sua senha e quem entra no painel", abrir: () => abrirAcessoPainel()
+    },
+    {
+        // Tela em js/admin-notificacoes.js
+        chave: "notificacoes", titulo: "Notificações no celular", icone: "fa-bell",
+        descricao: "Avisos de reservas no celular ou computador", abrir: () => abrirNotificacoesConfig()
     }
 ];
 
@@ -205,6 +211,10 @@ async function carregarResumosConfig(resumos) {
         pedirConfig(`${API_URL}/cupons/`).catch(() => null),
         pedirConfig(URL_ACESSO()).catch(() => null)
     ]);
+
+    if (typeof resumoNotificacoesConfig === "function") {
+        resumoNotificacoesConfig().then((texto) => escrever("notificacoes", texto));
+    }
 
     if (acesso?.ok) {
         const lista = acesso.dados.administradores;

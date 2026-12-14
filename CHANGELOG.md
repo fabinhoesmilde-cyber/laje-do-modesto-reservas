@@ -4,6 +4,34 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Central de notificações e notificações no celular (Web Push)
+
+* **Sino no topo do painel** com o número de não lidas e a lista:
+  nova reserva, cancelamento, pedido de alteração, reserva alterada e
+  pagamento. Marcar como lida, marcar todas, ver a reserva e carregar
+  mais. Cada administrador tem a própria lista; quem fez a ação não é
+  avisado dela.
+* As notificações nascem de `historico.registro.registrar` (mesma
+  transação da ação) e, a de nova reserva, no mesmo momento do e-mail
+  para a equipe.
+* **Web Push** (Configurações → Notificações no celular): ativar neste
+  aparelho, notificação de teste, lista de aparelhos e remover. iPhone
+  com o painel instalado na tela inicial (iOS 16.4+); Android e
+  computador pelo navegador. O texto no aparelho é genérico (sem dados do
+  cliente) e o toque abre a reserva no painel.
+* O envio sai depois da transação, em segundo plano. Aparelho que recusa
+  (404/410) sai da lista; outras falhas ficam no log e, após 10 seguidas,
+  a inscrição sai. "Sair" desliga o aparelho; desativar um administrador
+  remove os aparelhos dele.
+* Lidas há mais de 12 meses são apagadas por `tarefas_periodicas`.
+* Novo app `notificacoes` (migration `0001_central_e_push`), biblioteca
+  `pywebpush` e o comando `gerar_chaves_push` (grava as chaves VAPID no
+  `.env` sem mostrar a privada).
+* No servidor: `atualizar.sh`, `gerar_chaves_push` uma vez e reiniciar a
+  API (docs/09).
+
+---
+
 # Correção: versão antiga guardada no navegador
 
 * Depois da atualização da sessão do painel, navegadores que tinham o JS

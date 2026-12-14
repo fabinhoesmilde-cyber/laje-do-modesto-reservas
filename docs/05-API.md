@@ -329,6 +329,29 @@ POST /painel/aparelhos/<id>/revogar/         deixa de confiar (e encerra as sess
 O cabeçalho `Authorization: Token <token>` continua aceito nas rotas do
 painel (para a API), mas o login do painel não entrega mais token.
 
+## Notificações do painel
+
+Cada administrador vê e mexe só nas próprias notificações e aparelhos.
+
+```
+GET  /painel/notificacoes/?antes=<id>       20 por vez: {"itens", "mais", "nao_lidas"}
+GET  /painel/notificacoes/contagem/         {"nao_lidas": 3}
+POST /painel/notificacoes/<id>/lida/
+POST /painel/notificacoes/todas-lidas/
+
+GET  /painel/push/                          {"ativo", "chave_publica", "aparelhos"}
+POST /painel/push/inscrever/                PushSubscription do navegador (endpoint HTTPS + keys)
+POST /painel/push/cancelar/                 {"endpoint": "..."} (usado no "Sair")
+POST /painel/push/<id>/remover/
+POST /painel/push/teste/                    notificação de teste nos meus aparelhos
+```
+
+Tipos: `NOVA_RESERVA`, `CANCELAMENTO`, `ALTERACAO_PEDIDA`,
+`RESERVA_ALTERADA` e `PAGAMENTO`. O Web Push usa as chaves VAPID do
+`.env` (`gerar_chaves_push`); sem elas, `ativo` é `false` e só a central
+funciona. O conteúdo enviado ao aparelho é genérico (título, texto curto e
+`admin.html?reserva=<código>`).
+
 ```
 POST /admin-esqueci-senha/
 {"email": "..."}

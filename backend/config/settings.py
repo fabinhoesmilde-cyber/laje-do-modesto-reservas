@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     'historico',
     'documentos',
     'avaliacoes',
+    'notificacoes',
 ]
 
 MIDDLEWARE = [
@@ -209,6 +210,16 @@ DEFAULT_FROM_EMAIL = config(
 # Endereço do site, usado nos links enviados por e-mail
 FRONTEND_URL = config('FRONTEND_URL', default='http://127.0.0.1:5500')
 
+# Notificações no aparelho (Web Push). Sem as chaves, a central do painel
+# funciona e nada vai para os aparelhos. Gere no servidor com:
+#   python manage.py gerar_chaves_push
+VAPID_PUBLIC_KEY = config('VAPID_PUBLIC_KEY', default='')
+VAPID_PRIVATE_KEY = config('VAPID_PRIVATE_KEY', default='')
+# Contato exigido pelos serviços de push (padrão: mailto do DEFAULT_FROM_EMAIL)
+VAPID_CONTATO = config('VAPID_CONTATO', default='')
+# Envio em segundo plano (quem fez a ação não espera os aparelhos)
+PUSH_EM_SEGUNDO_PLANO = True
+
 # Entrada no painel em duas etapas: senha + código enviado ao e-mail do
 # administrador (config/auth_views.py). Só desligue para testes locais.
 LOGIN_ADMIN_COM_CODIGO = config('LOGIN_ADMIN_COM_CODIGO', default=True, cast=bool)
@@ -346,6 +357,7 @@ LOGGING = {
         # Pagamentos, reservas e tarefas: o que acontece com dinheiro.
         'pagamentos': {'handlers': _saidas_de_log, 'level': LOG_NIVEL, 'propagate': False},
         'reservas': {'handlers': _saidas_de_log, 'level': LOG_NIVEL, 'propagate': False},
+        'notificacoes': {'handlers': _saidas_de_log, 'level': LOG_NIVEL, 'propagate': False},
         # Erros 500 do Django (com o rastro do erro).
         'django.request': {'handlers': _saidas_de_log, 'level': 'ERROR', 'propagate': False},
     },
