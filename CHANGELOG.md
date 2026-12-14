@@ -4,6 +4,19 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Correção: versão antiga guardada no navegador
+
+* Depois da atualização da sessão do painel, navegadores que tinham o JS
+  antigo guardado (até 1 hora) misturavam página nova com JS antigo e
+  mostravam "Sua sessão expirou" logo depois de entrar.
+* Nginx: páginas, CSS e JS passam a ser conferidos a cada visita
+  (`Cache-Control: no-cache`, resposta 304 quando nada mudou). Depois de
+  cada `atualizar.sh` todos recebem a versão nova na hora.
+* No servidor: trocar o `expires 1h` do `/etc/nginx/sites-available/laje`
+  e copiar o `seguranca.conf` (passos em docs/09).
+
+---
+
 # Sessão do painel em cookies seguros e "Confiar neste dispositivo"
 
 * O login do administrador saiu do localStorage: agora fica em cookies
