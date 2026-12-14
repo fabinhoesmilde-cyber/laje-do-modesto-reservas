@@ -10,8 +10,9 @@ import logging
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage, send_mail
 from django.db import transaction
+from django.utils import timezone
 
 from configuracao_laje.contato import com_assinatura
 
@@ -36,43 +37,107 @@ def _detalhes(reserva):
     )
 
 
-def _enviar(reserva, assunto, mensagem):
+def _enviar(reserva, assunto, mensagem, anexos=None):
+    """Envia ao cliente. Devolve True se o e-mail saiu."""
     destino = reserva.cliente.email
 
     if not destino:
-        return
+        return False
 
     try:
-        send_mail(
+        email = EmailMessage(
             subject=assunto,
-            message=com_assinatura(mensagem),
+            body=com_assinatura(mensagem),
             from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[destino],
-            fail_silently=False,
+            to=[destino],
         )
+        for nome, conteudo, tipo in anexos or []:
+            email.attach(nome, conteudo, tipo)
+        email.send(fail_silently=False)
+        return True
     except Exception:
         logger.exception(
             "Falha ao enviar e-mail da reserva %s.", reserva.codigo_reserva
         )
+        return False
+
+
+def _reservar_envio(reserva, campo):
+    """
+    Marca na reserva que o e-mail vai sair, e só devolve True para quem
+    marcou primeiro. Assim, mesmo que a confirmação ou o cancelamento
+    passem duas vezes por aqui (aviso do Mercado Pago e conferência
+    periódica ao mesmo tempo, por exemplo), o e-mail sai uma vez só.
+    Reservas de exemplo (sem banco) sempre enviam.
+    """
+    if getattr(reserva, "pk", None) is None:
+        return True
+    from .models import Reserva
+
+    marcadas = Reserva.objects.filter(
+        pk=reserva.pk, **{f"{campo}__isnull": True}
+    ).update(**{campo: timezone.now()})
+    return marcadas == 1
+
+
+def _liberar_envio(reserva, campo):
+    """O envio falhou: desfaz a marca, para um próximo envio poder sair."""
+    if getattr(reserva, "pk", None) is None:
+        return
+    from .models import Reserva
+
+    Reserva.objects.filter(pk=reserva.pk).update(**{campo: None})
 
 
 def _link_minha_conta():
     return f"{settings.FRONTEND_URL.rstrip('/')}/minha-conta.html"
 
 
-def enviar_reserva_confirmada(reserva):
+def _anexo_comprovante(reserva, dados_comprovante=None):
+    """Comprovante em PDF; se não der para gerar, o e-mail sai sem ele."""
+    from . import comprovante
+
+    try:
+        if dados_comprovante is None:
+            nome, pdf = comprovante.comprovante_da_reserva(reserva)
+        else:
+            nome = comprovante.nome_do_arquivo(dados_comprovante["codigo"])
+            pdf = comprovante.gerar_pdf(dados_comprovante)
+        return [(nome, pdf, "application/pdf")]
+    except Exception:
+        logger.exception(
+            "Falha ao gerar o comprovante da reserva %s.", reserva.codigo_reserva
+        )
+        return []
+
+
+def enviar_reserva_confirmada(reserva, dados_comprovante=None):
+    """
+    E-mail de confirmação com o comprovante em PDF. Sai uma vez por
+    reserva (campo comprovante_enviado_em).
+    """
+    if not _reservar_envio(reserva, "comprovante_enviado_em"):
+        return
+
     nome = (reserva.cliente.nome or "").split(" ")[0] or "cliente"
+    anexos = _anexo_comprovante(reserva, dados_comprovante)
+    comprovante = (
+        "O comprovante da reserva está anexado a este e-mail (PDF).\n\n"
+        if anexos else ""
+    )
 
     mensagem = (
         f"Olá, {nome}!\n\n"
         "Sua reserva na Laje do Modesto está confirmada.\n\n"
         f"{_detalhes(reserva)}\n"
+        f"{comprovante}"
         "Você pode ver, alterar ou cancelar a reserva em Minha conta:\n"
         f"{_link_minha_conta()}\n\n"
         "Guarde este e-mail. Até breve!"
     )
 
-    _enviar(reserva, "Reserva confirmada - Laje do Modesto", mensagem)
+    if not _enviar(reserva, "Reserva confirmada - Laje do Modesto", mensagem, anexos):
+        _liberar_envio(reserva, "comprovante_enviado_em")
 
 
 def enviar_pagamento_devolvido(reserva):
@@ -149,6 +214,9 @@ def agendar_alteracao_decidida(reserva, aprovada, diferenca):
 
 
 def enviar_reserva_cancelada_pelo_admin(reserva, devolvido, manual):
+    if not _reservar_envio(reserva, "email_cancelamento_enviado_em"):
+        return
+
     nome = (reserva.cliente.nome or "").split(" ")[0] or "cliente"
     texto = "Sua reserva foi CANCELADA pela Laje do Modesto."
 
@@ -167,12 +235,96 @@ def enviar_reserva_cancelada_pelo_admin(reserva, devolvido, manual):
         f"Olá, {nome}!\n\n{texto}\n\n{_detalhes(reserva)}\n"
         "Em caso de dúvida, responda este e-mail.\n"
     )
-    _enviar(reserva, "Reserva cancelada - Laje do Modesto", mensagem)
+    if not _enviar(reserva, "Reserva cancelada - Laje do Modesto", mensagem):
+        _liberar_envio(reserva, "email_cancelamento_enviado_em")
 
 
 def agendar_reserva_cancelada_pelo_admin(reserva, devolvido, manual):
     transaction.on_commit(
         lambda: enviar_reserva_cancelada_pelo_admin(reserva, devolvido, manual)
+    )
+
+
+def _valor_pago(reserva):
+    if getattr(reserva, "pk", None) is None:
+        return Decimal(getattr(reserva, "valor_pago_exemplo", 0) or 0)
+    from .comprovante import valor_recebido
+
+    return valor_recebido(reserva)
+
+
+def enviar_reserva_cancelada_pelo_cliente(reserva, devolucao, motivo):
+    """
+    Confirmação do cancelamento feito pelo cliente. Só é chamada quando a
+    reserva JÁ ESTÁ cancelada: no prazo grátis, na hora; com taxa, quando
+    o administrador aprova (o pedido em si não gera este e-mail).
+
+    devolucao: {"automatico": Decimal, "manual": Decimal}, como devolvido
+    por reservas.acoes.devolver_ao_cliente.
+    motivo: "arrependimento", "prazo" ou "aprovado".
+    """
+    if not _reservar_envio(reserva, "email_cancelamento_enviado_em"):
+        return
+
+    nome = (reserva.cliente.nome or "").split(" ")[0] or "cliente"
+    pago = _valor_pago(reserva)
+    retido = Decimal(reserva.taxa_cancelamento or 0)
+    automatico = Decimal(devolucao.get("automatico") or 0)
+    manual = Decimal(devolucao.get("manual") or 0)
+
+    if motivo == "arrependimento":
+        regra = (
+            "O cancelamento foi feito no prazo de arrependimento (até 7 dias "
+            "da contratação, art. 49 do Código de Defesa do Consumidor), "
+            "sem nenhuma taxa."
+        )
+    elif motivo == "prazo":
+        regra = (
+            "O cancelamento foi feito com mais de 7 dias de antecedência, "
+            "sem nenhuma taxa."
+        )
+    else:
+        regra = (
+            "Seu pedido de cancelamento foi aprovado. Como faltavam menos de "
+            "7 dias para o evento, ficaram retidos a taxa de serviço e a "
+            "multa de 20% sobre o restante, como informado no pedido."
+        )
+
+    valores = []
+    if pago > 0:
+        valores.append(f"Valor pago: {_reais(pago)}")
+    if retido > 0:
+        valores.append(f"Valor retido (taxa de serviço e multa): {_reais(retido)}")
+    if automatico > 0:
+        valores.append(
+            f"Devolução de {_reais(automatico)} pelo Mercado Pago, no mesmo "
+            "meio de pagamento. O prazo para aparecer depende do meio usado "
+            "(no cartão, pode levar até a próxima fatura)."
+        )
+    if manual > 0:
+        valores.append(
+            f"Devolução de {_reais(manual)} feita diretamente pela Laje do "
+            "Modesto (valor pago fora do site). Entraremos em contato."
+        )
+    if automatico <= 0 and manual <= 0:
+        valores.append("Não há valor a devolver.")
+
+    mensagem = (
+        f"Olá, {nome}!\n\n"
+        "Sua reserva na Laje do Modesto foi CANCELADA.\n\n"
+        f"{regra}\n\n"
+        f"{_detalhes(reserva)}\n"
+        + "\n".join(valores)
+        + "\n\nEm caso de dúvida, responda este e-mail.\n"
+    )
+
+    if not _enviar(reserva, "Cancelamento confirmado - Laje do Modesto", mensagem):
+        _liberar_envio(reserva, "email_cancelamento_enviado_em")
+
+
+def agendar_reserva_cancelada_pelo_cliente(reserva, devolucao, motivo):
+    transaction.on_commit(
+        lambda: enviar_reserva_cancelada_pelo_cliente(reserva, devolucao, motivo)
     )
 
 

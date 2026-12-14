@@ -31,7 +31,11 @@ from .models import ReservaAdicional
 from configuracao_laje.models import ConfiguracaoReserva
 
 from .models import StatusReserva, Reserva
-from .emails import agendar_aviso_admins_nova_reserva, agendar_reserva_confirmada
+from .emails import (
+    agendar_aviso_admins_nova_reserva,
+    agendar_reserva_cancelada_pelo_cliente,
+    agendar_reserva_confirmada,
+)
 from .acoes import (
     ErroDeRegra,
     devolver_ao_cliente,
@@ -424,6 +428,8 @@ def aprovar_cancelamento(request):
         + texto_da_devolucao(devolucao),
         reserva=reserva, usuario=request.user,
     )
+
+    agendar_reserva_cancelada_pelo_cliente(reserva, devolucao, 'aprovado')
 
     mensagem = 'Cancelamento aprovado com sucesso.'
 

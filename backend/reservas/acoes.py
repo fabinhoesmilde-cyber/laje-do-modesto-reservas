@@ -162,6 +162,13 @@ def cancelar_reserva(reserva, usuario=None):
         )
 
     if calculo['dentro_do_prazo']:
+        from .emails import agendar_reserva_cancelada_pelo_cliente
+        agendar_reserva_cancelada_pelo_cliente(
+            reserva, devolucao,
+            'arrependimento' if calculo['arrependimento'] else 'prazo',
+        )
+
+    if calculo['dentro_do_prazo']:
         mensagem = 'Reserva cancelada com sucesso.'
     else:
         mensagem = (

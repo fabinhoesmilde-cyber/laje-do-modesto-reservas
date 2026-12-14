@@ -160,6 +160,21 @@ class Reserva(models.Model):
         null=True
     )
 
+    # Quando saíram o e-mail de confirmação (com o comprovante em PDF) e o
+    # de cancelamento. Preenchidos antes do envio, para o mesmo e-mail
+    # nunca sair duas vezes (ver reservas/emails.py).
+    comprovante_enviado_em = models.DateTimeField(
+        null=True,
+        blank=True,
+        editable=False
+    )
+
+    email_cancelamento_enviado_em = models.DateTimeField(
+        null=True,
+        blank=True,
+        editable=False
+    )
+
     criado_em = models.DateTimeField(
         auto_now_add=True
     )

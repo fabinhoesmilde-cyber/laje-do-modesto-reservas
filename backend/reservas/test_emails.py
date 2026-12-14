@@ -56,7 +56,7 @@ class TesteEmailAposPagamento(BaseWebhook):
 
         self.assertEqual(len(mail.outbox), 0)
 
-    @patch("reservas.emails.send_mail", side_effect=OSError("smtp fora"))
+    @patch("reservas.emails.EmailMessage.send", side_effect=OSError("smtp fora"))
     @patch("pagamentos.mercadopago.consultar_order", return_value=order())
     def test_falha_no_email_nao_desfaz_a_confirmacao(self, consultar, enviar):
         with self.captureOnCommitCallbacks(execute=True):

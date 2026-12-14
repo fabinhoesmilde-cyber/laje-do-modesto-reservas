@@ -41,7 +41,7 @@ Para realizar uma reserva o cliente deverá:
 8. Entrar na conta (ou criar uma), se ainda não entrou. As suas escolhas ficam guardadas e a reserva continua de onde parou.
 9. Pagar pelo Mercado Pago em até **30 minutos**.
 
-Após a confirmação do pagamento, a reserva recebe um **Código da Reserva** e você recebe a confirmação por e-mail. Tudo fica em **Minha Conta**.
+Após a confirmação do pagamento, a reserva recebe um **Código da Reserva** e você recebe a confirmação por e-mail, com o **comprovante da reserva em PDF** anexado (data, horário, serviços e valores). O comprovante não é nota fiscal. Tudo fica em **Minha Conta**.
 
 ---
 
@@ -123,6 +123,8 @@ Em uma reserva confirmada, até o horário de início da festa, clique em **Canc
 * Fora desses casos (menos de **7 dias** para o evento e mais de 7 dias da contratação): a taxa de serviço fica retida e há multa de **20% do restante** do valor. O pedido fica aguardando a aprovação do administrador.
 
 A devolução é feita pelo Mercado Pago, no mesmo meio de pagamento. O prazo para aparecer na sua conta ou fatura depende do Mercado Pago e do seu banco.
+
+Quando o cancelamento é concluído (na hora, no prazo grátis, ou quando o administrador aprova o pedido com taxa), você recebe um **e-mail de confirmação** com o código, a data, o valor pago, o valor retido (se houver) e como será a devolução. O simples pedido com taxa não gera esse e-mail.
 
 ---
 

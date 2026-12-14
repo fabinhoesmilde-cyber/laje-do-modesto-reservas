@@ -177,6 +177,20 @@ e-mail com o código, a data, o horário, o valor, os convidados e os dados
 do cliente. Quem criou a reserva pelo painel não recebe o próprio aviso.
 Dica: deixe as notificações do app de e-mail ligadas no celular.
 
+## E-mails que o cliente recebe
+
+* **Reserva confirmada:** com o **comprovante em PDF** anexado (logotipo,
+  código, data, horário, serviços, valores, situação do pagamento e o
+  contato de Configurações > Informações da Laje). Não é nota fiscal.
+  Preencha as Informações da Laje para o contato sair no comprovante.
+* **Cancelamento confirmado:** quando o cliente cancela no prazo grátis ou
+  quando você aprova um pedido com taxa. Traz o valor pago, o valor
+  retido e como será a devolução.
+
+Cada um desses e-mails sai **uma vez só** por reserva, mesmo que o
+Mercado Pago avise o pagamento mais de uma vez. Se o envio falhar, a
+reserva não muda e a falha fica no registro de erros.
+
 ---
 
 # Avaliações
