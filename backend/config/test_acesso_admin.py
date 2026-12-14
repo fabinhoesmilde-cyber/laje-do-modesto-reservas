@@ -180,7 +180,7 @@ class TesteAdicionarAdministrador(BaseAcesso):
             content_type="application/json",
         )
         self.assertEqual(login.status_code, 200)
-        self.assertIn("token", login.json())
+        self.assertIn("laje_painel", login.cookies)
 
         dados = self.get("/api/painel/acesso/").json()
         pai = next(a for a in dados["administradores"] if a["username"] == "modesto")

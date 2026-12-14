@@ -5,7 +5,12 @@ Entrar tem duas etapas:
 1. POST /api/admin-login/ com usuário e senha. Senha certa: um código de 6
    dígitos vai para o e-mail do administrador e a resposta traz um
    "desafio" (com LOGIN_ADMIN_COM_CODIGO=False a resposta já traz o token).
-2. POST /api/admin-login/codigo/ com o desafio e o código: devolve o token.
+2. POST /api/admin-login/codigo/ com o desafio e o código (e "confiar":
+   true para confiar neste dispositivo por 30 dias).
+
+Entrou: a sessão vai em cookies seguros (config/sessao_admin.py), nunca
+na resposta. Num aparelho confiável (cookie laje_aparelho válido), a senha
+certa já basta, sem código, até o fim dos 30 dias.
 
 Proteções:
 - qualquer falha (usuário inexistente, senha errada, conta que não é de
@@ -41,13 +46,19 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
-from config.autenticacao import TokenComValidade, novo_token
+from config.autenticacao import TokenComValidade
+from config.sessao_admin import (
+    aparelho_confiavel,
+    apagar_cookies_da_sessao,
+    criar_aparelho,
+    criar_sessao,
+)
 from config.permissions import IsAdminUser
 from configuracao_laje.contato import com_assinatura
 from documentos.aceites import ip_do_pedido
 from historico.models import Registro
 from historico.registro import registrar
-from users.models import CodigoAcessoAdmin
+from users.models import CodigoAcessoAdmin, SessaoAdmin
 
 logger = logging.getLogger(__name__)
 
@@ -120,8 +131,17 @@ def _resposta_invalida():
     return Response({'erro': MENSAGEM_INVALIDO}, status=status.HTTP_401_UNAUTHORIZED)
 
 
-def _entrar(request, usuario, como):
-    token = novo_token(usuario)
+def _entrar(request, usuario, como, confiar=False, aparelho=None):
+    resposta = Response({'username': usuario.get_username()})
+    if confiar and aparelho is None:
+        aparelho = criar_aparelho(request, usuario, resposta)
+        como += ", aparelho marcado como confiável por 30 dias"
+    elif aparelho is not None:
+        aparelho.ultimo_uso_em = timezone.now()
+        aparelho.save(update_fields=['ultimo_uso_em'])
+    criar_sessao(request, usuario, resposta, aparelho=aparelho)
+    if aparelho is not None:
+        resposta.data['confiavel_ate'] = aparelho.expira_em
     registrar(
         Registro.LOGIN_ADMIN,
         f"Entrou no painel ({como}).",
@@ -129,7 +149,7 @@ def _entrar(request, usuario, como):
         objeto=usuario.get_username(),
         dados={"ip": ip_do_pedido(request)},
     )
-    return Response({'token': token.key, 'username': usuario.get_username()})
+    return resposta
 
 
 def email_mascarado(email):
@@ -190,6 +210,10 @@ def admin_login(request):
 
     if not getattr(settings, 'LOGIN_ADMIN_COM_CODIGO', True):
         return _entrar(request, user, "usuário e senha")
+
+    aparelho = aparelho_confiavel(request, user)
+    if aparelho is not None:
+        return _entrar(request, user, "senha em aparelho confiável", aparelho=aparelho)
 
     if not user.email:
         return Response(
@@ -274,13 +298,34 @@ def admin_login_codigo(request):
 
         pedido.usado_em = timezone.now()
         pedido.save(update_fields=['usado_em'])
-        return _entrar(request, usuario, "senha e código por e-mail")
+        return _entrar(
+            request, usuario, "senha e código por e-mail",
+            confiar=dados.get('confiar') is True,
+        )
 
 
 @api_view(['POST'])
 @authentication_classes([TokenComValidade])
 @permission_classes([IsAdminUser])
 def admin_logout(request):
-    """Sair do painel: o token é apagado no servidor."""
-    request.auth.delete()
-    return Response({'mensagem': 'Você saiu do painel.'})
+    """
+    Sair do painel: a sessão acaba no servidor e os cookies saem do
+    navegador. O aparelho continua confiável (a próxima entrada pede só a
+    senha); para desfazer, use a tela "Sessões e aparelhos".
+    """
+    resposta = Response({'mensagem': 'Você saiu do painel.'})
+    if isinstance(request.auth, SessaoAdmin):
+        request.auth.encerrada_em = timezone.now()
+        request.auth.save(update_fields=['encerrada_em'])
+        apagar_cookies_da_sessao(resposta)
+    else:
+        request.auth.delete()
+    return resposta
+
+
+@api_view(['GET'])
+@authentication_classes([TokenComValidade])
+@permission_classes([IsAdminUser])
+def admin_sessao(request):
+    """Quem está no painel (a tela de entrar usa para pular o login)."""
+    return Response({'username': request.user.get_username()})

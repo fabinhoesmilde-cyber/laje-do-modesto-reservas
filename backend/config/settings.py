@@ -74,6 +74,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Grava a chave nova do cookie do painel quando ela muda (a cada 24 h).
+    'config.sessao_admin.RenovarCookieDoPainel',
     
 ]
 
@@ -172,6 +174,11 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 CORS_ALLOW_ALL_ORIGINS = config(
     'CORS_ALLOW_ALL_ORIGINS', default=False, cast=bool
 )
+# O painel entra com cookie (sessao_admin.py): o navegador só manda o
+# cookie para a API se ela permitir credenciais para essas origens.
+# Nunca junto com "qualquer origem".
+CORS_ALLOW_CREDENTIALS = not CORS_ALLOW_ALL_ORIGINS
+
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in config(

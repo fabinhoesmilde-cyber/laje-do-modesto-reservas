@@ -4,6 +4,28 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Sessão do painel em cookies seguros e "Confiar neste dispositivo"
+
+* O login do administrador saiu do localStorage: agora fica em cookies
+  HttpOnly (o JavaScript não lê), SameSite=Strict e Secure em HTTPS, com
+  proteção CSRF (cabeçalho `X-CSRFToken`). No banco ficam só hashes.
+* **Confiar neste dispositivo por 30 dias** (na tela do código): nos 30
+  dias seguintes, contados do código e sem renovar, o aparelho entra só
+  com a senha e o painel continua aberto. Sem marcar, 12 horas como antes.
+* A chave da sessão muda a cada 24 horas de uso.
+* Nova tela **Sessões e aparelhos** (Configurações → Acesso ao painel):
+  encerrar uma sessão, deixar de confiar num aparelho ou sair de todos os
+  outros. Cada administrador vê só os próprios.
+* Trocar ou redefinir a senha e desativar um administrador encerram as
+  sessões e os aparelhos confiáveis dele.
+* A verificação em duas etapas continua ligada; o login dos clientes não
+  mudou.
+* Migrations: `users 0004_sessoes_do_painel` e
+  `historico 0005_sessao_admin_encerrada`. No servidor, só o
+  `atualizar.sh` (nada muda no Nginx nem no `.env`).
+
+---
+
 # Aplicativo (PWA)
 
 * O site pode ser instalado na tela inicial do iPhone e do Android, sem

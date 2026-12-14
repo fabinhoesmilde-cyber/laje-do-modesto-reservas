@@ -1104,7 +1104,11 @@ function abrirAcessoPainel() {
     if (!conteudo) return;
 
     const colunas = elx("div", "cfg-colunas cfg-colunas-lista", undefined, conteudo);
-    montarMinhaSenha(colunas);
+    const esquerda = elx("div", "cfg-acesso-direita", undefined, colunas);
+    montarMinhaSenha(esquerda);
+    const sessoes = elx("div", "cfg-acesso-direita", undefined, esquerda);
+    sessoes.id = "acessoSessoes";
+    carregarSessoesPainel();
 
     const direita = elx("div", "cfg-acesso-direita", undefined, colunas);
     direita.id = "acessoDireita";
@@ -1153,7 +1157,6 @@ function montarMinhaSenha(pai) {
                 avisar(mensagemDeErro(dados, "Não foi possível trocar a senha."), "erro");
                 return;
             }
-            if (dados.token) trocarTokenAdmin(dados.token);
             campos.forEach((c) => { c.value = ""; c.type = "password"; });
             caixa.checked = false;
             avisar(dados.mensagem || "Senha alterada.", "sucesso");
@@ -1161,6 +1164,86 @@ function montarMinhaSenha(pai) {
             avisar("Não foi possível conectar ao servidor.", "erro");
         }
     }));
+}
+
+// ---------- Sessões e aparelhos (cada um vê só os próprios) ----------
+const URL_SESSOES = () => `${API_URL}/painel/sessoes/`;
+
+async function carregarSessoesPainel() {
+    const caixa = document.getElementById("acessoSessoes");
+    if (!caixa) return;
+    try {
+        const { ok, dados } = await pedirConfig(URL_SESSOES());
+        if (!ok) throw new Error();
+        caixa.replaceChildren();
+        montarSessoesPainel(caixa, dados);
+    } catch {
+        caixa.replaceChildren();
+        listaVaziaCfg(elx("div", "cfg-lista", undefined, caixa), "fa-triangle-exclamation", "Não foi possível carregar as sessões.");
+    }
+}
+
+function montarSessoesPainel(pai, dados) {
+    const painel = painelCfg(pai, "Sessões e aparelhos", "fa-laptop");
+    elx("p", "cfg-ajuda", "Onde o painel está aberto com o seu usuário. Se não reconhecer algum, encerre e troque a senha.", painel);
+
+    const lista = elx("div", "cfg-lista", undefined, painel);
+    dados.sessoes.forEach((s) => {
+        const item = elx("div", "cfg-item", undefined, lista);
+        const info = elx("div", "cfg-item-info", undefined, item);
+        const linha = elx("div", "cfg-item-linha", undefined, info);
+        elx("strong", "", s.nome, linha);
+        if (s.atual) seloCfg("Este aparelho", "info", linha);
+        if (s.aparelho_confiavel) seloCfg("Confiável", "neutro", linha);
+        elx("span", "", `Último uso: ${dataHoraBr(s.ultimo_uso_em)}${s.ip ? ` · IP ${s.ip}` : ""}`, info);
+        elx("span", "", `Sai sozinho em: ${dataHoraBr(s.expira_em)}`, info);
+        if (s.atual) return;
+        const acoes = elx("div", "cfg-item-acoes", undefined, item);
+        const encerrar = botaoCfg("", "cfg-icone-btn", "fa-right-from-bracket", acoes);
+        encerrar.title = "Encerrar esta sessão";
+        encerrar.setAttribute("aria-label", `Encerrar a sessão em ${s.nome}`);
+        encerrar.addEventListener("click", () => acaoSessao(
+            `${URL_SESSOES()}${s.id}/encerrar/`, `Encerrar a sessão em ${s.nome}?`));
+    });
+
+    if (dados.aparelhos.length) {
+        elx("p", "cfg-lista-separador", "Aparelhos confiáveis (entram só com a senha até a data)", lista);
+        dados.aparelhos.forEach((a) => {
+            const item = elx("div", "cfg-item", undefined, lista);
+            const info = elx("div", "cfg-item-info", undefined, item);
+            const linha = elx("div", "cfg-item-linha", undefined, info);
+            elx("strong", "", a.nome, linha);
+            if (a.atual) seloCfg("Este aparelho", "info", linha);
+            elx("span", "", `Confiável até ${dataHoraBr(a.expira_em)}${a.ip ? ` · IP ${a.ip}` : ""}`, info);
+            const acoes = elx("div", "cfg-item-acoes", undefined, item);
+            const revogar = botaoCfg("", "cfg-icone-btn", "fa-shield-halved", acoes);
+            revogar.title = "Deixar de confiar";
+            revogar.setAttribute("aria-label", `Deixar de confiar em ${a.nome}`);
+            revogar.addEventListener("click", () => acaoSessao(
+                `${API_URL}/painel/aparelhos/${a.id}/revogar/`,
+                a.atual
+                    ? "Deixar de confiar neste aparelho? Você sai do painel agora e a próxima entrada pede o código."
+                    : `Deixar de confiar em ${a.nome}? Ele sai do painel e a próxima entrada pede o código.`));
+        });
+    }
+
+    if (dados.sessoes.length > 1 || dados.aparelhos.some((a) => !a.atual)) {
+        const { salvar } = rodapeCfg(painel, "Sair de todos os outros aparelhos", "fa-right-from-bracket");
+        salvar.addEventListener("click", () => acaoSessao(
+            `${URL_SESSOES()}encerrar-outras/`,
+            "Sair do painel em todos os outros aparelhos? Eles também deixam de ser confiáveis."));
+    }
+}
+
+async function acaoSessao(url, pergunta) {
+    if (!(await confirmar(pergunta, { ok: "Encerrar", perigo: true }))) return;
+    try {
+        const { ok, dados } = await postJson(url);
+        avisar(dados.mensagem || mensagemDeErro(dados, "Não foi possível encerrar."), ok ? "sucesso" : "erro");
+        carregarSessoesPainel();
+    } catch {
+        avisar("Não foi possível conectar ao servidor.", "erro");
+    }
 }
 
 async function carregarAcessoPainel() {

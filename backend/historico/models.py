@@ -56,6 +56,7 @@ class Registro(models.Model):
     ADMIN_CRIADO = "ADMIN_CRIADO"
     ADMIN_DESATIVADO = "ADMIN_DESATIVADO"
     ADMIN_REATIVADO = "ADMIN_REATIVADO"
+    SESSAO_ADMIN_ENCERRADA = "SESSAO_ADMIN_ENCERRADA"
 
     ACOES = [
         (RESERVA_CRIADA, "Reserva criada"),
@@ -80,6 +81,7 @@ class Registro(models.Model):
         (EXCLUIDO, "Cadastro excluído"),
         (LOGIN_ADMIN, "Entrada no painel"),
         (LOGIN_ADMIN_FALHOU, "Tentativa de entrada recusada"),
+        (SESSAO_ADMIN_ENCERRADA, "Sessão ou aparelho do painel encerrado"),
         (SENHA_ADMIN_REDEFINIDA, "Senha do administrador redefinida"),
         (SENHA_ADMIN_TROCADA, "Senha do administrador trocada no painel"),
         (ADMIN_CRIADO, "Administrador adicionado"),

@@ -31,6 +31,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
+from config.sessao_admin import encerrar_tudo
 from configuracao_laje.contato import com_assinatura
 from documentos.aceites import ip_do_pedido
 from historico.models import Registro
@@ -153,6 +154,7 @@ def admin_redefinir_senha(request):
 
     # Quem estava no painel com a senha antiga (inclusive um invasor) sai.
     Token.objects.filter(user=usuario).delete()
+    encerrar_tudo(usuario)
     CodigoAcessoAdmin.objects.filter(user=usuario, usado_em__isnull=True).delete()
 
     pedido.usado_em = timezone.now()

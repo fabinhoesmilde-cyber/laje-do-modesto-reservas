@@ -35,7 +35,7 @@ function mesAtual() {
 async function lerJson(resposta) {
     const dados = await resposta.json().catch(() => ({}));
     if (resposta.status === 401) {
-        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminUsername");
         window.location.href = "admin-login.html";
     }
     return dados;

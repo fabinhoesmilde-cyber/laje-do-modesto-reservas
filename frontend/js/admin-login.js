@@ -2,20 +2,27 @@
 // ENTRADA NO PAINEL (admin-login.html)
 //
 // 1. Usuário e senha  -> POST /admin-login/        (resposta: desafio)
-// 2. Código do e-mail -> POST /admin-login/codigo/ (resposta: token)
+// 2. Código do e-mail -> POST /admin-login/codigo/ (com "confiar" marcado,
+//    o aparelho entra só com a senha por 30 dias)
 // 3. Esqueci a senha  -> POST /admin-esqueci-senha/
 //
-// Se o servidor estiver com LOGIN_ADMIN_COM_CODIGO=False, a etapa 1 já
-// devolve o token. A senha fica só na memória desta página, para o
-// "Reenviar código", e é apagada ao entrar.
+// Entrou: o servidor grava a sessão em cookies seguros (js/admin-sessao.js);
+// a resposta traz só o nome. Em aparelho confiável (ou com
+// LOGIN_ADMIN_COM_CODIGO=False) a etapa 1 já entra. A senha fica só na
+// memória desta página, para o "Reenviar código", e é apagada ao entrar.
 // ======================================
 
 (() => {
-    // Já está logado: vai direto. Se o login tiver vencido, o painel
-    // devolve para cá.
-    if (localStorage.getItem("adminToken")) {
-        window.location.replace("admin.html");
-        return;
+    // Já está logado (sessão ainda vale): vai direto para o painel.
+    if (painelComSessao()) {
+        fetchPainel(`${API_URL}/admin-sessao/`)
+            .then((resposta) => resposta.ok ? resposta.json() : null)
+            .then((dados) => {
+                if (!dados) return;
+                localStorage.setItem("adminUsername", dados.username);
+                window.location.replace("admin.html");
+            })
+            .catch(() => { /* sem conexão: fica na tela de entrar */ });
     }
 
     const etapas = {
@@ -57,10 +64,13 @@
     }
 
     async function postar(rota, corpo) {
+        // credentials: o navegador guarda os cookies da sessão e manda o do
+        // aparelho confiável.
         const resposta = await fetch(`${API_URL}/${rota}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(corpo),
+            credentials: "include",
         });
         let dados = {};
         try { dados = await resposta.json(); } catch (erro) { /* sem corpo */ }
@@ -72,7 +82,6 @@
 
     function entrar(dados) {
         credenciais = null;
-        localStorage.setItem("adminToken", dados.token);
         localStorage.setItem("adminUsername", dados.username);
         window.location.replace("admin.html");
     }
@@ -83,7 +92,7 @@
             mensagem(idMsg, dados.erro || "Não foi possível entrar.");
             return;
         }
-        if (dados.token) {
+        if (dados.username) {
             entrar(dados);
             return;
         }
@@ -134,7 +143,11 @@
         if (botao.disabled) return;
         ocupado(botao, true, "Entrando...");
         try {
-            const { ok, dados } = await postar("admin-login/codigo/", { desafio, codigo });
+            const { ok, dados } = await postar("admin-login/codigo/", {
+                desafio,
+                codigo,
+                confiar: document.getElementById("confiarAparelho").checked,
+            });
             if (ok) {
                 entrar(dados);
                 return;

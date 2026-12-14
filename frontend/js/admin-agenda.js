@@ -1,6 +1,5 @@
-const adminToken = localStorage.getItem("adminToken");
-
-if (!adminToken) {
+// Login em cookies seguros (js/admin-sessao.js).
+if (!painelComSessao()) {
     window.location.href = "admin-login.html";
 }
 
@@ -32,13 +31,10 @@ async function carregarReservas() {
 
     try {
 
-        const resposta = await fetch(`${API_URL}/reservas/`, {
-            headers: { "Authorization": `Token ${adminToken || ""}` }
-        });
+        const resposta = await fetchPainel(`${API_URL}/reservas/`);
 
         // Login vencido (12 horas) ou encerrado
         if (resposta.status === 401) {
-            localStorage.removeItem("adminToken");
             localStorage.removeItem("adminUsername");
             alert("Sua sessão expirou. Entre novamente.");
             window.location.href = "admin-login.html";

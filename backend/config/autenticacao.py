@@ -16,7 +16,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
-from rest_framework.authentication import TokenAuthentication
+from rest_framework.authentication import TokenAuthentication, get_authorization_header
 from rest_framework.authtoken.models import Token
 from rest_framework.exceptions import AuthenticationFailed
 
@@ -54,7 +54,20 @@ def token_valido(usuario):
 
 
 class TokenComValidade(TokenAuthentication):
-    """TokenAuthentication do DRF, recusando tokens vencidos."""
+    """
+    TokenAuthentication do DRF, recusando tokens vencidos.
+
+    Sem o cabeçalho Authorization, aceita também o cookie de sessão do
+    painel do administrador (config/sessao_admin.py).
+    """
+
+    def authenticate(self, request):
+        if get_authorization_header(request):
+            return super().authenticate(request)
+
+        from config.sessao_admin import autenticar_pelo_cookie
+
+        return autenticar_pelo_cookie(request)
 
     def authenticate_credentials(self, key):
         usuario, token = super().authenticate_credentials(key)

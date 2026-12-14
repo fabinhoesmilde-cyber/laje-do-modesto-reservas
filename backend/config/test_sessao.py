@@ -11,6 +11,7 @@ from django.utils import timezone
 from rest_framework.authtoken.models import Token
 
 from clientes.models import Cliente
+from users.models import SessaoAdmin
 
 SENHA = "Senha-De-Teste-2026!"
 
@@ -50,7 +51,9 @@ class BaseSessao(TestCase):
             content_type="application/json",
         )
         self.assertEqual(resposta.status_code, 200, resposta.content)
-        return resposta.json()["token"]
+        # O painel entra com cookie HttpOnly; a resposta não traz o token.
+        self.assertNotIn("token", resposta.json())
+        return resposta.cookies["laje_painel"].value
 
     def entrar_cliente(self):
         resposta = self.client.post(
@@ -70,38 +73,58 @@ class BaseSessao(TestCase):
 
 
 class TesteValidadeDoAdmin(BaseSessao):
-    def test_token_novo_funciona(self):
+    """Sessão do painel em cookie (config/sessao_admin.py)."""
+
+    def com_cookie(self, chave):
+        self.client.cookies["laje_painel"] = chave
+        return self.client.get("/api/reservas/")
+
+    def test_sessao_nova_funciona(self):
         chave = self.entrar_admin()
 
-        self.assertEqual(self.get("/api/reservas/", chave).status_code, 200)
+        self.assertEqual(self.com_cookie(chave).status_code, 200)
 
-    def test_token_vence_depois_de_12_horas(self):
+    def test_sessao_vale_12_horas_sem_aparelho_confiavel(self):
+        self.entrar_admin()
+        sessao = SessaoAdmin.objects.get(user=self.admin)
+        self.assertAlmostEqual(
+            (sessao.expira_em - sessao.criada_em).total_seconds(), 12 * 3600, delta=5
+        )
+
+    def test_sessao_vencida_pede_login(self):
         chave = self.entrar_admin()
-        self.envelhecer(chave, hours=12, minutes=1)
+        SessaoAdmin.objects.update(expira_em=timezone.now() - timedelta(minutes=1))
 
-        resposta = self.get("/api/reservas/", chave)
+        self.assertEqual(self.com_cookie(chave).status_code, 401)
 
-        self.assertEqual(resposta.status_code, 401)
-        self.assertIn("expirou", resposta.json()["detail"])
-        self.assertFalse(Token.objects.filter(key=chave).exists())
-
-    def test_cada_login_gera_um_token_novo(self):
+    def test_cada_login_cria_uma_sessao_propria(self):
         primeiro = self.entrar_admin()
         segundo = self.entrar_admin()
 
+        # Cada aparelho tem a sua sessão; as duas aparecem na lista.
         self.assertNotEqual(primeiro, segundo)
-        self.assertEqual(self.get("/api/reservas/", primeiro).status_code, 401)
-        self.assertEqual(self.get("/api/reservas/", segundo).status_code, 200)
+        self.assertEqual(self.com_cookie(primeiro).status_code, 200)
+        self.assertEqual(self.com_cookie(segundo).status_code, 200)
+        self.assertEqual(SessaoAdmin.objects.filter(user=self.admin).count(), 2)
 
-    def test_sair_invalida_o_token_no_servidor(self):
+    def test_sair_encerra_a_sessao_no_servidor(self):
         chave = self.entrar_admin()
+        csrf = self.client.cookies["laje_painel_csrf"].value
 
-        resposta = self.client.post(
-            "/api/admin-logout/", HTTP_AUTHORIZATION=f"Token {chave}"
-        )
+        resposta = self.client.post("/api/admin-logout/", HTTP_X_CSRFTOKEN=csrf)
 
         self.assertEqual(resposta.status_code, 200)
-        self.assertEqual(self.get("/api/reservas/", chave).status_code, 401)
+        self.assertEqual(self.com_cookie(chave).status_code, 401)
+
+    def test_token_antigo_pelo_cabecalho_ainda_vence_em_12_horas(self):
+        token = Token.objects.create(user=self.admin)
+        self.envelhecer(token.key, hours=12, minutes=1)
+
+        resposta = self.get("/api/reservas/", token.key)
+
+        self.assertEqual(resposta.status_code, 401)
+        self.assertIn("expirou", resposta.json()["detail"])
+        self.assertFalse(Token.objects.filter(key=token.key).exists())
 
 
 class TesteValidadeDoCliente(BaseSessao):

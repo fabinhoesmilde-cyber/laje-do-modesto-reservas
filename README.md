@@ -26,7 +26,9 @@ reserva se confirma sozinha; o dono administra tudo por um painel.
 - **653 testes automatizados** cobrindo regras de negócio, pagamentos,
   permissões e cancelamentos.
 - **Segurança:** login do painel com **código enviado por e-mail** (dois
-  fatores), limite de tentativas nas rotas públicas, login com validade,
+  fatores), sessão em **cookies HttpOnly/SameSite com proteção CSRF**,
+  "confiar neste dispositivo" por 30 dias, tela para encerrar sessões,
+  limite de tentativas nas rotas públicas, login com validade,
   permissão checada por objeto (um cliente não vê a reserva de outro),
   textos do usuário sempre exibidos como texto (sem XSS) e cabeçalhos de
   proteção (HSTS, X-Frame-Options, nosniff).

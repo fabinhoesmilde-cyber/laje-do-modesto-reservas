@@ -18,7 +18,13 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 
-from .auth_views import admin_login, admin_login_codigo, admin_logout
+from .auth_views import admin_login, admin_login_codigo, admin_logout, admin_sessao
+from .sessoes_views import (
+    encerrar_outras_sessoes,
+    encerrar_sessao,
+    revogar_aparelho_do_painel,
+    sessoes_do_painel,
+)
 from .senha_admin import admin_esqueci_senha, admin_redefinir_senha
 from .acesso_admin import (
     acesso_ao_painel,
@@ -35,10 +41,15 @@ urlpatterns = [
     path('api/admin-esqueci-senha/', admin_esqueci_senha, name='admin_esqueci_senha'),
     path('api/admin-redefinir-senha/', admin_redefinir_senha, name='admin_redefinir_senha'),
     path('api/admin-logout/', admin_logout, name='admin_logout'),
+    path('api/admin-sessao/', admin_sessao, name='admin_sessao'),
 
     # Acesso ao painel: a própria senha e os administradores
     path('api/painel/acesso/', acesso_ao_painel, name='painel_acesso'),
     path('api/painel/minha-senha/', trocar_minha_senha, name='painel_minha_senha'),
+    path('api/painel/sessoes/', sessoes_do_painel, name='painel_sessoes'),
+    path('api/painel/sessoes/encerrar-outras/', encerrar_outras_sessoes, name='painel_encerrar_outras'),
+    path('api/painel/sessoes/<int:sessao_id>/encerrar/', encerrar_sessao, name='painel_encerrar_sessao'),
+    path('api/painel/aparelhos/<int:aparelho_id>/revogar/', revogar_aparelho_do_painel, name='painel_revogar_aparelho'),
     path('api/painel/administradores/', adicionar_administrador, name='painel_adicionar_admin'),
     path('api/painel/administradores/<int:admin_id>/convite/', reenviar_convite, name='painel_reenviar_convite'),
     path('api/painel/administradores/<int:admin_id>/desativar/', desativar_administrador, name='painel_desativar_admin'),

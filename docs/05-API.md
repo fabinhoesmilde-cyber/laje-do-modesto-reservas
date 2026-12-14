@@ -297,14 +297,37 @@ do administrador e responde:
 
 ```
 POST /admin-login/codigo/
-{"desafio": "...", "codigo": "123456"}
+{"desafio": "...", "codigo": "123456", "confiar": true}
 ```
 
-Retorna o token e o nome do administrador. O código vale 10 minutos e
-aceita 5 tentativas; um novo login invalida o código anterior.
+Retorna só o nome do administrador (`username`). A sessão vai em cookies
+(nunca na resposta):
 
-Com `LOGIN_ADMIN_COM_CODIGO=False` o `/admin-login/` devolve o token
-direto, sem código.
+* `laje_painel`: a sessão. HttpOnly, SameSite=Strict, Secure com
+  `USAR_HTTPS=True`, caminho `/api/`. No banco fica só o hash.
+* `laje_painel_csrf`: o painel lê e devolve no cabeçalho `X-CSRFToken` em
+  todo POST/PUT/PATCH/DELETE; sem ele a resposta é `403`.
+* `laje_aparelho` (com `"confiar": true`): aparelho confiável por 30 dias
+  fixos, contados do código. Com ele, a senha certa no `/admin-login/` já
+  entra, sem código.
+
+Sem aparelho confiável a sessão vale 12 horas
+(`TOKEN_VALIDADE_ADMIN_HORAS`); com ele, até o fim dos 30 dias. A chave da
+sessão muda a cada 24 horas de uso. O código vale 10 minutos e aceita 5
+tentativas; um novo login invalida o código anterior.
+
+Com `LOGIN_ADMIN_COM_CODIGO=False` o `/admin-login/` já entra, sem código.
+
+```
+GET  /admin-sessao/                          quem está logado (ou 401)
+GET  /painel/sessoes/                        sessões e aparelhos do próprio admin
+POST /painel/sessoes/<id>/encerrar/
+POST /painel/sessoes/encerrar-outras/        encerra as outras e desfaz a confiança nos outros aparelhos
+POST /painel/aparelhos/<id>/revogar/         deixa de confiar (e encerra as sessões dele)
+```
+
+O cabeçalho `Authorization: Token <token>` continua aceito nas rotas do
+painel (para a API), mas o login do painel não entrega mais token.
 
 ```
 POST /admin-esqueci-senha/
@@ -326,15 +349,16 @@ registra no histórico. Link de cliente não serve aqui, e vice-versa.
 Logins, falhas e troca de senha ficam no Histórico (com IP, nunca a
 senha).
 
-Cada login gera um token novo (o anterior deixa de valer). O token do
-administrador vale 12 horas; o do cliente, 7 dias. Token vencido
-responde `401` com "Sua sessão expirou".
+O token do cliente vale 7 dias; token vencido responde `401` com "Sua
+sessão expirou". Trocar ou redefinir a senha e desativar o administrador
+encerram as sessões e os aparelhos confiáveis dele.
 
 ```
 POST /admin-logout/
 ```
 
-Apaga o token no servidor.
+Encerra a sessão no servidor e apaga os cookies `laje_painel` e
+`laje_painel_csrf`. O aparelho continua confiável.
 
 ---
 

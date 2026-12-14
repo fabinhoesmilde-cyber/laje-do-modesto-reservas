@@ -14,7 +14,7 @@ from rest_framework.authtoken.models import Token
 
 from clientes.models import Cliente
 from historico.models import Registro
-from users.models import CodigoAcessoAdmin, ReinicioSenha
+from users.models import CodigoAcessoAdmin, ReinicioSenha, SessaoAdmin
 
 from .auth_views import CODIGO_TENTATIVAS, FALHAS_MAXIMAS, email_mascarado
 
@@ -122,7 +122,10 @@ class TesteCodigoPorEmail(BaseLogin):
 
         resposta = self.codigo(dados["desafio"], codigo)
         self.assertEqual(resposta.status_code, 200, resposta.content)
-        self.assertTrue(Token.objects.filter(key=resposta.json()["token"], user=self.admin).exists())
+        # Entrou: sessão em cookie HttpOnly, sem token na resposta.
+        self.assertNotIn("token", resposta.json())
+        self.assertTrue(resposta.cookies["laje_painel"]["httponly"])
+        self.assertTrue(SessaoAdmin.objects.filter(user=self.admin).exists())
         self.assertTrue(Registro.objects.filter(acao=Registro.LOGIN_ADMIN, usuario=self.admin).exists())
 
         # Código usado não serve de novo.
@@ -169,7 +172,7 @@ class TesteCodigoPorEmail(BaseLogin):
     def test_sem_codigo_quando_desligado(self):
         resposta = self.senha()
         self.assertEqual(resposta.status_code, 200)
-        self.assertIn("token", resposta.json())
+        self.assertIn("laje_painel", resposta.cookies)
 
     def test_email_mascarado(self):
         self.assertEqual(email_mascarado("fabio@gmail.com"), "f****@gmail.com")
