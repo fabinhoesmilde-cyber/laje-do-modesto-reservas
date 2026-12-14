@@ -24,6 +24,20 @@ O login tem duas etapas:
    código vale 10 minutos. Se não chegar, confira o spam ou clique em
    **Reenviar código**.
 
+**Confiar neste dispositivo:** na tela do código, marque **Confiar neste
+dispositivo por 30 dias** no seu celular ou computador. Nos 30 dias
+seguintes (contados do código, sem renovar), esse aparelho entra só com a
+senha e o painel continua aberto, sem pedir login. Depois dos 30 dias, a
+entrada pede o código uma vez e você pode marcar de novo. **Não marque em
+computador de outra pessoa.** Sem marcar, o painel fica aberto por até 12
+horas, como antes.
+
+**Sessões e aparelhos:** em **Configurações → Acesso ao painel** aparecem
+os lugares onde o painel está aberto com o seu usuário e os aparelhos
+confiáveis. Dá para encerrar uma sessão, deixar de confiar num aparelho
+ou **Sair de todos os outros aparelhos** (por exemplo, se perder o
+celular). Trocar a senha também desconecta os outros aparelhos.
+
 Errar a senha 5 vezes seguidas bloqueia o login por 15 minutos.
 
 **Esqueci a senha:** na tela de login, clique em **Esqueci a senha** e
@@ -220,7 +234,7 @@ aparecem no site.
 
 # Logout
 
-Ao finalizar o uso do sistema, o administrador deverá utilizar a opção **Sair**, encerrando a sessão com segurança.
+Ao finalizar o uso do sistema, o administrador deverá utilizar a opção **Sair**, encerrando a sessão com segurança. Num aparelho confiável, **Sair** fecha o painel, mas a próxima entrada continua pedindo só a senha até o fim dos 30 dias; para desfazer, use **Deixar de confiar** em **Sessões e aparelhos**.
 
 ---
 

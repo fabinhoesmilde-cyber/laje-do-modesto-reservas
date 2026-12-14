@@ -36,13 +36,14 @@ from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 
 from config.autenticacao import TokenComValidade, novo_token
+from config.sessao_admin import encerrar_tudo, trocar_chave
 from config.permissions import IsAdminUser
 from configuracao_laje.contato import com_assinatura
 from documentos.aceites import ip_do_pedido
 from historico.models import Registro
 from historico.registro import registrar
 from users.cadastro import erro
-from users.models import CodigoAcessoAdmin, ReinicioSenha
+from users.models import CodigoAcessoAdmin, ReinicioSenha, SessaoAdmin
 from users.servicos import gerar_hash
 
 logger = logging.getLogger(__name__)
@@ -177,8 +178,13 @@ def trocar_minha_senha(request):
         usuario.set_password(nova_senha)
         usuario.save(update_fields=["password"])
 
-        # Os outros aparelhos saem; este continua com um token novo
-        token = novo_token(usuario)
+        # Os outros aparelhos saem; este continua (com chave nova).
+        sessao_atual = request.auth if isinstance(request.auth, SessaoAdmin) else None
+        encerrar_tudo(usuario, exceto_sessao=sessao_atual)
+        if sessao_atual is None:
+            token = novo_token(usuario)  # apaga o token anterior
+        else:
+            Token.objects.filter(user=usuario).delete()
         CodigoAcessoAdmin.objects.filter(user=usuario, usado_em__isnull=True).delete()
         ReinicioSenha.objects.filter(user=usuario, usado_em__isnull=True).delete()
 
@@ -190,10 +196,13 @@ def trocar_minha_senha(request):
             dados={"ip": ip_do_pedido(request)},
         )
 
-    return Response({
-        "mensagem": "Senha alterada. Os outros aparelhos foram desconectados.",
-        "token": token.key,
-    })
+    resposta = Response({"mensagem": "Senha alterada. Os outros aparelhos foram desconectados."})
+    if sessao_atual is not None:
+        trocar_chave(sessao_atual, resposta)
+    else:
+        # Entrada pelo cabeçalho Authorization (API): devolve o token novo.
+        resposta.data["token"] = token.key
+    return resposta
 
 
 # ---------------------------------------------------------------------------
@@ -366,6 +375,7 @@ def _mudar_situacao(request, admin_id, ativo):
         if not ativo:
             # Sai do painel na hora e nenhum código ou link pendente vale
             Token.objects.filter(user=alvo).delete()
+            encerrar_tudo(alvo)
             CodigoAcessoAdmin.objects.filter(user=alvo, usado_em__isnull=True).delete()
             ReinicioSenha.objects.filter(user=alvo, usado_em__isnull=True).delete()
 

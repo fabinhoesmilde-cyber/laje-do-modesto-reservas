@@ -36,9 +36,7 @@ async function carregarHistorico(reservaId, box) {
 
     let itens;
     try {
-        const resposta = await fetch(`${API_URL}/reservas/${reservaId}/historico/`, {
-            headers: { Authorization: `Token ${localStorage.getItem('adminToken')}` }
-        });
+        const resposta = await fetchPainel(`${API_URL}/reservas/${reservaId}/historico/`);
         if (resposta.status === 401 && typeof sairPorSessaoVencida === 'function') {
             sairPorSessaoVencida();
             return;

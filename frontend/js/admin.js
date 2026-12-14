@@ -20,28 +20,17 @@ function linhasDaAlteracao(a) {
 window.linhasDaAlteracao = linhasDaAlteracao;
 
 
-let adminToken = localStorage.getItem("adminToken");
-
-// Depois de trocar a senha o servidor devolve um token novo para este
-// aparelho continuar no painel.
-function trocarTokenAdmin(token) {
-    adminToken = token;
-    localStorage.setItem("adminToken", token);
-}
-window.trocarTokenAdmin = trocarTokenAdmin;
+// O login fica em cookies seguros (js/admin-sessao.js), não no localStorage.
 const adminUsername = localStorage.getItem("adminUsername");
 
 function sairPorSessaoVencida() {
-    localStorage.removeItem("adminToken");
     localStorage.removeItem("adminUsername");
     alert("Sua sessão expirou. Entre novamente.");
     window.location.href = "admin-login.html";
 }
 
 async function fetchAdmin(url, options = {}) {
-    const headers = new Headers(options.headers || {});
-    headers.set("Authorization", `Token ${adminToken || ""}`);
-    const resposta = await window.fetch(url, { ...options, headers });
+    const resposta = await fetchPainel(url, options);
 
     // Login vencido (12 horas) ou encerrado: volta para a tela de entrar.
     if (resposta.status === 401) {
@@ -54,7 +43,7 @@ async function fetchAdmin(url, options = {}) {
     return resposta;
 }
 
-if (!adminToken) {
+if (!painelComSessao()) {
     window.location.href = "admin-login.html";
 }
 
@@ -77,10 +66,7 @@ async function carregarReservas() {
     try {
 
     const resposta = await fetchAdmin(`${API_URL}/reservas/`, {
-        method: "GET",
-        headers: {
-            "Authorization": `Token ${adminToken}`
-        }
+        method: "GET"
     });
 
         if (!resposta.ok) {
@@ -396,7 +382,7 @@ async function executarAcaoReserva(codigo, rota, acao) {
         });
         const dados = await resposta.json().catch(() => ({}));
         if (resposta.status === 401) {
-            localStorage.removeItem("adminToken");
+            localStorage.removeItem("adminUsername");
             window.location.href = "admin-login.html";
             return;
         }
@@ -453,17 +439,13 @@ document.addEventListener("keydown", function (event) {
 
 async function logoutAdmin() {
 
-    // Invalida o token no servidor; mesmo se falhar, sai deste navegador.
+    // Encerra a sessão no servidor (os cookies saem do navegador).
     try {
-        await window.fetch(`${API_URL}/admin-logout/`, {
-            method: "POST",
-            headers: { "Authorization": `Token ${adminToken || ""}` }
-        });
+        await fetchPainel(`${API_URL}/admin-logout/`, { method: "POST" });
     } catch (erro) {
-        // sem conexão: o token vence sozinho em até 12 horas
+        // sem conexão: a sessão vence sozinha no prazo dela
     }
 
-    localStorage.removeItem("adminToken");
     localStorage.removeItem("adminUsername");
 
     window.location.href = "admin-login.html";
@@ -627,10 +609,7 @@ async function abrirModalClientes() {
     try {
 
     const resposta = await fetchAdmin(`${API_URL}/clientes/`, {
-        method: "GET",
-        headers: {
-            "Authorization": `Token ${adminToken}`
-        }
+        method: "GET"
     });
 
         if (!resposta.ok) {
@@ -702,10 +681,7 @@ async function buscarClientes() {
     try {
 
         const resposta = await fetchAdmin(`${API_URL}/clientes/`, {
-            method: "GET",
-            headers: {
-                "Authorization": `Token ${adminToken}`
-            }
+            method: "GET"
         });
 
         if (!resposta.ok) {

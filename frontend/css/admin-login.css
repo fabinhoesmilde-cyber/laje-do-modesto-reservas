@@ -234,3 +234,30 @@ body.adm-login-pagina {
 .adm-voltar-site:hover {
     color: #111827;
 }
+
+/* "Confiar neste dispositivo por 30 dias" (etapa do código) */
+.adm-confiar {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 14px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.adm-confiar input {
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    flex: none;
+}
+
+.adm-confiar small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: #6b7280;
+}

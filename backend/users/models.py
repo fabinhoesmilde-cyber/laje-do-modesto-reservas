@@ -63,3 +63,70 @@ class CodigoAcessoAdmin(models.Model):
 
     def __str__(self):
         return f"{self.user} ({self.criado_em:%d/%m/%Y %H:%M})"
+
+
+class AparelhoConfiavel(models.Model):
+    """
+    "Confiar neste dispositivo": depois do código por e-mail, o aparelho
+    recebe um cookie (HttpOnly) e, até expira_em (30 dias contados do
+    código, sem renovar), entra no painel só com a senha. Só o hash da
+    chave fica no banco.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="aparelhos_confiaveis",
+    )
+    chave_hash = models.CharField(max_length=64, unique=True)
+    nome = models.CharField(max_length=120, blank=True)
+    ip = models.GenericIPAddressField(null=True, blank=True)
+
+    criado_em = models.DateTimeField(auto_now_add=True)
+    expira_em = models.DateTimeField()
+    ultimo_uso_em = models.DateTimeField(null=True, blank=True)
+    revogado_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-criado_em"]
+
+    def __str__(self):
+        return f"{self.user} - {self.nome or 'aparelho'}"
+
+
+class SessaoAdmin(models.Model):
+    """
+    Sessão do painel guardada em cookie HttpOnly (o JavaScript não lê).
+    A chave muda a cada 24 horas de uso; a anterior ainda vale por 2
+    minutos para pedidos que já estavam a caminho. Só hashes no banco.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="sessoes_do_painel",
+    )
+    aparelho = models.ForeignKey(
+        AparelhoConfiavel,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="sessoes",
+    )
+    chave_hash = models.CharField(max_length=64, unique=True)
+    chave_anterior_hash = models.CharField(max_length=64, blank=True, db_index=True)
+    csrf_hash = models.CharField(max_length=64)
+    nome = models.CharField(max_length=120, blank=True)
+    ip = models.GenericIPAddressField(null=True, blank=True)
+
+    criada_em = models.DateTimeField(auto_now_add=True)
+    rotacionada_em = models.DateTimeField()
+    ultimo_uso_em = models.DateTimeField()
+    expira_em = models.DateTimeField()
+    encerrada_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-criada_em"]
+
+    def __str__(self):
+        return f"{self.user} - {self.nome or 'sessão'}"
