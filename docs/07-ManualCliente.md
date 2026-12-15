@@ -36,6 +36,8 @@ O site pode virar um aplicativo na tela inicial, sem baixar nada da loja:
 
 O passo a passo fica em **Instalar o aplicativo**, no rodapé do site.
 
+Se o ícone do aplicativo continuar o antigo depois de uma mudança, remova o aplicativo e instale de novo. As suas reservas ficam na sua conta: é só entrar outra vez.
+
 ---
 
 # Realizando uma Reserva

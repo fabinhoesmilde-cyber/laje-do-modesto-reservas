@@ -263,6 +263,12 @@ Abra **lajedomodesto.com.br/painel** no celular e instale:
 O ícone se chama **Laje Painel** e abre direto no painel. O aplicativo não
 guarda no celular nenhum dado do painel: tudo vem do servidor na hora.
 
+**O ícone mudou e o celular mostra o antigo?** No iPhone, segure o ícone,
+toque em **Remover App** e instale de novo pelos passos acima. No Android o
+ícone costuma trocar sozinho em alguns dias; para trocar na hora, desinstale
+e instale de novo. Nada se perde: só é preciso entrar outra vez e, se usava,
+ligar de novo as notificações no celular.
+
 ---
 
 # Central de notificações
