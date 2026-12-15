@@ -20,7 +20,7 @@ const SECOES_CONFIG = [
     },
     {
         chave: "valores", titulo: "Valores da Reserva", icone: "fa-money-bill-wave",
-        descricao: "Festa, hora extra e taxa de serviço", abrir: () => abrirValoresReserva()
+        descricao: "Festa, hora extra, taxa de serviço e materiais", abrir: () => abrirValoresReserva()
     },
     {
         chave: "horarios", titulo: "Horários", icone: "fa-clock",
@@ -229,7 +229,7 @@ async function carregarResumosConfig(resumos) {
         const c = config.dados;
         const contatos = [c.telefone, c.email_contato].filter(Boolean);
         escrever("informacoes", contatos.length ? contatos.join(" · ") : "Contato ainda não preenchido");
-        escrever("valores", `${reaisx(c.valor_base)} · hora extra ${reaisx(c.valor_hora_extra)} · taxa ${reaisx(c.taxa_servico)}`);
+        escrever("valores", `${reaisx(c.valor_base)} · hora extra ${reaisx(c.valor_hora_extra)} · taxa ${reaisx(c.taxa_servico)} · materiais ${reaisx(c.valor_materiais)}`);
         escrever("horarios", `Início das ${hora5(c.hora_inicio_minima, "08:00")} às ${hora5(c.hora_inicio_maxima, "21:00")}`);
     } else {
         ["informacoes", "valores", "horarios"].forEach((k) => escrever(k, "Não foi possível carregar"));
@@ -369,6 +369,15 @@ function abrirValoresReserva() {
         ajuda: "Cobrada à parte e mostrada ao cliente antes de pagar. O cupom não desconta a taxa. Use 0 para não cobrar."
     });
 
+    campoCfg(grade, {
+        rotulo: "Materiais de limpeza e higiene", id: "configMateriais", tipo: "number",
+        min: "0", step: "0.01", inputmode: "decimal", placeholder: "0,00",
+        ajuda: "Já está dentro do valor da festa: não é somado. Na regra de cancelamento v2, essa parte volta sempre inteira ao cliente. Use o custo real dos materiais."
+    });
+
+    const regra = elx("p", "cfg-ajuda", "", painel);
+    regra.id = "configRegraCancelamento";
+
     const { salvar } = rodapeCfg(painel, "Salvar valores");
     salvar.addEventListener("click", () => salvarValoresReserva(salvar));
 
@@ -403,6 +412,17 @@ async function carregarValoresReserva() {
         if (extra) extra.value = Number(dados.valor_hora_extra).toFixed(2);
         const taxa = document.getElementById("configTaxaServico");
         if (taxa) taxa.value = Number(dados.taxa_servico || 0).toFixed(2);
+        const materiais = document.getElementById("configMateriais");
+        if (materiais) materiais.value = Number(dados.valor_materiais || 0).toFixed(2);
+        const regra = document.getElementById("configRegraCancelamento");
+        if (regra) {
+            regra.textContent = dados.politica_cancelamento === "v2"
+                ? "Regra de cancelamento das novas reservas: v2, com multa de " +
+                  (dados.faixas_cancelamento || []).map((f) => `${f.percentual}%`).join(", ") +
+                  " conforme os dias que faltam. Definida no Regulamento vigente."
+                : "Regra de cancelamento das novas reservas: v1 (grátis até 7 dias antes; depois, taxa de serviço + 20%). " +
+                  "A v2 começa quando você publicar um Regulamento com essa regra, em Documentos e termos.";
+        }
     } catch {
         avisar("Não foi possível carregar os valores atuais.", "erro");
     }
@@ -413,11 +433,13 @@ async function salvarValoresReserva(botao) {
     const valorHoraExtra = parseFloat(document.getElementById("configValorHoraExtra").value);
     const taxaServico = parseFloat(document.getElementById("configTaxaServico").value);
 
-    if (isNaN(valorBase) || isNaN(valorHoraExtra) || isNaN(taxaServico)) {
+    const materiais = parseFloat(document.getElementById("configMateriais").value);
+
+    if (isNaN(valorBase) || isNaN(valorHoraExtra) || isNaN(taxaServico) || isNaN(materiais)) {
         avisar("Preencha todos os valores corretamente.", "erro");
         return;
     }
-    if (valorBase < 0 || valorHoraExtra < 0 || taxaServico < 0) {
+    if (valorBase < 0 || valorHoraExtra < 0 || taxaServico < 0 || materiais < 0) {
         avisar("Os valores não podem ser negativos.", "erro");
         return;
     }
@@ -427,7 +449,7 @@ async function salvarValoresReserva(botao) {
             const { ok, dados } = await pedirConfig(URL_CONFIG(), {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ valor_base: valorBase, valor_hora_extra: valorHoraExtra, taxa_servico: taxaServico })
+                body: JSON.stringify({ valor_base: valorBase, valor_hora_extra: valorHoraExtra, taxa_servico: taxaServico, valor_materiais: materiais })
             });
             if (!ok) {
                 avisar(mensagemDeErro(dados, "Não foi possível salvar os valores."), "erro");

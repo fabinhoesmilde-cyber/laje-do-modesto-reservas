@@ -755,3 +755,9 @@ select {
   font-size: 13px;
   line-height: 1.5;
 }
+
+.caixa-acao .detalhe-cancelamento {
+  margin-top: 12px;
+  font-size: 14px;
+  color: #555;
+}

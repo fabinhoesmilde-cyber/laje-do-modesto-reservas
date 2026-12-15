@@ -18,12 +18,22 @@ class ConfiguracaoReserva(models.Model):
     # Taxa de serviço: valor fixo somado a cada reserva, mostrado em linha
     # própria desde o resumo do preço (CDC, arts. 6º, III, e 31). O cupom
     # não desconta a taxa. Ela volta inteira no arrependimento (art. 49) e
-    # no cancelamento dentro do prazo grátis; fora dele fica retida.
+    # no cancelamento dentro do prazo grátis; com multa, fica retida.
     taxa_servico = models.DecimalField(
         "taxa de serviço",
         max_digits=10,
         decimal_places=2,
         default=20.00
+    )
+
+    # Parte do valor da festa que cobre os materiais de limpeza e higiene
+    # (papel higiênico, detergente etc.). Já está dentro de valor_base: não
+    # é somada. Na política de cancelamento v2 volta sempre ao cliente.
+    valor_materiais = models.DecimalField(
+        "materiais de limpeza e higiene",
+        max_digits=10,
+        decimal_places=2,
+        default=60.00
     )
 
     # Horários da festa (configurados no painel, em "Horários").

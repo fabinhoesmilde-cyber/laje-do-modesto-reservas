@@ -197,6 +197,21 @@ function abrirEditorDocumento(info, doc, vigente) {
     elx("small", "", "Quem já reservou aceita a versão nova se pedir uma alteração da reserva. " +
         "Deixe desmarcado para correções que não mudam direitos nem obrigações (erros de digitação, contato etc.).", exigeTexto);
 
+    // Só o Regulamento define a regra de cancelamento das reservas novas.
+    let regra = null;
+    if (info.tipo === "regulamento") {
+        elx("label", "", "Regra de cancelamento descrita neste texto", form).htmlFor = "docRegra";
+        regra = elx("select", "", undefined, form);
+        regra.id = "docRegra";
+        [
+            ["v1", "v1: grátis até 7 dias antes; depois, taxa de serviço + 20%"],
+            ["v2", "v2: multa de 20%, 30%, 40% ou 50%, conforme os dias que faltam"]
+        ].forEach(([valor, nome]) => { elx("option", "", nome, regra).value = valor; });
+        regra.value = doc.politica_cancelamento || "v1";
+        elx("small", "painel-dica", "Ao publicar, as novas reservas do site passam a seguir esta regra. " +
+            "Ela precisa ser a mesma que está escrita no texto. Reservas já feitas continuam com a regra da época.", form);
+    }
+
     elx("label", "", "Texto", form).htmlFor = "docConteudo";
     const ajuda = elx("details", "doc-ajuda", undefined, form);
     elx("summary", "", "Como formatar o texto", ajuda);
@@ -237,7 +252,8 @@ function abrirEditorDocumento(info, doc, vigente) {
             titulo: titulo.value.trim(),
             resumo_alteracoes: resumo.value.trim(),
             exige_novo_aceite: exige.checked,
-            conteudo: texto.value
+            conteudo: texto.value,
+            ...(regra ? { politica_cancelamento: regra.value } : {})
         };
     }
 
@@ -256,6 +272,7 @@ function abrirEditorDocumento(info, doc, vigente) {
     }
     [titulo, resumo, texto].forEach((c) => c.addEventListener("input", marcarSituacao));
     exige.addEventListener("change", marcarSituacao);
+    if (regra) regra.addEventListener("change", marcarSituacao);
     marcarSituacao();
 
     async function gravar() {
@@ -305,6 +322,14 @@ function abrirEditorDocumento(info, doc, vigente) {
         ];
         if (info.tipo !== "cookies") {
             partes.push("As novas reservas passam a pedir o aceite desta versão.");
+        }
+        if (regra) {
+            const antes = vigente ? vigente.politica_cancelamento : "v1";
+            partes.push(
+                regra.value === antes
+                    ? `A regra de cancelamento das novas reservas continua a ${regra.value}.`
+                    : `ATENÇÃO: a regra de cancelamento das novas reservas muda agora de ${antes} para ${regra.value}. Confira se o texto descreve a regra ${regra.value}.`
+            );
         }
         if (exige.checked && vigente) {
             partes.push("Como a mudança está marcada como relevante, quem já reservou terá de aceitar esta versão ao pedir uma alteração.");

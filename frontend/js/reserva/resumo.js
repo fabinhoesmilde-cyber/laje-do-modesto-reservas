@@ -36,6 +36,15 @@ function atualizarResumo() {
     document.getElementById("summary-reserva").textContent =
         reaisDoResumo(resumo.valorReserva);
 
+    // Regra v2: quanto do valor da reserva é data e quanto é material.
+    const divisao = document.getElementById("summary-divisao");
+    if (divisao) {
+        divisao.hidden = !(resumo.valorMateriais > 0);
+        divisao.textContent =
+            `Data ${reaisDoResumo(resumo.valorReserva - resumo.valorMateriais)} + ` +
+            `materiais de limpeza e higiene ${reaisDoResumo(resumo.valorMateriais)}`;
+    }
+
     document.getElementById("summary-horas").textContent =
         reaisDoResumo(resumo.valorHorasExtras);
 

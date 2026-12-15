@@ -210,6 +210,16 @@ setConfiguracoes(configuracoes) {
             0
         ),
 
+        // Materiais de limpeza e higiene: já dentro do valor da festa.
+        valorMateriais: Number(
+            configuracoes.valor_materiais ??
+            0
+        ),
+
+        // Tabela de multas da regra v2 (a mesma que o servidor aplica).
+        faixasCancelamento:
+            configuracoes.faixas_cancelamento ?? [],
+
         horarioLimite:
             configuracoes.horario_limite ?? 29
 

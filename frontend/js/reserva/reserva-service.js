@@ -109,8 +109,21 @@ class ReservaService {
 
         const total = Math.max(0, subtotal - desconto) + taxaServico;
 
+        // Parte dos materiais (só na regra v2). O cupom é dividido na mesma
+        // proporção entre a data e os materiais, como no servidor.
+        const regraNova =
+            typeof politicaCancelamento !== "undefined" && politicaCancelamento.regraNova();
+        const valorMateriais = regraNova
+            ? Math.min(Number(configuracoes.valorMateriais) || 0, valorReserva)
+            : 0;
+        const materiaisPagos = subtotal > 0
+            ? Math.round(valorMateriais * Math.max(0, subtotal - desconto) / subtotal * 100) / 100
+            : 0;
+
         return {
             duracao,
+            valorMateriais,
+            materiaisPagos,
             valorReserva,
             valorHorasExtras,
             valorAdicionais,

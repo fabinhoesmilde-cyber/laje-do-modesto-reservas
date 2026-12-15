@@ -24,6 +24,7 @@ function guardarRascunho() {
         cupom: reservaService.getCupomAplicado()?.cupom_codigo || "",
         // Versões aceitas na etapa Termos, antes de ir entrar na conta
         aceites: termosReserva.aceites(),
+        politicaAceita: politicaCancelamento.versaoAceita(),
         salvoEm: Date.now()
     };
 
@@ -132,7 +133,7 @@ async function retomarRascunho() {
     // Termos aceitos antes de entrar na conta. Se um documento mudou nesse
     // meio-tempo, ele fica desmarcado e o cliente aceita a versão nova.
     await window.termosPronto;
-    termosReserva.restaurar(rascunho.aceites);
+    termosReserva.restaurar(rascunho.aceites, rascunho.politicaAceita);
 
     // Cupom (validado de novo pelo servidor)
     if (rascunho.cupom) {

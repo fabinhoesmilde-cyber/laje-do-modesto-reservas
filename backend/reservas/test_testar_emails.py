@@ -27,7 +27,7 @@ class TesteTestarEmails(TestCase):
         self.assertIn("Reserva cancelada", texto)
         self.assertIn("Reserva alterada", texto)
         self.assertIn("Cancelamento confirmado", texto)
-        self.assertEqual(texto.count("====="), 28)  # 14 e-mails
+        self.assertEqual(texto.count("====="), 32)  # 16 e-mails
 
     def test_previa_traz_o_rodape_da_configuracao(self):
         ConfiguracaoReserva.objects.create(telefone="(21) 95555-4444")
@@ -35,9 +35,9 @@ class TesteTestarEmails(TestCase):
 
     def test_envia_um_de_cada_para_o_endereco(self):
         texto = self.rodar("--para", "teste@exemplo.com")
-        self.assertEqual(len(mail.outbox), 14)
+        self.assertEqual(len(mail.outbox), 16)
         com_pdf = [m for m in mail.outbox if m.attachments]
-        self.assertEqual(len(com_pdf), 1)
+        self.assertEqual(len(com_pdf), 2)
         self.assertTrue(com_pdf[0].attachments[0][1].startswith(b"%PDF"))
         for msg in mail.outbox:
             self.assertEqual(msg.to, ["teste@exemplo.com"])
@@ -56,7 +56,7 @@ class TesteTestarEmails(TestCase):
             with open(caminho, encoding="utf-8") as arquivo:
                 conteudo = arquivo.read()
         self.assertIn("Prévia dos e-mails", conteudo)
-        self.assertEqual(conteudo.count("<section>"), 14)
+        self.assertEqual(conteudo.count("<section>"), 16)
         self.assertIn("Anexo:</b> comprovante-LM-EXEMPLO.pdf", conteudo)
 
     def test_nao_grava_nada_no_banco(self):

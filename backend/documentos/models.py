@@ -25,6 +25,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from reservas.regras import POLITICA_V1, POLITICAS_CANCELAMENTO
+
 
 class DocumentoQuerySet(models.QuerySet):
     """Atualização ou exclusão em massa também não mexe em publicado."""
@@ -66,6 +68,17 @@ class Documento(models.Model):
     # Mudança relevante: quem aceitou a versão anterior precisa aceitar de
     # novo na próxima ação (ex.: pedido de alteração da reserva).
     exige_novo_aceite = models.BooleanField("exige novo aceite", default=True)
+
+    # Só no Regulamento: a regra de cancelamento que este texto descreve. As
+    # reservas feitas com o aceite desta versão seguem esta regra. Publicar
+    # um Regulamento v2 é o que liga a regra nova, no mesmo instante em que
+    # o texto novo passa a valer.
+    politica_cancelamento = models.CharField(
+        "regra de cancelamento",
+        max_length=10,
+        choices=POLITICAS_CANCELAMENTO,
+        default=POLITICA_V1,
+    )
 
     situacao = models.CharField(
         "situação", max_length=10, choices=SITUACOES, default=RASCUNHO
@@ -160,6 +173,10 @@ class Documento(models.Model):
         vigente = Documento.vigente(self.tipo)
         if vigente and vigente.versao > self.versao:
             raise ValidationError("Já existe uma versão publicada mais nova.")
+        if self.tipo != self.REGULAMENTO and self.politica_cancelamento != POLITICA_V1:
+            raise ValidationError(
+                "Só o Regulamento de Reservas define a regra de cancelamento."
+            )
 
         # Grava direto (save() recusa mexer em publicado, e aqui ainda é
         # rascunho até este update).
@@ -179,6 +196,12 @@ class Documento(models.Model):
         if self.publicado:
             raise ValidationError("Documento publicado não pode ser excluído.")
         return super().delete(*args, **kwargs)
+
+
+def politica_de_cancelamento_vigente():
+    """Regra das reservas novas: a do Regulamento vigente (sem ele, a v1)."""
+    regulamento = Documento.vigente(Documento.REGULAMENTO)
+    return regulamento.politica_cancelamento if regulamento else POLITICA_V1
 
 
 # ---------- aceite ----------

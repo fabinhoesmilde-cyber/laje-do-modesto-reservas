@@ -25,7 +25,8 @@ Só é possível reservar com conta no site. Os dados da reserva são os do seu 
 - Você tem **30 minutos** para pagar. Durante esse tempo a data fica separada para você.
 - Se o pagamento não for feito nesse prazo, a reserva expira e a data volta a ficar livre. Nada é cobrado.
 - A reserva só é **confirmada** quando o Mercado Pago aprova o pagamento. Você recebe a confirmação por e-mail e pode acompanhar tudo em "Minha conta".
-- Cada reserva tem uma **taxa de serviço** de valor fixo, mostrada em linha própria no resumo do preço desde o início, antes de você reservar. O cupom de desconto não se aplica a ela. Ela é devolvida integralmente no direito de arrependimento e no cancelamento com 7 dias ou mais de antecedência. [A CONFIRMAR: o que a taxa de serviço cobre (por exemplo, a tarifa do meio de pagamento e a administração da reserva) e o valor.]
+- Cada reserva tem uma **taxa de serviço** de valor fixo, mostrada em linha própria no resumo do preço desde o início, antes de você reservar. O cupom de desconto não se aplica a ela. Ela é devolvida integralmente no direito de arrependimento. **Nos cancelamentos com multa (item 6.2), ela não é devolvida.** [A CONFIRMAR: o que a taxa de serviço cobre (por exemplo, a tarifa do meio de pagamento e a administração da reserva) e o valor.]
+- O valor da reserva já inclui os **materiais de limpeza e higiene**. Eles não são cobrados a mais: o resumo mostra separadamente quanto do valor é da data e quanto é dos materiais.
 
 ## 4. Cupons de desconto
 
@@ -55,13 +56,41 @@ Como a diferença é acertada:
 
 Você pode cancelar em "Minha conta" enquanto a reserva estiver confirmada e **até o horário de início da festa**. Depois que a festa começa, o espaço já está em uso e não é possível cancelar.
 
-- **Direito de arrependimento (art. 49 do Código de Defesa do Consumidor):** em até **7 dias da contratação** (contados da confirmação do pagamento), o cancelamento é gratuito, com devolução integral e na hora pelo Mercado Pago, qualquer que seja a data do evento.
-- **Com 7 dias ou mais de antecedência** da data do evento: cancelamento gratuito. O valor pago é devolvido integralmente, na hora, pelo Mercado Pago.
-- **Com menos de 7 dias de antecedência e depois dos 7 dias da contratação:** ficam retidas a **taxa de serviço** e uma taxa de **20% do restante** do valor da reserva, e o resto é devolvido. Nesse caso o cancelamento passa pela aprovação da Laje do Modesto antes da devolução.
+### 6.1. Direito de arrependimento: sem multa
 
-O site mostra a taxa e o valor a devolver antes de você confirmar o cancelamento.
+Em até **7 dias da contratação**, contados da confirmação do pagamento, o cancelamento é gratuito, com **devolução integral de tudo o que foi pago, incluindo a taxa de serviço**, qualquer que seja a data do evento (art. 49 do Código de Defesa do Consumidor).
 
-[A CONFIRMAR: a taxa de 20% precisa ser proporcional ao prejuízo de liberar a data em cima da hora, sem desvantagem exagerada ao consumidor (art. 51, IV, do CDC). Confirme o percentual.]
+### 6.2. Depois dos 7 dias da contratação: com multa
+
+**Passado o prazo de arrependimento, o cancelamento tem multa, conforme os dias que faltam para a data do evento:**
+
+- **15 dias ou mais antes do evento: multa de 20%.**
+- **De 14 a 7 dias antes do evento: multa de 30%.**
+- **De 6 a 3 dias antes do evento: multa de 40%.**
+- **Menos de 3 dias antes do evento: multa de 50%.**
+
+Como a conta é feita:
+
+- A multa é calculada sobre o valor da data, as horas extras e os adicionais, já com o desconto do cupom, se houver.
+- A multa **não é calculada** sobre os materiais de limpeza e higiene nem sobre a taxa de serviço.
+- Os **materiais de limpeza e higiene** são sempre devolvidos, pelo valor que você pagou por eles.
+- **Quando há multa, a taxa de serviço não é devolvida.**
+- Os dias são contados entre o dia do pedido de cancelamento e a data do evento. Se a data da reserva tiver sido alterada, vale a data atual da reserva.
+
+**Exemplo:** reserva de R$ 720,00 (data R$ 640,00, materiais R$ 60,00 e taxa de serviço R$ 20,00), sem horas extras, adicionais ou cupom:
+
+- 30 dias antes do evento: multa de R$ 128,00 e devolução de R$ 572,00.
+- 10 dias antes: multa de R$ 192,00 e devolução de R$ 508,00.
+- 5 dias antes: multa de R$ 256,00 e devolução de R$ 444,00.
+- 2 dias antes: multa de R$ 320,00 e devolução de R$ 380,00.
+
+O cancelamento com multa passa pela aprovação da Laje do Modesto antes da devolução. O site mostra o percentual, a multa e o valor a devolver antes de você confirmar, e vale o valor mostrado no dia do pedido.
+
+### 6.3. Reservas com a regra anterior
+
+Estas regras de cancelamento valem para as reservas feitas no site a partir da publicação desta versão. **As reservas feitas antes dela, mesmo que alteradas depois, e as registradas diretamente pela administração** continuam com a regra anterior: cancelamento gratuito com 7 dias ou mais de antecedência e, com menos de 7 dias, retenção da taxa de serviço e de 20% do restante do valor. O direito de arrependimento vale para todas as reservas feitas pela internet.
+
+[A CONFIRMAR: os percentuais da multa precisam ser proporcionais ao prejuízo de liberar a data, sem desvantagem exagerada ao consumidor (art. 51, IV, do CDC; art. 413 do Código Civil). Guarde os custos e as datas não revendidas que justificam cada faixa.]
 
 ## 7. Cancelamento ou mudança pela Laje do Modesto
 

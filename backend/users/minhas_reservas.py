@@ -41,6 +41,11 @@ def previa_do_cancelamento(reserva):
         "taxa_servico_retida": dinheiro(resultado["taxa_servico_retida"]),
         "multa": dinheiro(resultado["multa"]),
         "reembolso": dinheiro(resultado["reembolso"]),
+        "politica": resultado["politica"],
+        "percentual": resultado["percentual"],
+        "dias_restantes": resultado["dias_restantes"],
+        "materiais": dinheiro(resultado.get("materiais")),
+        "base_da_multa": dinheiro(resultado.get("base_da_multa")),
     }
 
 
@@ -88,6 +93,7 @@ def dados_da_reserva(reserva, detalhado=False):
         "quantidade_convidados": reserva.quantidade_convidados,
         "pode_cancelar": pode_cancelar,
         "pode_alterar": futura_confirmada,
+        "politica_cancelamento": reserva.politica_cancelamento,
     }
 
     if pode_cancelar:
@@ -119,6 +125,7 @@ def dados_da_reserva(reserva, detalhado=False):
     if nome_status in ("CANCELAMENTO_SOLICITADO", "CANCELADA"):
         dados["taxa_cancelamento"] = dinheiro(reserva.taxa_cancelamento)
         dados["valor_reembolso"] = dinheiro(reserva.valor_reembolso)
+        dados["percentual_multa"] = reserva.percentual_multa
         dados["cancelado_em"] = reserva.cancelado_em
 
     if detalhado:
@@ -127,6 +134,8 @@ def dados_da_reserva(reserva, detalhado=False):
             "valor_desconto": dinheiro(reserva.valor_desconto),
             "valor_adicionais": dinheiro(reserva.valor_adicionais),
             "valor_taxa_servico": dinheiro(reserva.valor_taxa_servico),
+            "valor_materiais": dinheiro(reserva.valor_materiais),
+            "politica_aceita_em": reserva.politica_aceita_em,
             "horas_extras": reserva.horas_extras,
             "adicionais": [
                 {

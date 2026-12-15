@@ -79,7 +79,8 @@ Também guarda, entre outros:
 * Valores: base, desconto, adicionais e total.
 * Horas extras contratadas.
 * Pedido de alteração pendente (nova data e novo horário).
-* Dados do cancelamento: taxa, valor a devolver e data do cancelamento.
+* Dados do cancelamento: percentual da multa, total retido, valor a devolver e data do cancelamento.
+* Regra de cancelamento vendida (`politica_cancelamento`, v1 ou v2), quando o cliente aceitou a tabela de multas (`politica_aceita_em`) e a parte dos materiais dentro do valor base (`valor_materiais`). Estes três campos não mudam depois da criação.
 
 Também poderá possuir:
 

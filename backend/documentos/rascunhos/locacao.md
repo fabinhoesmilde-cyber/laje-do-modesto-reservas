@@ -22,7 +22,7 @@ Estão incluídos:
 
 ## 3. Preço e pagamento
 
-O valor total é o mostrado no resumo da reserva, antes do pagamento, com a separação entre reserva, horas extras, adicionais e desconto de cupom, quando houver.
+O valor total é o mostrado no resumo da reserva, antes do pagamento, com a separação entre reserva, horas extras, adicionais, taxa de serviço e desconto de cupom, quando houver. Quando o resumo mostrar os materiais de limpeza e higiene em separado, eles fazem parte do valor da reserva e não são cobrados a mais.
 
 O pagamento é **integral**, feito online pelo Mercado Pago no momento da reserva. A reserva só é confirmada depois que o pagamento é aprovado. As regras de prazo de pagamento, alteração, cancelamento e devolução estão nas Condições e Regulamento de Reservas, que fazem parte destes Termos.
 
@@ -67,7 +67,7 @@ O locador se compromete a:
 
 ## 8. Cancelamento, alteração e devolução
 
-Valem as regras das Condições e Regulamento de Reservas.
+Valem as regras das Condições e Regulamento de Reservas, na versão aceita pelo locatário ao reservar. **Conforme essas regras, o cancelamento pode ter multa e retenção da taxa de serviço. As condições são mostradas no site antes do pagamento, e os valores, antes da confirmação do cancelamento.**
 
 O consumidor mantém o **direito de arrependimento** do art. 49 do Código de Defesa do Consumidor: na contratação feita fora do estabelecimento comercial, como pela internet, ele pode desistir em até 7 dias da contratação, com devolução imediata e integral dos valores pagos, qualquer que seja a data do evento.
 

@@ -81,6 +81,10 @@ const termosReserva = (() => {
         const lista = document.createElement("div");
         lista.className = "termos-lista";
         lista.id = "termosLista";
+        // Regra v2: a tabela de multas vem primeiro, com aceite próprio.
+        if (politicaCancelamento.regraNova()) {
+            lista.appendChild(politicaCancelamento.cartaoDeAceite());
+        }
         documentos.forEach((doc) => caixaDeAceite(doc, lista));
 
         const aviso = document.createElement("p");
@@ -94,6 +98,7 @@ const termosReserva = (() => {
         erro.setAttribute("role", "alert");
 
         secao.append(intro, lista, aviso, erro);
+        politicaCancelamento.atualizar();
     }
 
     // Horário limite de término vem da configuração (o padrão é 05:00).
@@ -123,6 +128,10 @@ const termosReserva = (() => {
             documentos = [];
         }
         carregado = true;
+        // A regra de cancelamento é a do Regulamento que vai ser aceito.
+        politicaCancelamento.definir(
+            documentos.find((d) => d.tipo === "regulamento")?.politica_cancelamento
+        );
         desenhar();
     }
 
@@ -139,7 +148,9 @@ const termosReserva = (() => {
         const erro = document.getElementById("termosErro");
         if (erro) {
             erro.textContent = faltando.length
-                ? "Para continuar, marque o aceite de todos os documentos."
+                ? (politicaCancelamento.regraNova()
+                    ? "Para continuar, marque o aceite da tabela de multas e de todos os documentos."
+                    : "Para continuar, marque o aceite de todos os documentos.")
                 : "";
         }
         faltando[0]?.focus();
@@ -149,20 +160,23 @@ const termosReserva = (() => {
     // {tipo: versão} dos documentos marcados.
     function aceites() {
         const resultado = {};
-        caixas().filter((c) => c.checked).forEach((c) => {
+        caixas().filter((c) => c.checked && c.dataset.tipo).forEach((c) => {
             resultado[c.dataset.tipo] = Number(c.dataset.versao);
         });
         return resultado;
     }
 
     // Rascunho (login no fim): marca de novo só o que ainda é a versão vigente.
-    function restaurar(salvos) {
+    function restaurar(salvos, politicaSalva) {
         if (!usaDocumentos()) {
             const antiga = document.getElementById("aceitar-termos");
             if (antiga) antiga.checked = true;
             return;
         }
-        caixas().forEach((c) => {
+        politicaCancelamento.marcar(
+            politicaCancelamento.regraNova() && politicaSalva === "v2"
+        );
+        caixas().filter((c) => c.dataset.tipo).forEach((c) => {
             const marcado = salvos && Number(salvos[c.dataset.tipo]) === Number(c.dataset.versao);
             c.checked = Boolean(marcado);
             c.closest(".termo-cartao")?.classList.toggle("termo-aceito", c.checked);

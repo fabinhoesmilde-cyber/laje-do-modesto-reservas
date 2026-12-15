@@ -199,7 +199,7 @@ GET /cliente/minhas-reservas/
 GET /cliente/minhas-reservas/{codigo}/
 ```
 
-Cada reserva traz `quantidade_convidados`, `pode_cancelar` e `pode_alterar` e, quando cabível, `previa_cancelamento` com `dentro_do_prazo`, `taxa` (total retido), `taxa_servico_retida`, `multa` e `reembolso`. Reserva de outra pessoa responde `404`, igual a um código inexistente.
+Cada reserva traz `quantidade_convidados`, `pode_cancelar` e `pode_alterar` e, quando cabível, `previa_cancelamento` com `dentro_do_prazo`, `taxa` (total retido), `taxa_servico_retida`, `multa`, `reembolso`, `politica` (`v1` ou `v2`), `percentual`, `dias_restantes`, `materiais` e `base_da_multa` (estes dois só na v2). Reserva de outra pessoa responde `404`, igual a um código inexistente.
 
 ## Cancelar reserva
 
@@ -207,7 +207,9 @@ Cada reserva traz `quantidade_convidados`, `pode_cancelar` e `pode_alterar` e, q
 POST /cliente/minhas-reservas/{codigo}/cancelar/
 ```
 
-Até 7 dias antes: status `CANCELADA`, sem taxa. Depois: status `CANCELAMENTO_SOLICITADO`, taxa de 20%, aguardando o administrador.
+Corpo opcional: `{ "taxa_vista": "148.00" }`, o total retido mostrado ao cliente. Se a conta mudou desde então, responde `409` e não cancela.
+
+Sem multa: status `CANCELADA`. Com multa: status `CANCELAMENTO_SOLICITADO`, aguardando o administrador. A conta segue a regra guardada na reserva (RN-206). A resposta traz `percentual_multa`, `multa` e `valor_reembolso`.
 
 ## Alterar reserva
 
@@ -515,7 +517,8 @@ Corpo:
 
 * `devolucao`: `INTEGRAL` (devolve tudo) ou `REGRA` (aplica a taxa do prazo,
   a mesma de quando o cliente cancela).
-* `simular: true` só calcula (`pago`, `taxa`, `devolver`) e não muda nada.
+* `simular: true` só calcula (`pago`, `taxa`, `devolver`, `percentual`, `politica`) e não muda nada.
+* Se o cliente já pediu o cancelamento, `REGRA` usa o valor calculado no dia do pedido.
 * O que foi pago pelo Mercado Pago volta automaticamente; o que foi pago por
   fora fica em **Devoluções pendentes**.
 
@@ -591,6 +594,11 @@ cada nova reserva depois do cupom. A reserva guarda o valor em
 `valor_taxa_servico`, que aparece nos `valores` da criação, no detalhe da
 Área do Cliente e no CSV; o relatório soma `taxas_de_servico`.
 
+`valor_materiais` (padrão `60.00`, entre 0 e `valor_base`) é a parte do valor
+da festa que é material de limpeza e higiene; não é somada ao total.
+`politica_cancelamento` (regra das novas reservas) e `faixas_cancelamento`
+(tabela da v2) são só leitura: a regra vem do Regulamento vigente.
+
 ---
 
 # Documentos (políticas, termos e regulamentos)
@@ -619,6 +627,11 @@ GET              /painel/aceites/?cliente=&reserva=&tipo=&documento=
 ```
 
 * Um rascunho por tipo (o segundo dá 409).
+* `politica_cancelamento` (`v1` ou `v2`) diz qual regra de cancelamento o
+  texto descreve; só o `regulamento` pode ser `v2`. Ao publicar, as novas
+  reservas do site passam a usá-la. Com ela em `v2`, criar a reserva exige
+  `"politica_aceita": "v2"`; sem isso, `400` com
+  `aceites_faltando: ["politica_cancelamento"]`.
 * Publicar recusa (409) título ou texto vazios e texto com `[A CONFIRMAR`
   (marca dos rascunhos sugeridos pelo sistema).
 * Publicado não muda nem é excluído: mudança é uma nova versão. A vigente

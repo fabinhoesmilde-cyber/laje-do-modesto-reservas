@@ -242,7 +242,13 @@ async function abrirCancelarReserva(reserva) {
     opcao("INTEGRAL", "Devolver tudo", `Devolve ${reaisx(d.devolver)} de ${reaisx(d.pago)} pagos. Use quando o cancelamento é por motivo da casa.`, true);
     if (regra.ok) {
         const r = regra.dados;
-        opcao("REGRA", "Pela regra do prazo", `Fica a taxa de ${reaisx(r.taxa)} e devolve ${reaisx(r.devolver)}. Mesma regra de quando o cliente cancela.`, false);
+        opcao("REGRA", "Pela regra do prazo",
+            (r.politica === "v2" && r.percentual
+                ? `Multa de ${r.percentual}%: ficam ${reaisx(r.taxa)} (multa + taxa de serviço) e devolve ${reaisx(r.devolver)}.`
+                : `Fica a taxa de ${reaisx(r.taxa)} e devolve ${reaisx(r.devolver)}.`) +
+            (reserva.status_nome === "CANCELAMENTO_SOLICITADO"
+                ? " É o valor que o cliente viu quando pediu."
+                : " Mesma regra de quando o cliente cancela."), false);
     }
 
     elx("label", "", "Motivo (opcional, fica no histórico e nas observações da reserva)", form).htmlFor = "cnMotivo";

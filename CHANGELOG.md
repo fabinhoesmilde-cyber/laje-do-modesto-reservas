@@ -4,6 +4,33 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Cancelamento com multa por faixa de dias (regra v2)
+
+* **Só para reservas novas do site**, e só depois que o administrador
+  publicar um Regulamento marcado com a regra v2. Até lá nada muda.
+  Reservas existentes e as criadas no painel continuam na v1.
+* Arrependimento (7 dias da contratação): devolve tudo. Depois, multa de
+  20% / 30% / 40% / 50% (15 ou mais / 14 a 7 / 6 a 3 / menos de 3 dias) e
+  aprovação do administrador. Materiais de limpeza e higiene sempre
+  devolvidos; taxa de serviço retida quando há multa (RN-206).
+* Cada reserva guarda a regra, a data do aceite da tabela, a parte dos
+  materiais e o percentual aplicado. A regra vendida não pode ser trocada.
+* Site: tabela de multas com os valores da reserva e aceite próprio na etapa
+  Termos, preço dividido em data + materiais, tabela no resumo final e conta
+  detalhada antes de confirmar o cancelamento.
+* Se a multa mudar de faixa entre abrir a tela e confirmar, o pedido não é
+  feito e o cliente vê o valor novo.
+* Aprovar, ou cancelar pelo painel um pedido já feito, usa o valor do dia do
+  pedido.
+* Painel: valor dos materiais em Configurações > Valores, escolha da regra
+  no editor do Regulamento, regra e multa no detalhe da reserva e no CSV.
+* E-mails e comprovante com a regra e os valores de cada reserva.
+* Passo a passo para ligar a regra em `docs/06-ManualAdministrador.md`.
+* Migrations: `reservas.0018`, `configuracao_laje.0005`, `documentos.0002`
+  (só acrescentam campos).
+
+---
+
 # Correção: datas bloqueadas na agenda do administrador
 
 * A agenda do painel buscava só as reservas. Agora também mostra as datas

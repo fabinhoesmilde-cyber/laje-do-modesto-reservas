@@ -37,6 +37,34 @@ def _detalhes(reserva):
     )
 
 
+def _regra_de_cancelamento(reserva):
+    """Resumo da regra desta reserva, para o e-mail de confirmação (só v2)."""
+    from .regras import POLITICA_V2, faixas_para_mostrar, materiais_da_reserva
+
+    if getattr(reserva, "politica_cancelamento", "") != POLITICA_V2:
+        return ""
+
+    linhas = [
+        f"- {faixa['texto']}: multa de {faixa['percentual']}%"
+        for faixa in faixas_para_mostrar()
+    ]
+    materiais = materiais_da_reserva(reserva)
+    return (
+        "Cancelamento desta reserva:\n"
+        "- Até 7 dias depois da contratação: sem multa, com devolução de tudo "
+        "(art. 49 do Código de Defesa do Consumidor).\n"
+        "Depois desse prazo:\n" + "\n".join(linhas) + "\n"
+        "A multa não é cobrada sobre a taxa de serviço nem sobre os materiais "
+        "de limpeza e higiene. Quando há multa, a taxa de serviço não é "
+        "devolvida"
+        + (
+            f"; os materiais ({_reais(materiais)}) são sempre devolvidos."
+            if materiais > 0 else "."
+        )
+        + "\n\n"
+    )
+
+
 def _enviar(reserva, assunto, mensagem, anexos=None):
     """Envia ao cliente. Devolve True se o e-mail saiu."""
     destino = reserva.cliente.email
@@ -131,6 +159,7 @@ def enviar_reserva_confirmada(reserva, dados_comprovante=None):
         "Sua reserva na Laje do Modesto está confirmada.\n\n"
         f"{_detalhes(reserva)}\n"
         f"{comprovante}"
+        f"{_regra_de_cancelamento(reserva)}"
         "Você pode ver, alterar ou cancelar a reserva em Minha conta:\n"
         f"{_link_minha_conta()}\n\n"
         "Guarde este e-mail. Até breve!"
@@ -282,6 +311,18 @@ def enviar_reserva_cancelada_pelo_cliente(reserva, devolucao, motivo):
         regra = (
             "O cancelamento foi feito com mais de 7 dias de antecedência, "
             "sem nenhuma taxa."
+        )
+    elif getattr(reserva, "politica_cancelamento", "") == "v2":
+        servico = min(Decimal(reserva.valor_taxa_servico or 0), retido)
+        regra = (
+            "Seu pedido de cancelamento foi aprovado. Como informado no "
+            f"pedido, a multa foi de {reserva.percentual_multa}% "
+            f"({_reais(retido - servico)}), pelos dias que faltavam para o "
+            "evento"
+            + (
+                f", e a taxa de serviço ({_reais(servico)}) ficou retida."
+                if servico > 0 else "."
+            )
         )
     else:
         regra = (

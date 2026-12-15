@@ -4,14 +4,14 @@ Quem chama decide como achar a reserva; aqui ficam só as regras:
 cancelamento com taxa e devolução do dinheiro. A alteração fica em
 alteracao.py.
 """
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from django.utils import timezone
 
 from pagamentos import mercadopago, reembolso
 
 from .models import StatusReserva
-from .regras import calcular_cancelamento_da_reserva, festa_ja_comecou
+from .regras import POLITICA_V2, calcular_cancelamento_da_reserva, festa_ja_comecou
 
 
 class ErroDeRegra(Exception):
@@ -82,7 +82,28 @@ def resumo_devolucao(resultado):
     }
 
 
-def cancelar_reserva(reserva, usuario=None):
+def _conferir_valor_visto(calculo, taxa_vista):
+    """
+    O site manda o valor retido que mostrou ao cliente. Se a conta mudou
+    nesse meio-tempo (virou o dia e a multa subiu de faixa), nada é feito e
+    o cliente vê o valor novo antes de decidir.
+    """
+    if taxa_vista is None:
+        return
+    try:
+        vista = Decimal(str(taxa_vista))
+        mudou = not vista.is_finite() or vista != calculo['taxa']
+    except InvalidOperation:
+        mudou = True
+    if mudou:
+        raise ErroDeRegra(
+            'O valor do cancelamento mudou desde que você abriu a página. '
+            'Confira o novo valor e confirme de novo.',
+            409,
+        )
+
+
+def cancelar_reserva(reserva, usuario=None, taxa_vista=None):
     if reserva.status.nome != 'CONFIRMADA':
         raise ErroDeRegra(
             'Não é possível solicitar o cancelamento. '
@@ -100,6 +121,7 @@ def cancelar_reserva(reserva, usuario=None):
         )
 
     calculo = calcular_cancelamento_da_reserva(reserva)
+    _conferir_valor_visto(calculo, taxa_vista)
 
     # Dentro do prazo grátis o cancelamento é automático.
     # Fora do prazo (com taxa), o administrador ainda precisa aprovar.
@@ -132,6 +154,7 @@ def cancelar_reserva(reserva, usuario=None):
     reserva.status = novo_status
     reserva.taxa_cancelamento = calculo['taxa']
     reserva.valor_reembolso = calculo['reembolso']
+    reserva.percentual_multa = calculo['percentual']
 
     if calculo['dentro_do_prazo']:
         reserva.cancelado_em = timezone.now()
@@ -155,8 +178,14 @@ def cancelar_reserva(reserva, usuario=None):
     else:
         registrar(
             Registro.CANCELAMENTO_PEDIDO,
-            "Cliente pediu o cancelamento com taxa de "
-            f"{dinheiro(calculo['taxa'])}; devolução prevista de "
+            "Cliente pediu o cancelamento com "
+            + (
+                f"multa de {calculo['percentual']}% ({dinheiro(calculo['multa'])}) "
+                f"e taxa de serviço de {dinheiro(calculo['taxa_servico_retida'])}, "
+                f"total retido de "
+                if calculo['politica'] == POLITICA_V2 else "taxa de "
+            )
+            + f"{dinheiro(calculo['taxa'])}; devolução prevista de "
             f"{dinheiro(calculo['reembolso'])}. Aguardando o administrador.",
             reserva=reserva, usuario=usuario,
         )
@@ -170,6 +199,13 @@ def cancelar_reserva(reserva, usuario=None):
 
     if calculo['dentro_do_prazo']:
         mensagem = 'Reserva cancelada com sucesso.'
+    elif calculo['politica'] == POLITICA_V2:
+        mensagem = (
+            'Solicitação de cancelamento enviada. '
+            f"Multa de {calculo['percentual']}%: {dinheiro(calculo['multa'])}. "
+            f"Valor a devolver: {dinheiro(calculo['reembolso'])}, depois da "
+            'aprovação da Laje do Modesto.'
+        )
     else:
         mensagem = (
             'Solicitação de cancelamento enviada. '
@@ -184,6 +220,8 @@ def cancelar_reserva(reserva, usuario=None):
         'status': reserva.status.nome,
         'taxa_cancelamento': str(calculo['taxa']),
         'valor_reembolso': str(calculo['reembolso']),
+        'percentual_multa': calculo['percentual'],
+        'multa': str(calculo['multa']),
     }
 
     if devolucao is not None:

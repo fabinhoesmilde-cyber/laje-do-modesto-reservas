@@ -94,6 +94,8 @@ Legenda: ✅ pronto · 🔄 em andamento · ⏳ não começado
 * ✅ Documentos versionados (termos, regulamento, privacidade, cookies),
   aceites imutáveis, página "Documentos e políticas" e aviso de cookies
 * ✅ Direito de arrependimento (art. 49 do CDC) no cancelamento
+* ✅ Cancelamento com multa por faixa de dias (regra v2), só para reservas novas
+* ⏳ Publicar os textos da regra v2 (passo a passo no Manual do Administrador)
 * ⏳ Revisar e publicar os documentos (pontos `[A CONFIRMAR]`)
 * ✅ Conta do vendedor no Mercado Pago (credenciais de produção e webhook),
   testada com Pix real: confirmação e devolução

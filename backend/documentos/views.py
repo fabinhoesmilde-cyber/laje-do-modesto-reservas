@@ -131,6 +131,8 @@ def painel_documentos(request):
     if vigente is not None:
         dados.setdefault("titulo", vigente.titulo)
         dados.setdefault("conteudo", vigente.conteudo)
+        # Corrigir o texto não pode trocar a regra de cancelamento sem querer.
+        dados.setdefault("politica_cancelamento", vigente.politica_cancelamento)
     dados.setdefault("titulo", dict(Documento.TIPOS)[tipo])
     dados.setdefault("conteudo", "")
 
@@ -200,7 +202,12 @@ def painel_publicar(request, pk):
         registrar(
             Registro.ALTERADO,
             f"{objeto} publicado e agora vigente"
-            + (" (exige novo aceite)." if documento.exige_novo_aceite else "."),
+            + (" (exige novo aceite)." if documento.exige_novo_aceite else ".")
+            + (
+                " Regra de cancelamento das novas reservas: "
+                f"{documento.politica_cancelamento}."
+                if documento.tipo == Documento.REGULAMENTO else ""
+            ),
             usuario=request.user, objeto=objeto,
             dados={"hash": documento.hash_conteudo},
         )

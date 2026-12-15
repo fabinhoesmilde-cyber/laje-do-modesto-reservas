@@ -154,7 +154,7 @@ function validarEtapaAtual() {
 
             if (!termosReserva.validar()) {
 
-                alert("Para continuar, aceite os documentos desta etapa.");
+                alert("Para continuar, marque todos os aceites desta etapa.");
                 return false;
 
             }
@@ -292,7 +292,10 @@ async function enviarReserva() {
         })),
 
         // Versões dos documentos aceitos (o servidor confere e registra)
-        aceites: termosReserva.aceites()
+        aceites: termosReserva.aceites(),
+
+        // Tabela de multas aceita (regra v2)
+        politica_aceita: politicaCancelamento.versaoAceita()
 
     };
 

@@ -159,8 +159,13 @@ class ResumoFinal {
             if (linha) linha.hidden = !visivel;
         };
 
-        texto("final-reserva-rotulo", horasBase > 0 ? `Reserva (${horasBase} horas)` : "Reserva");
-        texto("final-reserva", reaisResumo(resumo.valorReserva));
+        // Regra v2: o valor da reserva aparece dividido em data + materiais.
+        const nome = resumo.valorMateriais > 0 ? "Data da festa" : "Reserva";
+        texto("final-reserva-rotulo", horasBase > 0 ? `${nome} (${horasBase} horas)` : nome);
+        texto("final-reserva", reaisResumo(resumo.valorReserva - resumo.valorMateriais));
+        texto("final-materiais", reaisResumo(resumo.valorMateriais));
+        mostrarLinha("final-linha-materiais", resumo.valorMateriais > 0);
+        politicaCancelamento.atualizar();
 
         texto("final-horas", reaisResumo(resumo.valorHorasExtras));
         mostrarLinha("final-linha-horas", resumo.valorHorasExtras > 0);

@@ -106,13 +106,29 @@ def calcular_cancelamento_do_admin(reserva, modo):
 
     pago = valor_pago(reserva)
 
+    percentual = 0
+
     if modo == DEVOLUCAO_INTEGRAL:
         taxa = ZERO
+    elif (
+        reserva.status.nome == "CANCELAMENTO_SOLICITADO"
+        and reserva.taxa_cancelamento is not None
+    ):
+        # O cliente já pediu: vale o que ele viu no dia do pedido, mesmo que
+        # a multa tenha subido de faixa enquanto esperava a resposta.
+        taxa = min(Decimal(reserva.taxa_cancelamento), pago)
+        percentual = reserva.percentual_multa
     else:
         regra = calcular_cancelamento_da_reserva(reserva)
         taxa = min(Decimal(regra["taxa"]), pago)
+        percentual = regra["percentual"]
 
-    return {"pago": pago, "taxa": taxa, "devolver": max(pago - taxa, ZERO)}
+    return {
+        "pago": pago,
+        "taxa": taxa,
+        "devolver": max(pago - taxa, ZERO),
+        "percentual": percentual,
+    }
 
 
 @api_view(["POST"])
@@ -135,6 +151,8 @@ def cancelar(request, codigo):
                 "pago": str(calculo["pago"]),
                 "taxa": str(calculo["taxa"]),
                 "devolver": str(calculo["devolver"]),
+                "percentual": calculo["percentual"],
+                "politica": reserva.politica_cancelamento,
             })
 
         devolucao = devolver_ao_cliente(
@@ -149,6 +167,7 @@ def cancelar(request, codigo):
     reserva.cancelado_em = timezone.now()
     reserva.taxa_cancelamento = calculo["taxa"]
     reserva.valor_reembolso = calculo["devolver"]
+    reserva.percentual_multa = calculo["percentual"]
     if motivo:
         nota = f"Cancelada pelo administrador: {motivo}"
         reserva.observacao = (
