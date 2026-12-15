@@ -199,7 +199,9 @@ function criarCardReserva(reserva) {
 
     const card = el("div", `painel-reserva ${CLASSES_STATUS[reserva.status_nome] || ""}`);
     const cabecalho = el("div", "cabecalho-reserva", undefined, card);
-    el("h3", "", `👤 ${reserva.cliente_nome || ""}`, cabecalho);
+    const nome = el("h3", "", undefined, cabecalho);
+    iconeCard("fa-user", nome);
+    nome.appendChild(document.createTextNode(" " + (reserva.cliente_nome || "")));
     const etiquetas = el("div", "etiquetas-reserva", undefined, cabecalho);
     const quando = quandoE(reserva);
     if (quando && STATUS_POR_VIR.includes(reserva.status_nome)) {
@@ -208,39 +210,55 @@ function criarCardReserva(reserva) {
     el("span", "badge-status", NOMES_STATUS[reserva.status_nome] || reserva.status_nome || "", etiquetas);
 
     const info = el("div", "info-reserva", undefined, card);
-    const linha = (rotulo, valor) => {
+    const linha = (icone, rotulo, valor) => {
         const p = el("p", "", undefined, info);
-        el("strong", "", rotulo, p);
+        iconeCard(icone, p);
+        el("strong", "", " " + rotulo, p);
         p.appendChild(document.createTextNode(" " + (valor ?? "")));
     };
-    linha("📌 Código:", reserva.codigo_reserva);
-    linha("📅 Data:", dataDaReserva(reserva.data_reserva));
-    linha("🕒 Horário:", `${(reserva.hora_inicio || "").slice(0, 5)} às ${(reserva.hora_fim || "").slice(0, 5)}`);
-    linha("💰 Total:", emReais(reserva.valor_total));
+    linha("fa-hashtag", "Código:", reserva.codigo_reserva);
+    linha("fa-calendar-day", "Data:", dataDaReserva(reserva.data_reserva));
+    linha("fa-clock", "Horário:", `${(reserva.hora_inicio || "").slice(0, 5)} às ${(reserva.hora_fim || "").slice(0, 5)}`);
+    linha("fa-money-bill-wave", "Total:", emReais(reserva.valor_total));
 
     const acoes = el("div", "acoes-reserva", undefined, card);
-    el("button", "btn-ver", "👁 Ver", acoes)
-        .addEventListener("click", () => abrirReserva(reserva.codigo_reserva));
+    const ver = el("button", "btn-ver", undefined, acoes);
+    iconeCard("fa-eye", ver);
+    ver.appendChild(document.createTextNode(" Ver"));
+    ver.addEventListener("click", () => abrirReserva(reserva.codigo_reserva));
 
     if (reserva.alteracao && reserva.alteracao.situacao === "PENDENTE") {
         const caixa = el("div", "alteracao-card");
-        el("strong", "", "🔁 Pedido de alteração", caixa);
+        const tituloAlteracao = el("strong", "", undefined, caixa);
+        iconeCard("fa-arrows-rotate", tituloAlteracao);
+        tituloAlteracao.appendChild(document.createTextNode(" Pedido de alteração"));
         const ul = el("ul", "", undefined, caixa);
         linhasDaAlteracao(reserva.alteracao).forEach(t => el("li", "", t, ul));
         card.insertBefore(caixa, acoes);
     }
 
     const decisoes = {
-        ALTERACAO_SOLICITADA: [["aprovarAlteracao", "✅ Aprovar"], ["rejeitarAlteracao", "❌ Rejeitar"]],
-        CANCELAMENTO_SOLICITADO: [["aprovarCancelamento", "✅ Aprovar"], ["rejeitarCancelamento", "❌ Rejeitar"]]
+        ALTERACAO_SOLICITADA: [["aprovarAlteracao", "fa-check", "Aprovar"], ["rejeitarAlteracao", "fa-xmark", "Rejeitar"]],
+        CANCELAMENTO_SOLICITADO: [["aprovarCancelamento", "fa-check", "Aprovar"], ["rejeitarCancelamento", "fa-xmark", "Rejeitar"]]
     }[reserva.status_nome] || [];
 
-    decisoes.forEach(([funcao, rotulo]) => {
-        el("button", "", rotulo, acoes)
-            .addEventListener("click", () => window[funcao](reserva.codigo_reserva));
+    decisoes.forEach(([funcao, icone, rotulo]) => {
+        const botao = el("button", funcao.startsWith("aprovar") ? "btn-decisao btn-decisao-sim" : "btn-decisao btn-decisao-nao", undefined, acoes);
+        iconeCard(icone, botao);
+        botao.appendChild(document.createTextNode(" " + rotulo));
+        botao.addEventListener("click", () => window[funcao](reserva.codigo_reserva));
     });
 
     return card;
+}
+
+// Ícone padronizado (Font Awesome) dos cards da lista.
+function iconeCard(classe, pai) {
+    const i = document.createElement("i");
+    i.className = `fa-solid ${classe}`;
+    i.setAttribute("aria-hidden", "true");
+    pai.appendChild(i);
+    return i;
 }
 
 function mostrarListaVazia(texto) {

@@ -10,6 +10,28 @@ O administrador é o responsável pelo gerenciamento completo das reservas e pel
 
 ---
 
+# Como o painel é organizado
+
+O menu lateral (preto, com o logotipo) separa as telas em grupos:
+
+* **Visão geral:** Dashboard, Agenda e Notificações (o número dourado é
+  o de não lidas; abre a mesma lista do sino).
+* **Reservas:** Reservas, Clientes e Pagamentos.
+* **Gestão:** Relatórios, Avaliações, Histórico e Documentos e termos.
+* **Sistema:** Configurações e o botão **Sair**.
+
+No celular o menu fica recolhido no topo: toque no botão de três linhas
+para abrir e escolha a tela.
+
+O **Dashboard** mostra os 6 indicadores (cada um abre a lista filtrada),
+o gráfico **Faturamento por mês** dos últimos 6 meses (passe o mouse ou o
+dedo nas barras para ver o valor), **Reservas por situação** no mesmo
+período, a **próxima reserva**, as **notificações recentes** e a lista de
+reservas. Os números dos gráficos são os mesmos de **Relatórios** (pela
+data do evento).
+
+---
+
 # Acesso ao Sistema
 
 Para chegar ao login do painel:
