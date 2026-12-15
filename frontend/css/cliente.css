@@ -278,6 +278,16 @@ label {
   width: auto;
 }
 
+/* Já vem dentro de outro adicional marcado */
+.opcao-adicional .aviso-incluso {
+  color: #146c43;
+  font-weight: bold;
+}
+
+.opcao-bloqueada > span {
+  color: #6c757d;
+}
+
 .resumo-alteracao {
   background: #fff;
   border: 1px solid #e0e0e0;

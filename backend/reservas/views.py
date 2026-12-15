@@ -31,6 +31,7 @@ from cupons.models import Cupom
 from pagamentos import mercadopago
 from pagamentos.mercadopago import MercadoPagoNaoConfigurado
 from clientes.models import Cliente
+from adicionais.inclusoes import erro_de_inclusao
 from adicionais.models import Adicional
 from .models import ReservaAdicional
 from configuracao_laje.models import ConfiguracaoReserva
@@ -768,6 +769,14 @@ def criar_reserva(request):
         if len(adicionais) != len(ids_adicionais):
             return Response(
                 {"erro": "Um ou mais adicionais não existem ou estão inativos."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        erro_inclusao = erro_de_inclusao(a.id for a in adicionais)
+
+        if erro_inclusao:
+            return Response(
+                {"erro": erro_inclusao},
                 status=status.HTTP_400_BAD_REQUEST
             )
 

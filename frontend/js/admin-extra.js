@@ -483,12 +483,26 @@ async function abrirNovaReserva() {
     elx("h3", "", "🎉 Adicionais", blocoAd);
     const ativos = (Array.isArray(catalogo) ? catalogo : []).filter((a) => a.ativo);
     if (!ativos.length) elx("p", "painel-dica", "Nenhum adicional ativo.", blocoAd);
+    const linhasAd = [];
+    // O que já vem dentro de um adicional marcado sai e fica bloqueado.
+    function aplicarInclusoes() {
+        const marcados = () => ativos.filter((a) => estado.adicionais.has(a.id));
+        ativos.forEach((a) => { if (quemJaInclui(a.id, marcados())) estado.adicionais.delete(a.id); });
+        linhasAd.forEach(({ a, r, c, aviso }) => {
+            const incluidor = quemJaInclui(a.id, marcados());
+            c.checked = estado.adicionais.has(a.id);
+            c.disabled = Boolean(incluidor);
+            r.classList.toggle("opcao-bloqueada", Boolean(incluidor));
+            aviso.textContent = incluidor ? `Já incluso em ${incluidor.nome}` : "";
+        });
+    }
     ativos.forEach((a) => {
         const r = elx("label", "opcao-adicional", undefined, blocoAd);
         const c = elx("input", "", undefined, r);
         c.type = "checkbox";
-        c.addEventListener("change", () => { c.checked ? estado.adicionais.add(a.id) : estado.adicionais.delete(a.id); atualizarPrevia(); });
+        c.addEventListener("change", () => { c.checked ? estado.adicionais.add(a.id) : estado.adicionais.delete(a.id); aplicarInclusoes(); atualizarPrevia(); });
         elx("span", "", `${a.nome} — ${reaisx(a.valor)}`, r);
+        linhasAd.push({ a, r, c, aviso: elx("small", "aviso-incluso", "", r) });
     });
 
     // Cobrança

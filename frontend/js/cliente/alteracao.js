@@ -363,15 +363,53 @@ async function abrirAlteracao(cartao, reserva) {
     // Adicionais (os disponíveis e os que a reserva já tem)
     const opcoes = new Map();
     (catalogo.dados || []).filter((a) => a.ativo !== false).forEach((a) => {
-        opcoes.set(a.id, { id: a.id, nome: a.nome, valor: a.valor });
+        opcoes.set(a.id, {
+            id: a.id, nome: a.nome, valor: a.valor, inclui_todos: a.inclui_todos
+        });
     });
     contratados.forEach((a, id) => {
-        opcoes.set(id, { id, nome: a.nome, valor: a.valor_total, contratado: true });
+        opcoes.set(id, {
+            id, nome: a.nome, valor: a.valor_total, contratado: true,
+            inclui_todos: opcoes.get(id)?.inclui_todos
+        });
     });
 
     if (opcoes.size) {
         const grupo = criar("fieldset", null, "lista-adicionais");
         grupo.append(criar("legend", "Adicionais"));
+
+        const linhas = [];
+        // Contratados que saíram só porque o cliente marcou outro que já os
+        // inclui: voltam se ele desistir.
+        const sairamSozinhos = new Set();
+
+        // Quem, entre os marcados, já inclui este. Se a reserva já tinha os
+        // dois (contratados antes desta regra), eles continuam como estão.
+        const incluidorDe = (a) => quemJaInclui(
+            a.id,
+            [...opcoes.values()].filter((o) =>
+                estado.adicionais.has(o.id) && !(o.contratado && a.contratado))
+        );
+
+        const aplicarInclusoes = () => {
+            opcoes.forEach((a) => {
+                if (incluidorDe(a)) {
+                    if (estado.adicionais.delete(a.id) && a.contratado) {
+                        sairamSozinhos.add(a.id);
+                    }
+                } else if (sairamSozinhos.delete(a.id)) {
+                    estado.adicionais.add(a.id);
+                }
+            });
+
+            linhas.forEach(({ a, rotulo, marca, aviso }) => {
+                const incluidor = incluidorDe(a);
+                marca.checked = estado.adicionais.has(a.id);
+                marca.disabled = Boolean(incluidor);
+                rotulo.classList.toggle("opcao-bloqueada", Boolean(incluidor));
+                aviso.textContent = incluidor ? `Já incluso em ${incluidor.nome}` : "";
+            });
+        };
 
         [...opcoes.values()]
             .sort((a, b) => a.nome.localeCompare(b.nome))
@@ -379,18 +417,22 @@ async function abrirAlteracao(cartao, reserva) {
                 const rotulo = criar("label", null, "opcao-adicional");
                 const marca = document.createElement("input");
                 marca.type = "checkbox";
-                marca.checked = estado.adicionais.has(a.id);
                 marca.addEventListener("change", () => {
                     if (marca.checked) estado.adicionais.add(a.id);
                     else estado.adicionais.delete(a.id);
+                    aplicarInclusoes();
                     atualizarPrevia();
                 });
 
                 const texto = `${a.nome} — ${formatarReais(a.valor)}` +
                     (a.contratado ? " (já contratado)" : "");
-                rotulo.append(marca, criar("span", texto));
+                const aviso = criar("small", null, "aviso-incluso");
+                rotulo.append(marca, criar("span", texto), aviso);
+                linhas.push({ a, rotulo, marca, aviso });
                 grupo.append(rotulo);
             });
+
+        aplicarInclusoes();
 
         form.append(grupo);
     }

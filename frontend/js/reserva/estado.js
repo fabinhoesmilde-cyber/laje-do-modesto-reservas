@@ -158,14 +158,24 @@ class ReservaState {
 
     }
 
+    // Um adicional que já inclui outro tira o outro da seleção, e o que já
+    // está incluso num escolhido não entra. Vale também para o rascunho,
+    // em qualquer ordem.
     adicionarAdicional(adicional) {
 
+        const selecionados = this.adicionais.selecionados;
+
         const existe =
-            this.adicionais.selecionados.some(item => item.id === adicional.id);
+            selecionados.some(item => item.id === adicional.id);
 
-        if (!existe) {
+        if (!existe && !quemJaInclui(adicional.id, selecionados)) {
 
-            this.adicionais.selecionados.push(adicional);
+            const inclusos = idsInclusosEm(adicional);
+
+            this.adicionais.selecionados = [
+                ...selecionados.filter(item => !inclusos.includes(item.id)),
+                adicional
+            ];
 
             this.notify();
 

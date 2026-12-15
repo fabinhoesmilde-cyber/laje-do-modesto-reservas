@@ -674,6 +674,7 @@ async function excluirDiaBloqueado(id) {
 // ---------- ADICIONAIS ----------
 
 let adicionalEmEdicao = null;
+let adicionaisCadastrados = [];
 
 function abrirAdicionais() {
     adicionalEmEdicao = null;
@@ -687,6 +688,11 @@ function abrirAdicionais() {
     campoCfg(grade, { rotulo: "Nome", id: "adicionalNome", maxlength: "100", placeholder: "Ex.: Som Profissional" });
     campoCfg(grade, { rotulo: "Descrição (opcional)", id: "adicionalDescricao", tag: "textarea", rows: "3", placeholder: "O que está incluído" });
     campoCfg(grade, { rotulo: "Valor (R$)", id: "adicionalValor", tipo: "number", min: "0", step: "0.01", inputmode: "decimal", placeholder: "0,00" });
+
+    const inclui = elx("fieldset", "cfg-campo cfg-ja-inclui", undefined, grade);
+    elx("legend", "", "Já inclui (opcional)", inclui);
+    elx("small", "cfg-ajuda", "Marque os adicionais que já vêm dentro deste. Quem escolher este não consegue contratar os marcados à parte.", inclui);
+    elx("div", "cfg-ja-inclui-lista", undefined, inclui).id = "adicionalJaInclui";
 
     const { rodape, salvar } = rodapeCfg(painel, "Salvar adicional");
     salvar.id = "btnSalvarAdicional";
@@ -704,8 +710,34 @@ function abrirAdicionais() {
     carregarAdicionais();
 }
 
+// Caixinhas "Já inclui": todos os outros adicionais. Quem já inclui o que
+// está sendo editado fica bloqueado (um não pode incluir o outro de volta).
+function desenharJaInclui(marcados = []) {
+    const caixa = document.getElementById("adicionalJaInclui");
+    if (!caixa) return;
+    caixa.replaceChildren();
+
+    const outros = adicionaisCadastrados.filter((a) => a.id !== adicionalEmEdicao);
+    if (!outros.length) {
+        elx("small", "cfg-ajuda", "Cadastre outro adicional para usar esta opção.", caixa);
+        return;
+    }
+
+    outros.forEach((a) => {
+        const rotulo = elx("label", "cfg-opcao-inclui", undefined, caixa);
+        const marca = elx("input", "", undefined, rotulo);
+        marca.type = "checkbox";
+        marca.value = String(a.id);
+        marca.checked = marcados.includes(a.id);
+        const volta = adicionalEmEdicao !== null && idsInclusosEm(a).includes(adicionalEmEdicao);
+        marca.disabled = volta;
+        elx("span", "", a.nome + (volta ? " (já inclui este)" : a.ativo ? "" : " (inativo)"), rotulo);
+    });
+}
+
 function limparFormAdicional() {
     adicionalEmEdicao = null;
+    desenharJaInclui();
     ["adicionalNome", "adicionalDescricao", "adicionalValor"].forEach((id) => {
         const c = document.getElementById(id);
         if (c) c.value = "";
@@ -719,6 +751,10 @@ function limparFormAdicional() {
     document.getElementById("painelAdicional")?.classList.remove("cfg-editando");
 }
 
+function jaIncluiMarcados() {
+    return [...document.querySelectorAll("#adicionalJaInclui input:checked")].map((c) => Number(c.value));
+}
+
 async function carregarAdicionais() {
     const lista = document.getElementById("listaAdicionais");
     if (!lista) return;
@@ -726,6 +762,11 @@ async function carregarAdicionais() {
     try {
         const { ok, dados } = await pedirConfig(`${API_URL}/adicionais/`);
         if (!ok || !Array.isArray(dados)) throw new Error();
+
+        // Atualiza as caixinhas sem perder o que já foi marcado no formulário
+        const marcados = jaIncluiMarcados();
+        adicionaisCadastrados = dados;
+        desenharJaInclui(marcados);
 
         if (!dados.length) {
             listaVaziaCfg(lista, "fa-champagne-glasses", "Nenhum adicional cadastrado.");
@@ -740,6 +781,8 @@ async function carregarAdicionais() {
             elx("strong", "", adicional.nome, linha);
             seloCfg(adicional.ativo ? "Ativo" : "Inativo", adicional.ativo ? "ativo" : "neutro", linha);
             elx("span", "", adicional.descricao || "Sem descrição", info);
+            const inclusos = dados.filter((a) => idsInclusosEm(adicional).includes(a.id)).map((a) => a.nome);
+            if (inclusos.length) elx("span", "cfg-inclui-texto", `Já inclui: ${inclusos.join(", ")}`, info);
 
             elx("strong", "cfg-preco", reaisx(adicional.valor), item);
 
@@ -769,6 +812,7 @@ function editarAdicional(adicional) {
     document.getElementById("adicionalNome").value = adicional.nome || "";
     document.getElementById("adicionalDescricao").value = adicional.descricao || "";
     document.getElementById("adicionalValor").value = Number(adicional.valor).toFixed(2);
+    desenharJaInclui(adicional.ja_inclui || []);
 
     const painel = document.getElementById("painelAdicional");
     painel?.classList.add("cfg-editando");
@@ -798,7 +842,7 @@ async function salvarAdicional() {
     }
 
     const editando = adicionalEmEdicao !== null;
-    const corpo = { nome, descricao, valor: Number(valor).toFixed(2) };
+    const corpo = { nome, descricao, valor: Number(valor).toFixed(2), ja_inclui: jaIncluiMarcados() };
     if (!editando) corpo.ativo = true;
 
     try {
