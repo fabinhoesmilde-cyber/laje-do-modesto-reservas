@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from reservas.regras import POLITICA_V1
+
 from .aceites import NATUREZA_NA_RESERVA
 from .models import Aceite, Documento
 
@@ -15,7 +17,7 @@ class DocumentoResumoSerializer(serializers.ModelSerializer):
         fields = [
             "id", "tipo", "tipo_nome", "versao", "titulo", "resumo_alteracoes",
             "exige_novo_aceite", "situacao", "publicado_em", "hash_conteudo",
-            "natureza_na_reserva",
+            "natureza_na_reserva", "politica_cancelamento",
         ]
 
     def get_natureza_na_reserva(self, obj):
@@ -56,6 +58,16 @@ class DocumentoAdminSerializer(DocumentoSerializer):
         if self.instance is not None and valor != self.instance.tipo:
             raise serializers.ValidationError("O tipo do documento não muda.")
         return valor
+
+    def validate(self, dados):
+        tipo = dados.get("tipo", getattr(self.instance, "tipo", None))
+        politica = dados.get("politica_cancelamento", POLITICA_V1)
+        if tipo != Documento.REGULAMENTO and politica != POLITICA_V1:
+            raise serializers.ValidationError({
+                "politica_cancelamento":
+                    "Só o Regulamento de Reservas define a regra de cancelamento."
+            })
+        return dados
 
 
 class AceiteSerializer(serializers.ModelSerializer):

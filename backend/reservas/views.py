@@ -3,7 +3,12 @@ from decimal import Decimal
 from django.db import transaction
 from django.db.models import F, Prefetch
 from config.permissions import IsAdminUser
-from documentos.aceites import AceiteInvalido, conferir_aceites, registrar_aceites
+from documentos.aceites import (
+    AceiteInvalido,
+    conferir_aceites,
+    politica_dos_aceites,
+    registrar_aceites,
+)
 
 from rest_framework import viewsets, status
 from rest_framework.decorators import action, api_view
@@ -59,6 +64,7 @@ from .pagamento_reserva import (
 from .regras import (
     DURACAO_BASE_HORAS,
     MAX_CONVIDADOS,
+    POLITICA_V1,
     STATUS_AGUARDANDO_PAGAMENTO,
     calcular_cancelamento_da_reserva,
     calcular_expiracao,
@@ -408,6 +414,7 @@ def aprovar_cancelamento(request):
         calculo = calcular_cancelamento_da_reserva(reserva)
         reserva.taxa_cancelamento = calculo['taxa']
         reserva.valor_reembolso = calculo['reembolso']
+        reserva.percentual_multa = calculo['percentual']
 
     # Devolve pelo Mercado Pago antes de gravar: se falhar, nada muda.
     try:
@@ -491,6 +498,7 @@ def rejeitar_cancelamento(request):
     # que tinham sido calculados para o pedido rejeitado.
     reserva.taxa_cancelamento = None
     reserva.valor_reembolso = None
+    reserva.percentual_multa = None
     reserva.cancelado_em = None
 
     reserva.status = status_confirmada
@@ -620,6 +628,24 @@ def criar_reserva(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
+    # Regra de cancelamento desta reserva. A partir da v2 o cliente também
+    # marca, à parte, que viu a tabela de multas (cláusula que limita
+    # direito pede destaque: CDC, art. 54, § 4º).
+    politica = politica_dos_aceites(aceites_da_reserva)
+
+    if politica != POLITICA_V1 and dados.get("politica_aceita") != politica:
+        return Response(
+            {
+                "erro": (
+                    "Para reservar, é preciso ler e aceitar a tabela de "
+                    "multas de cancelamento."
+                ),
+                "aceites_faltando": ["politica_cancelamento"],
+                "aceites_desatualizados": [],
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
     try:
         # 1. Validar os dados básicos
         campos_obrigatorios = ["data", "hora_inicio"]
@@ -653,6 +679,12 @@ def criar_reserva(request):
         valor_base = configuracao.valor_base
         valor_hora_extra = configuracao.valor_hora_extra
         taxa_servico = configuracao.taxa_servico
+
+        # Parte dos materiais: já está dentro do valor da festa.
+        valor_materiais = (
+            Decimal("0.00") if politica == POLITICA_V1
+            else min(configuracao.valor_materiais, valor_base)
+        )
 
         # 3. Validar data, horário e horas extras
         data = datetime.strptime(
@@ -801,6 +833,7 @@ def criar_reserva(request):
                         "valor_adicionais": str(pendente.valor_adicionais),
                         "valor_desconto": str(pendente.valor_desconto),
                         "valor_taxa_servico": str(pendente.valor_taxa_servico),
+                        "valor_materiais": str(pendente.valor_materiais),
                         "valor_total": str(pendente.valor_total),
                     },
                 }, status=status.HTTP_200_OK)
@@ -856,6 +889,9 @@ def criar_reserva(request):
             valor_adicionais=valor_adicionais,
             valor_taxa_servico=taxa_servico,
             valor_total=valor_total,
+            valor_materiais=valor_materiais,
+            politica_cancelamento=politica,
+            politica_aceita_em=None if politica == POLITICA_V1 else timezone.now(),
             horas_extras=horas_extras,
             quantidade_convidados=convidados,
             expira_em=calcular_expiracao() if exige_pagamento else None
@@ -954,8 +990,10 @@ def criar_reserva(request):
                 "valor_adicionais": str(valor_adicionais),
                 "valor_desconto": str(valor_desconto),
                 "valor_taxa_servico": str(taxa_servico),
+                "valor_materiais": str(valor_materiais),
                 "valor_total": str(valor_total)
-            }
+            },
+            "politica_cancelamento": politica
         }, status=status.HTTP_201_CREATED)
 
     except (KeyError, ValueError, TypeError):

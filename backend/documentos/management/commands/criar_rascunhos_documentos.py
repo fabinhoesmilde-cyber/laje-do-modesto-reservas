@@ -17,6 +17,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from documentos.models import Documento
+from reservas.regras import POLITICA_V1, POLITICA_V2
 
 PASTA = Path(__file__).resolve().parents[2] / "rascunhos"
 
@@ -51,6 +52,10 @@ class Command(BaseCommand):
                     versao=Documento.proxima_versao(tipo),
                     titulo=titulo or nome,
                     conteudo=conteudo,
+                    # O texto sugerido do Regulamento descreve a regra v2.
+                    politica_cancelamento=(
+                        POLITICA_V2 if tipo == Documento.REGULAMENTO else POLITICA_V1
+                    ),
                 )
             criados += 1
             self.stdout.write(self.style.SUCCESS(

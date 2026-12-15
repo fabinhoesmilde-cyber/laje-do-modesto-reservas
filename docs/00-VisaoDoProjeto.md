@@ -34,7 +34,7 @@ O administrador será exclusivamente o proprietário da Laje do Modesto.
 * Diminuir o atendimento manual pelo WhatsApp.
 * Permitir consultas de reservas utilizando CPF e código da reserva.
 * Oferecer uma Área do Cliente, com login, onde ele vê as próprias reservas e pede cancelamento ou alteração.
-* Aplicar automaticamente a política de cancelamento (gratuito até 7 dias antes; taxa depois disso).
+* Aplicar automaticamente a política de cancelamento (arrependimento sem multa em até 7 dias da contratação; depois, multa conforme os dias que faltam para o evento).
 * Centralizar o gerenciamento das reservas.
 * Facilitar pagamentos online.
 * Disponibilizar uma interface amigável para dispositivos móveis.
@@ -97,7 +97,7 @@ Atualmente o sistema já possui:
 * Cadastro de reservas, com regras de horário e proteção contra reservas simultâneas.
 * Consulta pública de reservas (CPF + código), somente leitura.
 * Área do Cliente: cadastro com confirmação por e-mail, login, recuperação de senha, minhas reservas, alteração de dados.
-* Cancelamento pela Área do Cliente: automático até 7 dias antes do evento; depois, taxa de 20% com aprovação do administrador.
+* Cancelamento pela Área do Cliente: automático e sem multa no prazo de arrependimento; depois, multa de 20% a 50% com aprovação do administrador (RN-206). Reservas antigas seguem a regra com que foram feitas.
 * Solicitação de alteração de data e horário pela Área do Cliente, com aprovação do administrador.
 * Painel administrativo.
 * Dashboard.

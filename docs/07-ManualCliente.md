@@ -49,8 +49,8 @@ Para realizar uma reserva o cliente deverá:
 3. Escolher horas extras, se quiser (a festa termina, no máximo, às 05:00).
 4. Escolher adicionais (quando disponíveis), tocando nos cartões.
 5. Informar a quantidade de convidados (máximo de 100). Os seus dados vêm da conta.
-6. Ler e aceitar os Termos de Locação e as Condições e Regulamento de Reservas, e declarar ciência da Política de Privacidade.
-7. Conferir o resumo (a taxa de serviço aparece em linha própria), aplicar cupom de desconto (opcional; não vale para a taxa de serviço) e confirmar.
+6. Ver a tabela de multas de cancelamento, com os valores da sua reserva, e marcar que aceita. Ler e aceitar os Termos de Locação e as Condições e Regulamento de Reservas, e declarar ciência da Política de Privacidade.
+7. Conferir o resumo (a data, os materiais de limpeza e higiene e a taxa de serviço aparecem em linhas próprias), aplicar cupom de desconto (opcional; não vale para a taxa de serviço) e confirmar.
 8. Entrar na conta (ou criar uma), se ainda não entrou. As suas escolhas ficam guardadas e a reserva continua de onde parou.
 9. Pagar pelo Mercado Pago em até **30 minutos**.
 
@@ -127,17 +127,24 @@ Em uma reserva confirmada, você pode pedir a mudança de data, horário, horas 
 
 # Cancelamento
 
-Em uma reserva confirmada, até o horário de início da festa, clique em **Cancelar reserva**. Antes de confirmar, o sistema mostra quanto será cobrado de taxa e quanto será devolvido.
+Em uma reserva confirmada, até o horário de início da festa, clique em **Cancelar reserva**. Antes de confirmar, o sistema mostra a multa, se houver, e quanto será devolvido.
 
 ### Política de Cancelamento
 
-* Cancelamentos até **7 dias antes do evento**: cancelamento imediato, **sem taxa**, com devolução integral.
-* **Arrependimento:** nos **7 dias seguintes à contratação**, o cancelamento também é imediato, **sem taxa**, com devolução integral, mesmo com o evento perto (art. 49 do Código de Defesa do Consumidor).
-* Fora desses casos (menos de **7 dias** para o evento e mais de 7 dias da contratação): a taxa de serviço fica retida e há multa de **20% do restante** do valor. O pedido fica aguardando a aprovação do administrador.
+* **Arrependimento:** nos **7 dias seguintes à contratação**, o cancelamento é imediato, **sem multa**, com devolução de tudo, mesmo com o evento perto (art. 49 do Código de Defesa do Consumidor).
+* **Depois desses 7 dias**, a multa depende dos dias que faltam para o evento:
+  * 15 dias ou mais: **20%**
+  * de 14 a 7 dias: **30%**
+  * de 6 a 3 dias: **40%**
+  * menos de 3 dias: **50%**
+* A multa é calculada sobre a data, as horas extras e os adicionais. Os materiais de limpeza e higiene sempre voltam para você. Quando há multa, a taxa de serviço não é devolvida.
+* O cancelamento com multa espera a aprovação da Laje do Modesto. Vale o valor mostrado no dia do pedido.
+
+**Reservas feitas antes desta regra** (ou registradas pela Laje) continuam com a regra anterior: grátis até 7 dias antes do evento; depois, ficam retidas a taxa de serviço e 20% do restante. Em dúvida, abra **Cancelar reserva** em "Minha conta": a tela mostra o valor da sua reserva antes de confirmar.
 
 A devolução é feita pelo Mercado Pago, no mesmo meio de pagamento. O prazo para aparecer na sua conta ou fatura depende do Mercado Pago e do seu banco.
 
-Quando o cancelamento é concluído (na hora, no prazo grátis, ou quando o administrador aprova o pedido com taxa), você recebe um **e-mail de confirmação** com o código, a data, o valor pago, o valor retido (se houver) e como será a devolução. O simples pedido com taxa não gera esse e-mail.
+Quando o cancelamento é concluído (na hora, quando não há multa, ou quando o administrador aprova o pedido com multa), você recebe um **e-mail de confirmação** com o código, a data, o valor pago, o valor retido (se houver) e como será a devolução. O simples pedido com multa não gera esse e-mail.
 
 ---
 

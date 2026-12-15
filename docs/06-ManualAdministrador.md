@@ -199,9 +199,53 @@ ficam no **Histórico**, com quem fez.
 Em **Configurações > Valores** fica a **taxa de serviço** (padrão R$ 20,00),
 somada a cada reserva nova; 0 deixa de cobrar. O cupom não a desconta. Na
 **Nova reserva** do painel ela vem marcada em "Cobrar a taxa de serviço";
-desmarque para não cobrar. No cancelamento grátis ela volta ao cliente; fora
-do prazo fica retida, e a multa de 20% vale sobre o resto. O relatório mostra
-o total de taxas de serviço do período.
+desmarque para não cobrar. No cancelamento sem multa ela volta ao cliente;
+quando há multa, fica retida. O relatório mostra o total de taxas de serviço
+do período.
+
+---
+
+# Regra de cancelamento
+
+Cada reserva segue a regra com que foi feita; o detalhe da reserva mostra qual.
+
+* **v1** (reservas antigas e as criadas em Nova reserva): grátis até 7 dias
+  antes do evento; depois, taxa de serviço + 20% do restante.
+* **v2** (reservas novas do site): nos 7 dias depois da contratação, devolve
+  tudo. Depois, multa de 20% (15 dias ou mais), 30% (14 a 7), 40% (6 a 3) ou
+  50% (menos de 3), mais a taxa de serviço. Os materiais de limpeza e higiene
+  sempre voltam. Todo cancelamento com multa espera a sua aprovação.
+
+Em **Configurações > Valores**, **Materiais de limpeza e higiene** (padrão
+R$ 60,00) é quanto do valor da festa é material. Não é somado ao preço. Use o
+custo real.
+
+Ao aprovar, vale a multa do dia em que o cliente pediu.
+
+## Como ligar a regra v2 (uma vez só)
+
+Enquanto o novo Regulamento não for publicado, nada muda no site. Os textos
+prontos estão na pasta `textos-para-publicar`, dentro da pasta do projeto no
+computador (não vai para o GitHub, porque traz os dados do locador). Depois de
+atualizar o servidor:
+
+1. Em **Configurações > Valores**, confira o valor dos materiais.
+2. Em **Documentos e termos**, nos **Termos de Locação**, clique em **Criar
+   nova versão**, troque o texto pelo arquivo `1-termos-de-locacao.md`,
+   pré-visualize e publique.
+3. Em **Condições e Regulamento de Reservas**, clique em **Criar nova
+   versão** e troque o texto pelo arquivo `2-regulamento-cancelamento-v2.md`.
+4. Em **Regra de cancelamento descrita neste texto**, escolha **v2**.
+5. Pré-visualize e clique em **Publicar**. O aviso tem de dizer que a regra
+   muda de v1 para v2. A partir daí, as reservas novas do site usam a v2.
+6. Faça uma reserva de teste até a etapa **Termos**: a tabela de multas
+   precisa aparecer.
+
+Não marque "exige novo aceite" por causa desta mudança: quem já reservou
+continua com a regra antiga.
+
+Para voltar à regra v1, publique uma nova versão do Regulamento com o texto
+antigo e a opção **v1**. As reservas feitas no meio-tempo continuam na v2.
 
 ---
 
@@ -225,7 +269,7 @@ lista, com o tipo, a data e a hora e um resumo:
 
 * **Nova reserva** — reserva confirmada (paga, sem pagamento online ou
   criada por outro administrador no painel);
-* **Cancelamento** — o cliente cancelou ou pediu o cancelamento com taxa;
+* **Cancelamento** — o cliente cancelou ou pediu o cancelamento com multa;
 * **Pedido de alteração** — o cliente pediu alteração ou pagou a diferença;
 * **Reserva alterada** — alteração aprovada ou reserva editada por outro
   administrador;
@@ -279,8 +323,8 @@ Dica: deixe as notificações do app de e-mail ligadas no celular.
   código, data, horário, serviços, valores, situação do pagamento e o
   contato de Configurações > Informações da Laje). Não é nota fiscal.
   Preencha as Informações da Laje para o contato sair no comprovante.
-* **Cancelamento confirmado:** quando o cliente cancela no prazo grátis ou
-  quando você aprova um pedido com taxa. Traz o valor pago, o valor
+* **Cancelamento confirmado:** quando o cliente cancela sem multa ou
+  quando você aprova um pedido com multa. Traz o valor pago, o valor
   retido e como será a devolução.
 
 Cada um desses e-mails sai **uma vez só** por reserva, mesmo que o

@@ -2079,3 +2079,72 @@ body{
 .termos-intro{
     margin-top:18px;
 }
+
+/* ---------- Tabela de multas de cancelamento (regra v2) ---------- */
+
+.regras-laje li[data-politica][hidden],
+.resumo-multas[hidden]{
+    display:none !important;
+}
+
+.multa-titulo{
+    display:block;
+    margin-bottom:10px;
+    font-size:16px;
+    color:#111827;
+}
+
+.multa-tabela{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+    line-height:1.4;
+}
+
+.multa-tabela th,
+.multa-tabela td{
+    padding:9px 8px;
+    border-top:1px solid #e5e7eb;
+    text-align:left;
+    vertical-align:top;
+    color:#1f2937;
+}
+
+.multa-tabela thead th{
+    border-top:0;
+    font-size:13px;
+    color:#4b5563;
+}
+
+.multa-tabela tbody th{
+    font-weight:500;
+}
+
+.multa-tabela td{
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+}
+
+.multa-tabela .multa-sem th,
+.multa-tabela .multa-sem td{
+    background:#f0fdf4;
+    color:#166534;
+}
+
+.multa-conta{
+    margin:10px 0 0;
+    font-size:13px;
+    line-height:1.5;
+    color:#4b5563;
+    text-align:left;
+}
+
+.resumo-multas{
+    margin-top:14px;
+}
+
+.resumo-multas summary{
+    cursor:pointer;
+    font-weight:600;
+    color:#1f2937;
+}

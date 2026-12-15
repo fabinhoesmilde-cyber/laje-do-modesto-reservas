@@ -51,6 +51,20 @@ def _reserva_cancelada_com_taxa():
     return r
 
 
+def _reserva_da_regra_v2(cancelada=False):
+    r = _reserva_de_exemplo()
+    r.politica_cancelamento = "v2"
+    r.valor_base = Decimal("700.00")
+    r.valor_desconto = Decimal("0")
+    r.valor_materiais = Decimal("60.00")
+    if cancelada:
+        # 30% de 1.140 - 20 (taxa de serviço) - 60 (materiais) = 318
+        r.percentual_multa = 30
+        r.taxa_cancelamento = Decimal("338.00")
+        r.valor_reembolso = Decimal("802.00")
+    return r
+
+
 def _comprovante_de_exemplo(r):
     """Dados do PDF de exemplo (os mesmos campos de dados_do_comprovante)."""
     from django.utils import timezone
@@ -87,6 +101,13 @@ def _exemplos():
          lambda: enviar_email_reinicio(usuario, "TOKEN-DE-EXEMPLO")),
         ("Reserva confirmada (pagamento aprovado), com o comprovante em PDF",
          lambda: emails.enviar_reserva_confirmada(r, _comprovante_de_exemplo(r))),
+        ("Reserva confirmada pela regra de cancelamento v2, com a tabela de multas",
+         lambda: emails.enviar_reserva_confirmada(
+             _reserva_da_regra_v2(), _comprovante_de_exemplo(r))),
+        ("Cancelamento com multa (regra v2) aprovado pelo administrador",
+         lambda: emails.enviar_reserva_cancelada_pelo_cliente(
+             _reserva_da_regra_v2(cancelada=True),
+             {"automatico": Decimal("802.00"), "manual": Decimal("0")}, "aprovado")),
         ("Cancelada pelo cliente no prazo de arrependimento",
          lambda: emails.enviar_reserva_cancelada_pelo_cliente(
              r, {"automatico": Decimal("1140.00"), "manual": Decimal("0")}, "arrependimento")),

@@ -104,13 +104,47 @@ A confirmação do pagamento integral será suficiente para validar a reserva.
 
 Só reservas **confirmadas** podem ser canceladas, e somente pelo próprio cliente logado, **até o horário de início da festa** (depois disso o espaço já está em uso).
 
-* **Até 7 dias antes do evento:** o cancelamento é automático, sem taxa, com reembolso integral do valor pago.
-* **Arrependimento (art. 49 do CDC):** em até **7 dias da contratação**, o cancelamento também é automático, sem taxa e com reembolso integral, qualquer que seja a data do evento. A contratação é a data do primeiro pagamento (sem pagamento, a criação da reserva); o dia da contratação não conta e o 7º dia conta. Pagamentos de alteração não reabrem o prazo.
-* **Com menos de 7 dias para o evento e depois dos 7 dias da contratação:** fica retida a **taxa de serviço** (RN-208) e é cobrada multa de **20% do restante** do valor da reserva. O pedido fica em `CANCELAMENTO_SOLICITADO` e depende da aprovação do administrador.
+**Cada reserva guarda a regra com que foi vendida** (`politica_cancelamento`) e ela não muda depois, nem com alteração da reserva. A reserva feita no site usa a regra do Regulamento que o cliente aceitou; a v2 começa quando o administrador publica um Regulamento marcado com ela. Reservas anteriores e as criadas pelo painel ficam na v1.
 
-A taxa e o valor a devolver são calculados no momento do pedido e guardados na reserva. Antes de confirmar, o cliente vê esses valores.
+**Nas duas regras, primeiro se confere o arrependimento (art. 49 do CDC):** em até **7 dias da contratação**, o cancelamento é automático, sem multa e com reembolso integral, qualquer que seja a data do evento. A contratação é a data do primeiro pagamento (sem pagamento, a criação da reserva); o dia da contratação não conta e o 7º dia conta. Pagamentos de alteração não reabrem o prazo.
 
-A devolução é feita pelo **Mercado Pago**, no mesmo meio de pagamento: na hora, no cancelamento sem taxa; na aprovação, no cancelamento com taxa. A parte que não foi paga pelo Mercado Pago (reserva criada pelo administrador, por exemplo) é devolvida **manualmente** pelo administrador, e o sistema a mostra em "Devoluções pendentes".
+### Regra v2 (reservas novas do site)
+
+Passado o arrependimento, sempre há multa, e o pedido fica em `CANCELAMENTO_SOLICITADO` até o administrador aprovar:
+
+| Dias que faltam para o evento | Multa |
+|---|---|
+| 15 ou mais | 20% |
+| 14 a 7 | 30% |
+| 6 a 3 | 40% |
+| menos de 3 | 50% |
+
+* **Base da multa:** valor pago − taxa de serviço − materiais. Horas extras e adicionais **entram** na base.
+* **Materiais de limpeza e higiene** (padrão R$ 60,00, já dentro do valor da festa): sempre devolvidos. O administrador muda o valor em **Configurações > Valores**; cada reserva guarda o da época.
+* **Cupom:** o desconto é dividido na mesma proporção entre a data e os materiais.
+* **Taxa de serviço** (RN-208): fica retida quando há multa.
+* Antes de pagar, o cliente vê a tabela com os valores da reserva e marca um aceite próprio (além do aceite dos documentos). A data e hora ficam em `politica_aceita_em`. Sem esse aceite o servidor não cria a reserva.
+
+Exemplos com R$ 720,00 pagos (data 640 + materiais 60 + taxa 20):
+
+| Situação | Multa | Taxa retida | Devolve |
+|---|---|---|---|
+| Arrependimento | 0 | 0 | R$ 720,00 |
+| Faltam 30 dias | R$ 128,00 | R$ 20,00 | R$ 572,00 |
+| Faltam 10 dias | R$ 192,00 | R$ 20,00 | R$ 508,00 |
+| Faltam 5 dias | R$ 256,00 | R$ 20,00 | R$ 444,00 |
+| Faltam 2 dias | R$ 320,00 | R$ 20,00 | R$ 380,00 |
+
+### Regra v1 (reservas antigas e do painel)
+
+* **Até 7 dias antes do evento:** automático, sem taxa, com reembolso integral.
+* **Com menos de 7 dias para o evento e depois dos 7 dias da contratação:** fica retida a **taxa de serviço** e é cobrada multa de **20% do restante**. Depende da aprovação do administrador.
+
+### Nas duas regras
+
+O percentual, o valor retido e o valor a devolver são calculados no momento do pedido e guardados na reserva: na aprovação vale o que o cliente viu, mesmo que a multa tenha subido de faixa na espera. Se a conta mudar entre o cliente abrir a tela e confirmar (virada do dia), o sistema não cancela e mostra o valor novo.
+
+A devolução é feita pelo **Mercado Pago**, no mesmo meio de pagamento: na hora, no cancelamento sem multa; na aprovação, no cancelamento com multa. A parte que não foi paga pelo Mercado Pago (reserva criada pelo administrador, por exemplo) é devolvida **manualmente** pelo administrador, e o sistema a mostra em "Devoluções pendentes".
 
 O administrador também pode cancelar uma reserva, com devolução integral ou pela regra do prazo.
 
@@ -138,7 +172,7 @@ Cada reserva tem uma **taxa de serviço** fixa (padrão **R$ 20,00**), cobrada �
 
 * O **cupom não desconta** a taxa: o desconto vale sobre festa, horas extras e adicionais; a taxa entra depois.
 * Na reserva criada pelo painel a taxa é cobrada por padrão, e o administrador pode tirar.
-* No cancelamento grátis (prazo ou arrependimento) a taxa **volta junto**. Fora do prazo grátis ela fica retida e a multa de 20% vale só sobre o restante.
+* No cancelamento sem multa a taxa **volta junto**. Quando há multa ela fica retida, e a multa não é calculada sobre ela (RN-206).
 
 ---
 
@@ -248,6 +282,8 @@ Ao reservar, o cliente **aceita** os Termos de Locação e o Regulamento e decla
 
 Quando uma versão nova é marcada como mudança relevante, o próximo pedido de alteração do cliente exige o aceite dela.
 
+O Regulamento também define a regra de cancelamento das reservas novas (RN-206). Na regra v2, a tabela de multas tem um aceite próprio.
+
 ## RN-604 — Direitos do consumidor
 
 Nenhum documento ou aceite pode afastar direitos previstos em lei. Em especial, o direito de arrependimento do art. 49 do CDC é aplicado no cancelamento (RN-206).
@@ -266,6 +302,6 @@ Caso uma nova regra seja criada futuramente, este documento deverá ser atualiza
 
 ---
 
-**Versão:** 1.2
+**Versão:** 1.3
 
 **Status:** Em desenvolvimento

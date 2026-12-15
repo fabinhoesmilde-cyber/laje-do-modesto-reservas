@@ -91,6 +91,7 @@
         <strong>Reserva</strong>
         <span id="summary-reserva">R$ 0,00</span>
     </div>
+    <p class="summary-incluso" id="summary-divisao" hidden></p>
     <p class="summary-incluso" data-incluso-nomes></p>
 
     <div class="summary-item">
@@ -286,9 +287,10 @@
                     <h4>Pagamento e cancelamento</h4>
                     <ul>
                         <li><span aria-hidden="true">💳</span><span>Pagamento integral pelo Mercado Pago, em até 30 minutos. Não há caução.</span></li>
-                        <li><span aria-hidden="true">↩️</span><span>Cancelamento <strong>grátis até 7 dias antes</strong> do evento, com devolução integral.</span></li>
+                        <li data-politica="v1"><span aria-hidden="true">↩️</span><span>Cancelamento <strong>grátis até 7 dias antes</strong> do evento, com devolução integral.</span></li>
                         <li><span aria-hidden="true">🛡️</span><span><strong>Arrependimento:</strong> nos <strong>7 dias seguintes à contratação</strong>, você pode cancelar sem taxa e recebe tudo de volta, mesmo que o evento esteja perto (art. 49 do Código de Defesa do Consumidor).</span></li>
-                        <li><span aria-hidden="true">⚠️</span><span>Fora desses dois casos (<strong>menos de 7 dias para o evento e mais de 7 dias da contratação</strong>), a <strong>taxa de serviço fica retida</strong> e é cobrada <strong>taxa de 20%</strong> sobre o restante do valor, e o cancelamento passa pela aprovação da Laje.</span></li>
+                        <li data-politica="v1"><span aria-hidden="true">⚠️</span><span>Fora desses dois casos (<strong>menos de 7 dias para o evento e mais de 7 dias da contratação</strong>), a <strong>taxa de serviço fica retida</strong> e é cobrada <strong>taxa de 20%</strong> sobre o restante do valor, e o cancelamento passa pela aprovação da Laje.</span></li>
+                        <li data-politica="v2" hidden><span aria-hidden="true">⚠️</span><span><strong>Depois desses 7 dias, há multa de 20% a 50%</strong>, conforme os dias que faltam para o evento. Veja a <strong>tabela de multas</strong> abaixo, com os valores da sua reserva. O cancelamento com multa passa pela aprovação da Laje.</span></li>
                         <li><span aria-hidden="true">⛔</span><span><strong>Depois que a festa começa, não é possível cancelar.</strong></span></li>
                     </ul>
 
@@ -368,6 +370,7 @@
 
                         <dl class="resumo-precos">
                             <div><dt id="final-reserva-rotulo">Reserva</dt><dd id="final-reserva"></dd></div>
+                            <div id="final-linha-materiais" hidden><dt>Materiais de limpeza e higiene</dt><dd id="final-materiais"></dd></div>
                             <div id="final-linha-horas"><dt>Horas extras</dt><dd id="final-horas"></dd></div>
                             <div id="final-linha-adicionais"><dt>Adicionais</dt><dd id="final-valor-adicionais"></dd></div>
                             <div id="final-linha-desconto" class="resumo-desconto"><dt>Desconto</dt><dd id="final-desconto"></dd></div>
@@ -393,6 +396,12 @@
                             <span>Total</span>
                             <strong id="final-total"></strong>
                         </div>
+
+                        <details class="resumo-multas" data-politica="v2" hidden>
+                            <summary>Se você cancelar: multa e valor devolvido</summary>
+                            <table class="multa-tabela" data-multa-tabela></table>
+                            <p class="multa-conta" data-multa-conta></p>
+                        </details>
 
                         <p class="resumo-nota">Pagamento integral pelo Mercado Pago, logo após finalizar.</p>
                     </aside>
@@ -425,6 +434,7 @@
 <script src="../js/config.js"></script>
 <script src="../js/reserva/estado.js"></script>
 <script src="../js/reserva/reserva-service.js"></script>
+<script src="../js/reserva/politica-cancelamento.js"></script>
 <script src="../js/reserva/configuracao-service.js"></script>
 <script src="../js/reserva/adicional-service.js"></script>
 <script src="../js/reserva/controller.js"></script>

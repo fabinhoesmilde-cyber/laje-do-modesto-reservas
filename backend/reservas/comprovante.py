@@ -116,7 +116,10 @@ def dados_do_comprovante(reserva):
     taxa = Decimal(reserva.valor_taxa_servico or 0)
     total = Decimal(reserva.valor_total or 0)
 
-    itens = [(f"Locação do espaço ({DURACAO_BASE_HORAS} horas)", base)]
+    materiais = Decimal(getattr(reserva, "valor_materiais", 0) or 0)
+    itens = [(f"Locação do espaço ({DURACAO_BASE_HORAS} horas)", base - materiais)]
+    if materiais > 0:
+        itens.append(("Materiais de limpeza e higiene", materiais))
 
     # As horas extras não têm campo próprio: são o que sobra do total.
     extras = total - taxa + desconto - base - adicionais_total

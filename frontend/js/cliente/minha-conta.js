@@ -167,6 +167,9 @@ function montarCartao(reserva) {
     mostrarPedidoDeAlteracao(cartao, reserva);
 
     if (reserva.taxa_cancelamento !== undefined) {
+        if (reserva.politica_cancelamento === "v2" && reserva.percentual_multa) {
+            cartao.append(linha("Multa", `${reserva.percentual_multa}%`));
+        }
         cartao.append(linha(
             "Valor retido",
             formatarReais(reserva.taxa_cancelamento)
@@ -209,7 +212,38 @@ function abrirCancelamento(cartao, reserva) {
     const previa = reserva.previa_cancelamento;
     const caixa = criar("div", null, "caixa-acao");
 
-    if (previa.arrependimento) {
+    if (previa.politica === "v2" && !previa.arrependimento) {
+        caixa.append(criar(
+            "p",
+            `O prazo de arrependimento (7 dias da contratação) já passou e ` +
+            (previa.dias_restantes === 0
+                ? "o evento é hoje"
+                : previa.dias_restantes === 1
+                    ? "falta 1 dia para o evento"
+                    : `faltam ${previa.dias_restantes} dias para o evento`) +
+            `: há multa de ${previa.percentual}%. Confira antes de confirmar:`
+        ));
+        caixa.append(linha("Valor pago na reserva", formatarReais(reserva.valor_total)));
+        caixa.append(linha(
+            `Multa (${previa.percentual}% de ${formatarReais(previa.base_da_multa)})`,
+            `− ${formatarReais(previa.multa)}`
+        ));
+        if (Number(previa.taxa_servico_retida) > 0) {
+            caixa.append(linha(
+                "Taxa de serviço (não devolvida)",
+                `− ${formatarReais(previa.taxa_servico_retida)}`
+            ));
+        }
+        caixa.append(linha("Você recebe de volta", formatarReais(previa.reembolso)));
+        caixa.append(criar(
+            "p",
+            (Number(previa.materiais) > 0
+                ? `Os materiais de limpeza e higiene (${formatarReais(previa.materiais)}) não têm multa e já estão no valor devolvido. `
+                : "") +
+            `O pedido depende de aprovação da Laje do Modesto.`,
+            "detalhe-cancelamento"
+        ));
+    } else if (previa.arrependimento) {
         caixa.append(criar(
             "p",
             `Você está no prazo de arrependimento (até 7 dias da contratação): ` +
@@ -246,8 +280,21 @@ function abrirCancelamento(cartao, reserva) {
 
         const resultado = await chamarApi(
             `/cliente/minhas-reservas/${encodeURIComponent(reserva.codigo_reserva)}/cancelar/`,
-            { metodo: "POST", autenticado: true }
+            {
+                metodo: "POST",
+                autenticado: true,
+                // O valor retido que está na tela: se mudou (virou o dia), o
+                // servidor não cancela e mostramos a conta nova.
+                corpo: { taxa_vista: previa.taxa }
+            }
         );
+
+        if (resultado.status === 409) {
+            await carregarReservas();
+            mostrarMensagem(mensagemConta, resultado.dados.erro, "erro");
+            mensagemConta.scrollIntoView({ block: "center" });
+            return;
+        }
 
         if (!resultado.ok) {
             confirmar.disabled = false;

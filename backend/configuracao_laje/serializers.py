@@ -11,9 +11,31 @@ def _minutos(hora):
 
 class ConfiguracaoReservaSerializer(serializers.ModelSerializer):
 
+    # Regra de cancelamento das reservas novas (a do Regulamento vigente) e
+    # a tabela de multas. Só leitura: a regra muda ao publicar o Regulamento.
+    politica_cancelamento = serializers.SerializerMethodField()
+    faixas_cancelamento = serializers.SerializerMethodField()
+
     class Meta:
         model = ConfiguracaoReserva
         fields = "__all__"
+
+    def get_politica_cancelamento(self, obj):
+        from documentos.models import politica_de_cancelamento_vigente
+
+        return politica_de_cancelamento_vigente()
+
+    def get_faixas_cancelamento(self, obj):
+        from reservas.regras import faixas_para_mostrar
+
+        return faixas_para_mostrar()
+
+    def validate_valor_materiais(self, valor):
+        if valor < 0:
+            raise serializers.ValidationError(
+                "O valor dos materiais não pode ser negativo."
+            )
+        return valor
 
     def validate_taxa_servico(self, valor):
         if valor < 0:
@@ -22,6 +44,22 @@ class ConfiguracaoReservaSerializer(serializers.ModelSerializer):
 
     def validate(self, dados):
         atual = self.instance
+
+        base = dados.get("valor_base", getattr(atual, "valor_base", None))
+        materiais = dados.get(
+            "valor_materiais", getattr(atual, "valor_materiais", None)
+        )
+        if (
+            ("valor_base" in dados or "valor_materiais" in dados)
+            and base is not None and materiais is not None and materiais > base
+        ):
+            raise serializers.ValidationError({
+                "valor_materiais": (
+                    "O valor dos materiais faz parte do valor da festa e não "
+                    "pode ser maior que ele."
+                )
+            })
+
         minima = dados.get(
             "hora_inicio_minima", getattr(atual, "hora_inicio_minima", None)
         )

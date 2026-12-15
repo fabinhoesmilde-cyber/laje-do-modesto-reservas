@@ -133,10 +133,12 @@ O início da festa deve ser em hora cheia, entre **08:00 e 21:00**. A duração 
 
 Somente o cliente logado pode cancelar, e apenas reservas confirmadas e de data futura.
 
-* Até 7 dias antes do evento: o cancelamento é feito na hora, sem taxa.
-* Com menos de 7 dias: é cobrada taxa de 20% do valor total; o pedido fica aguardando a aprovação do administrador.
+Cada reserva segue a regra de cancelamento com que foi feita (RN-206). Nas reservas novas (regra v2):
 
-Antes de confirmar, o sistema mostra ao cliente a taxa e o valor a devolver.
+* Até 7 dias depois da contratação (arrependimento): o cancelamento é feito na hora, sem multa, com devolução de tudo.
+* Depois disso: multa de 20%, 30%, 40% ou 50%, conforme os dias que faltam para o evento; o pedido fica aguardando a aprovação do administrador.
+
+Antes de pagar, o cliente vê e aceita a tabela de multas. Antes de confirmar o cancelamento, o sistema mostra o percentual, a multa e o valor a devolver.
 
 ---
 

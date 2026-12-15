@@ -318,7 +318,8 @@ def exportar(request, tipo):
             ["Código", "Data", "Início", "Fim", "Status", "Cliente", "CPF",
              "Telefone", "E-mail", "Convidados", "Horas extras", "Base",
              "Adicionais", "Desconto", "Cupom", "Taxa de serviço", "Total", "Taxa cancelamento",
-             "Devolvido"],
+             "Devolvido", "Materiais (incluídos na base)", "Regra de cancelamento",
+             "Multa (%)"],
             (
                 [
                     r.codigo_reserva, r.data_reserva.strftime("%d/%m/%Y"),
@@ -331,6 +332,8 @@ def exportar(request, tipo):
                     _br(r.valor_taxa_servico), _br(r.valor_total),
                     _br(r.taxa_cancelamento) if r.taxa_cancelamento is not None else "",
                     _br(r.valor_reembolso) if r.valor_reembolso is not None else "",
+                    _br(r.valor_materiais), r.politica_cancelamento,
+                    r.percentual_multa if r.percentual_multa is not None else "",
                 ]
                 for r in reservas
             ),

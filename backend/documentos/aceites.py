@@ -14,6 +14,8 @@ import ipaddress
 
 from django.conf import settings
 
+from reservas.regras import POLITICA_V1
+
 from .models import Aceite, Documento
 
 NATUREZA_NA_RESERVA = {
@@ -81,6 +83,18 @@ def conferir_aceites(enviados):
             faltando=faltando,
         )
     return itens
+
+
+def politica_dos_aceites(itens):
+    """
+    Regra de cancelamento da reserva: a do Regulamento que o cliente acabou
+    de aceitar (e não a vigente no instante seguinte). Sem Regulamento
+    publicado, a v1.
+    """
+    for documento, _ in itens:
+        if documento.tipo == Documento.REGULAMENTO:
+            return documento.politica_cancelamento
+    return POLITICA_V1
 
 
 def ip_do_pedido(request):

@@ -23,7 +23,7 @@ reserva se confirma sozinha; o dono administra tudo por um painel.
   confirma o pagamento mesmo se o aviso não chegar.
 - **Devolução pelo painel**, integral ou pela regra do prazo, incluindo o
   direito de arrependimento do Código de Defesa do Consumidor (art. 49).
-- **729 testes automatizados** cobrindo regras de negócio, pagamentos,
+- **Mais de 750 testes automatizados** cobrindo regras de negócio, pagamentos,
   permissões e cancelamentos.
 - **Segurança:** login do painel com **código enviado por e-mail** (dois
   fatores), sessão em **cookies HttpOnly/SameSite com proteção CSRF**,

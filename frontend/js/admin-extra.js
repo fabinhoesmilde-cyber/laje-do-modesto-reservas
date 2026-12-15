@@ -505,6 +505,7 @@ async function abrirNovaReserva() {
     cobrarTaxa.checked = true;
     elx("span", "", "Cobrar a taxa de serviço", rotTaxa);
     cobrarTaxa.addEventListener("change", atualizarPrevia);
+    elx("p", "painel-dica", "Reservas criadas aqui seguem a regra de cancelamento v1 (grátis até 7 dias antes), porque o cliente não aceitou a tabela de multas no site.", blocoPag);
 
     const rotCob = elx("label", "", "Pagamento", blocoPag);
     rotCob.htmlFor = "nrCobranca";

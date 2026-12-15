@@ -5,7 +5,7 @@ from django.utils import timezone
 from clientes.models import Cliente
 from cupons.models import Cupom
 from adicionais.models import Adicional
-from .regras import MAX_CONVIDADOS
+from .regras import MAX_CONVIDADOS, POLITICA_V1, POLITICAS_CANCELAMENTO
 
 
 class StatusReserva(models.Model):
@@ -21,7 +21,28 @@ class StatusReserva(models.Model):
         return self.nome
 
 
+class PoliticaImutavel(Exception):
+    """Tentativa de trocar a política de cancelamento de uma reserva vendida."""
+
+
+# Gravados na venda e nunca mais alterados (RN-206).
+CAMPOS_DA_POLITICA = (
+    "politica_cancelamento", "politica_aceita_em", "valor_materiais",
+)
+
+
+class ReservaQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        if set(kwargs) & set(CAMPOS_DA_POLITICA):
+            raise PoliticaImutavel(
+                "A política de cancelamento da reserva não pode ser alterada."
+            )
+        return super().update(**kwargs)
+
+
 class Reserva(models.Model):
+    objects = ReservaQuerySet.as_manager()
+
     cliente = models.ForeignKey(
         Cliente,
         on_delete=models.PROTECT
@@ -90,6 +111,29 @@ class Reserva(models.Model):
         decimal_places=2
     )
 
+    # Parte do valor_base que cobre os materiais de limpeza e higiene. Já
+    # está dentro de valor_base (não é somada) e nunca é retida. Só existe
+    # na política v2; é o valor antes do cupom.
+    valor_materiais = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
+
+    # Regra de cancelamento com que a reserva foi vendida e quando o cliente
+    # aceitou a tabela de multas. O aceite do Regulamento (versão, data, IP)
+    # fica em documentos.Aceite.
+    politica_cancelamento = models.CharField(
+        max_length=10,
+        choices=POLITICAS_CANCELAMENTO,
+        default=POLITICA_V1
+    )
+
+    politica_aceita_em = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
     horas_extras = models.PositiveIntegerField(
         default=0
     )
@@ -107,6 +151,12 @@ class Reserva(models.Model):
     taxa_cancelamento = models.DecimalField(
         max_digits=10,
         decimal_places=2,
+        null=True,
+        blank=True
+    )
+
+    # Percentual da multa no dia do pedido de cancelamento.
+    percentual_multa = models.PositiveSmallIntegerField(
         null=True,
         blank=True
     )
@@ -185,11 +235,35 @@ class Reserva(models.Model):
     blank=True,
     null=True
     )
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        reserva = super().from_db(db, field_names, values)
+        reserva._guardar_politica_gravada()
+        return reserva
+
+    def _guardar_politica_gravada(self):
+        # __dict__: não busca no banco um campo deixado de fora por only().
+        self._politica_gravada = {
+            campo: self.__dict__[campo]
+            for campo in CAMPOS_DA_POLITICA if campo in self.__dict__
+        }
+
+    def refresh_from_db(self, *args, **kwargs):
+        super().refresh_from_db(*args, **kwargs)
+        self._guardar_politica_gravada()
+
     def save(self, *args, **kwargs):
         if not self.codigo_reserva:
             self.codigo_reserva = f"LDM-{uuid.uuid4().hex[:8].upper()}"
 
+        for campo, gravado in getattr(self, "_politica_gravada", {}).items():
+            if self.__dict__.get(campo, gravado) != gravado:
+                raise PoliticaImutavel(
+                    "A política de cancelamento da reserva não pode ser alterada."
+                )
+
         super().save(*args, **kwargs)
+        self._guardar_politica_gravada()
 
     def pagamento_vencido(self, agora=None):
         """True se aguarda pagamento e o prazo para pagar já passou."""

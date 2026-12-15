@@ -55,7 +55,14 @@ def cancelar_minha_reserva(request, codigo):
         return nao_encontrada()
 
     try:
-        resultado = cancelar_reserva(reserva, usuario=request.user)
+        resultado = cancelar_reserva(
+            reserva,
+            usuario=request.user,
+            taxa_vista=(
+                request.data.get("taxa_vista")
+                if isinstance(request.data, dict) else None
+            ),
+        )
     except ErroDeRegra as erro:
         transaction.set_rollback(True)
         return Response({"erro": erro.mensagem}, status=erro.codigo)

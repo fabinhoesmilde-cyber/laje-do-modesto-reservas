@@ -465,6 +465,8 @@ def nova_reserva(request):
     if pedido["observacao"]:
         nota += f"\n{pedido['observacao']}"
 
+    # Fica na política v1 (padrão): quem reserva por fora não viu nem aceitou
+    # a tabela de multas da v2 no site (RN-206).
     reserva = Reserva.objects.create(
         cliente=cliente,
         status=confirmada,
