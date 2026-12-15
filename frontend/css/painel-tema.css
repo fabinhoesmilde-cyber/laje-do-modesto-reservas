@@ -1009,6 +1009,40 @@ a { color: var(--p-ouro-escuro); }
     border-color: #b45309;
 }
 
+/* Data bloqueada: só informa, não abre nada */
+#admin-calendar .fc-event.agenda-bloqueio,
+#admin-calendar .fc-event.agenda-bloqueio:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+    cursor: default;
+    filter: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+}
+
+/* Motivo muito longo: até 5 linhas, para não esticar o mês */
+#admin-calendar .agenda-bloqueio .fc-event-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+}
+
+@media (max-width: 600px) {
+    #admin-calendar .fc-event.agenda-bloqueio {
+        padding: 2px;
+        margin: 1px;
+        font-size: 9px;
+    }
+}
+
+.agenda-aviso {
+    margin: 0 0 16px;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
 #admin-calendar .fc-daygrid-more-link { color: var(--p-ouro-escuro); }
 
 /* ---------- CELULAR E TABLET ---------- */

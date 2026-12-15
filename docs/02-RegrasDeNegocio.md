@@ -226,7 +226,7 @@ O administrador poderá bloquear datas por qualquer motivo, como:
 * Reformas
 * Qualquer outro motivo operacional
 
-Datas bloqueadas não poderão ser reservadas pelos clientes.
+Datas bloqueadas não poderão ser reservadas pelos clientes. Elas aparecem na agenda do administrador com faixa vermelha e a etiqueta "Bloqueado: motivo".
 
 ---
 

@@ -4,6 +4,7 @@ if (!painelComSessao()) {
 }
 
 let reservas = [];
+let diasBloqueados = [];
 
 // Reservas canceladas ou expiradas (o cliente não pagou a tempo) não
 // seguram o dia: ficam fora da agenda, como no calendário do site.
@@ -25,6 +26,37 @@ function eventoDaAgenda(reserva) {
         classNames: aviso ? [aviso.classe] : [],
         extendedProps: { codigo: reserva.codigo_reserva },
     };
+}
+
+// Data bloqueada pelo administrador (Configurações > Dias Bloqueados):
+// faixa vermelha só informativa, sem "codigo", por isso o clique não abre nada.
+function eventoDeBloqueio(dia) {
+    const motivo = (dia.motivo || "").trim();
+    return {
+        title: motivo ? `Bloqueado: ${motivo}` : "Bloqueado",
+        start: dia.data,
+        allDay: true,
+        classNames: ["agenda-bloqueio"],
+    };
+}
+
+// Se esta busca falhar, as reservas continuam aparecendo e o administrador
+// é avisado: uma agenda sem bloqueios não pode parecer completa.
+async function carregarDiasBloqueados() {
+
+    try {
+
+        const resposta = await fetchPainel(`${API_URL}/dias-bloqueados/`);
+        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+        diasBloqueados = await resposta.json();
+
+    } catch (erro) {
+
+        console.error(erro);
+        document.getElementById("agenda-aviso-bloqueios").hidden = false;
+
+    }
+
 }
 
 async function carregarReservas() {
@@ -60,7 +92,7 @@ let calendar;
 
 async function iniciarAgenda() {
 
-    await carregarReservas();
+    await Promise.all([carregarReservas(), carregarDiasBloqueados()]);
 
     const calendarEl =
         document.getElementById("admin-calendar");
@@ -77,15 +109,23 @@ calendar = new FullCalendar.Calendar(calendarEl, {
 
     height: "auto",
 
-    events: reservas
-        .filter(reserva => !STATUS_FORA_DA_AGENDA.includes(reserva.status_nome))
-        .map(eventoDaAgenda),
+    events: [
+        ...diasBloqueados.map(eventoDeBloqueio),
+        ...reservas
+            .filter(reserva => !STATUS_FORA_DA_AGENDA.includes(reserva.status_nome))
+            .map(eventoDaAgenda),
+    ],
+
+    // Texto completo também ao passar o mouse.
+    eventDidMount: function (info) {
+        info.el.title = info.event.title;
+    },
 
 eventClick: function (info) {
 
-    abrirReserva(
-        info.event.extendedProps.codigo
-    );
+    const codigo = info.event.extendedProps.codigo;
+    if (!codigo) return; // data bloqueada
+    abrirReserva(codigo);
 
 }
 

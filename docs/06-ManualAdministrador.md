@@ -123,6 +123,10 @@ Exemplos:
 * Eventos particulares.
 * Reformas.
 
+Cada data bloqueada aparece na **Agenda** com uma faixa vermelha e a
+etiqueta "Bloqueado: motivo". A faixa só informa: clicar nela não abre
+nada. Para bloquear ou liberar uma data, use **Configurações → Dias Bloqueados**.
+
 ---
 
 # Cupons

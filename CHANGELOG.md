@@ -31,6 +31,16 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Correção: datas bloqueadas na agenda do administrador
+
+* A agenda do painel buscava só as reservas. Agora também mostra as datas
+  bloqueadas, com faixa vermelha e a etiqueta "Bloqueado: motivo"
+  (clicar não abre nada), e a cor entrou na legenda.
+* Se as datas bloqueadas não carregarem, as reservas continuam na tela e
+  aparece um aviso.
+
+---
+
 # Visual novo do painel
 
 * Painel nas cores da marca (preto, branco e dourado), com o logotipo
