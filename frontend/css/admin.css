@@ -2739,11 +2739,22 @@ i.cfg-titulo-icone {
 
 /* Já vem dentro de outro adicional marcado */
 .form-nova-reserva .aviso-incluso{
+    flex-basis:100%;
+    margin-left:24px;
     color:#15803d;
     font-weight:600;
 }
 
+.form-nova-reserva .aviso-incluso:empty{
+    display:none;
+}
+
+.form-nova-reserva .opcao-bloqueada{
+    flex-wrap:wrap;
+}
+
 .form-nova-reserva .opcao-bloqueada > span{
+    flex:1;
     color:#6b7280;
 }
 
