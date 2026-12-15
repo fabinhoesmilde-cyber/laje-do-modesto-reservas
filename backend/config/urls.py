@@ -64,6 +64,7 @@ urlpatterns = [
     path('api/', include('documentos.urls')),
     path('api/', include('avaliacoes.urls')),
     path('api/', include('notificacoes.urls')),
+    path('api/', include('visitas.urls')),
 
     # Valores da reserva
     path(

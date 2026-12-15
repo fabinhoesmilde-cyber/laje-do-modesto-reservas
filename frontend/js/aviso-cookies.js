@@ -2,9 +2,11 @@
 // AVISO DE COOKIES E ARMAZENAMENTO + LINKS DO RODAPÉ
 //
 // O site hoje NÃO usa cookies próprios nem ferramentas opcionais
-// (estatística, publicidade, redes sociais). Guarda no navegador só o
-// necessário para funcionar (lista em ARMAZENAMENTO_NECESSARIO). Por
-// isso o aviso é informativo: não há o que aceitar ou recusar.
+// (estatística de terceiros, publicidade, redes sociais). Guarda no
+// navegador só o necessário para funcionar (lista em
+// ARMAZENAMENTO_NECESSARIO). Por isso o aviso é informativo: não há o que
+// aceitar ou recusar. A contagem de visitantes (js/visita.js) é própria e
+// não guarda nada no navegador; está explicada na janela de detalhes.
 //
 // Se um dia entrar uma ferramenta opcional, cadastre-a em
 // CATEGORIAS_OPCIONAIS: o aviso passa a mostrar "Aceitar", "Recusar" e
@@ -17,8 +19,9 @@
 
 const consentimento = (() => {
 
-    // Mude a versão quando a lista abaixo mudar: o aviso aparece de novo.
-    const VERSAO_AVISO = 1;
+    // Mude a versão quando os detalhes abaixo mudarem: o aviso aparece de
+    // novo. (2: passou a explicar a contagem de visitantes.)
+    const VERSAO_AVISO = 2;
     const CHAVE = "preferenciasCookies";
 
     const ARMAZENAMENTO_NECESSARIO = [
@@ -223,6 +226,11 @@ const consentimento = (() => {
             el("span", "", item.para, li);
             el("small", "", `${item.onde} · ${item.duracao}`, li);
         });
+
+        // Contagem própria de visitantes (nada fica no navegador)
+        const contagem = el("section", "cookies-grupo", undefined, corpo);
+        el("h3", "", "Contagem de visitantes", contagem);
+        el("p", "cookies-dica", "Para saber quantas pessoas visitam o site, o nosso servidor soma um número por dia. Isso não usa cookie, não guarda nada no seu navegador, não passa por outra empresa e não registra quem você é nem as páginas que abriu. O endereço IP não é guardado: vira um código embaralhado, usado só para não contar a mesma pessoa duas vezes no dia, e apagado no dia seguinte. Se o seu navegador estiver com \"não me rastreie\" (Do Not Track ou Global Privacy Control) ligado, a visita não é contada.", contagem);
 
         // Opcionais
         const opcionais = el("section", "cookies-grupo", undefined, corpo);

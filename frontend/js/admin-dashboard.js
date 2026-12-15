@@ -3,6 +3,7 @@
 //
 // - Faturamento por mês e reservas por situação dos últimos 6 meses
 //   (mesmos números do Relatório: /painel/relatorio/).
+// - Visitantes do site (contagem própria: /painel/visitas/).
 // - Notificações recentes (mesma lista do sino: /painel/notificacoes/).
 // - Menu lateral recolhível no celular.
 //
@@ -144,6 +145,38 @@ async function carregarGraficosDashboard() {
     }
 }
 
+async function carregarVisitas() {
+    const caixa = document.getElementById("visitasDoSite");
+    if (!caixa) return;
+    try {
+        const resposta = await fetchAdmin(`${API_URL}/painel/visitas/`);
+        const dados = await lerJson(resposta);
+        if (!resposta.ok) throw new Error();
+
+        caixa.replaceChildren();
+        const lista = elx("dl", "visitas-numeros", undefined, caixa);
+        [
+            ["Hoje", dados.hoje],
+            ["Últimos 7 dias", dados.ultimos_7_dias],
+            ["Este mês", dados.mes],
+            ["Total", dados.total]
+        ].forEach(([rotulo, numero]) => {
+            const item = elx("div", "", undefined, lista);
+            elx("dt", "", rotulo, item);
+            elx("dd", "", Number(numero || 0).toLocaleString("pt-BR"), item);
+        });
+
+        const desde = document.getElementById("dicaVisitas");
+        if (desde && dados.desde) desde.textContent = `Estimativa, contando desde ${dataBr(dados.desde)}`;
+
+        elx("p", "dash-rodape",
+            "Número aproximado de pessoas por dia. Quem volta em outro dia, ou usa outro aparelho, conta de novo. " +
+            "Robôs conhecidos e administradores com o painel aberto não contam.", caixa);
+    } catch {
+        caixa.replaceChildren(elx("p", "painel-vazio", "Não foi possível carregar os visitantes."));
+    }
+}
+
 async function carregarAvisosRecentes() {
     const caixa = document.getElementById("avisosRecentes");
     if (!caixa) return;
@@ -216,5 +249,6 @@ function prepararMenuPainel() {
 document.addEventListener("DOMContentLoaded", () => {
     prepararMenuPainel();
     carregarGraficosDashboard();
+    carregarVisitas();
     carregarAvisosRecentes();
 });

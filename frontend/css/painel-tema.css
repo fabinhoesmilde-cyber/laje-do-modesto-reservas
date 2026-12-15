@@ -416,6 +416,34 @@ a { color: var(--p-ouro-escuro); }
     color: var(--p-suave);
 }
 
+/* Visitantes do site */
+.cartao-visitas { margin-bottom: 20px; }
+
+.visitas-numeros {
+    margin: 0 0 14px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.visitas-numeros dt {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--p-suave);
+}
+
+.visitas-numeros dd {
+    margin: 4px 0 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--p-tinta);
+}
+
+@media (max-width: 600px) {
+    .visitas-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* Reservas por situação */
 .dash-situacoes {
     list-style: none;
