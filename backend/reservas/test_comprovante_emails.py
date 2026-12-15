@@ -121,6 +121,11 @@ class TesteDadosDoComprovante(Base):
         self.assertTrue(pdf.startswith(b"%PDF"))
         self.assertGreater(len(pdf), 1000)
 
+    def test_o_arquivo_do_logotipo_existe(self):
+        # Sem o arquivo, o PDF sai sem logotipo e sem erro: só o teste avisa.
+        self.assertTrue(comprovante.LOGO.exists())
+        self.assertIsNotNone(comprovante._logo(3.2))
+
     def test_pdf_sem_dados_de_contato_e_sem_logotipo(self):
         ConfiguracaoReserva.objects.filter(pk=1).update(
             telefone="", email_contato="", endereco="")

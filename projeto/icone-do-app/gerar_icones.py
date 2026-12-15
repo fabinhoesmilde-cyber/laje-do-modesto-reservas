@@ -1,5 +1,6 @@
 """
-Gera os ícones do aplicativo (cliente e painel) a partir do logotipo
+Gera os ícones do aplicativo (cliente e painel) e o logotipo do comprovante
+em PDF e da tela "sem internet" a partir do logotipo
 redondo `logo-original.jpg`, sem redesenhar nada: só recorta o que fica
 fora do aro, redimensiona e põe fundo branco onde o sistema exige.
 
@@ -16,6 +17,7 @@ from PIL import Image, ImageDraw
 AQUI = Path(__file__).resolve().parent
 FRONTEND = AQUI.parents[1] / "frontend"
 ICONES = FRONTEND / "assets" / "icons" / "v2"
+LOGO = FRONTEND / "assets" / "img" / "logo-laje-v2.png"
 ABERTURA = FRONTEND / "assets" / "splash" / "v2"
 
 # Borda de fora do aro cinza na imagem original (1254 x 1254)
@@ -72,6 +74,8 @@ def main():
     compor(logo, 64, 64, 64, transparente).save(
         FRONTEND / "pages" / "favicon.ico",
         sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
+
+    compor(logo, 600, 600, 600, transparente).save(LOGO, optimize=True)
 
     for largura, altura in TELAS_DO_IPHONE:
         compor(logo, largura, altura, round(largura * 0.6)).convert("RGB").save(

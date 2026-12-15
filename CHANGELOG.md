@@ -51,8 +51,8 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 * Arte original e script que gera os tamanhos em `projeto/icone-do-app`.
 * Quem já instalou pode precisar remover e instalar de novo (no iPhone,
   sempre).
-* O comprovante em PDF e a página "sem internet" continuam com o logotipo
-  anterior (`assets/img/logo-laje.png`).
+* O comprovante em PDF e a página "sem internet" também usam o logotipo novo
+  (`assets/img/logo-laje-v2.png`).
 
 ---
 

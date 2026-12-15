@@ -22,8 +22,8 @@ from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
-# Mesma imagem usada no site (fundo transparente fora do círculo).
-LOGO = Path(settings.BASE_DIR).parent / "frontend" / "assets" / "img" / "logo-laje.png"
+# Logotipo redondo, o mesmo do aplicativo (fundo transparente fora do círculo).
+LOGO = Path(settings.BASE_DIR).parent / "frontend" / "assets" / "img" / "logo-laje-v2.png"
 
 # Situações de pagamento que contam como dinheiro recebido.
 PAGAMENTOS_RECEBIDOS = ("APROVADO", "PAGO_POR_FORA")

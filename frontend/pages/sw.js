@@ -24,7 +24,7 @@ const PAGINA_OFFLINE = new URL("offline.html", BASE).href;
 
 const GUARDAR_NA_INSTALACAO = [
     PAGINA_OFFLINE,
-    new URL("../assets/img/logo-laje.png", BASE).href,
+    new URL("../assets/img/logo-laje-v2.png", BASE).href,
     new URL("../assets/icons/v2/icone-192.png", BASE).href,
 ];
 
