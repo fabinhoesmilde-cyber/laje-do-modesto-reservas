@@ -122,6 +122,12 @@ function mostrarContador(naoLidas) {
     botao.setAttribute("aria-label", n ? `Notificações: ${n} não lida(s)` : "Notificações");
     const todas = document.getElementById("notifTodasLidas");
     if (todas) todas.disabled = n === 0;
+    // Mesmo número no item "Notificações" do menu lateral.
+    const selo = document.getElementById("menuNotifContador");
+    if (selo) {
+        selo.hidden = n === 0;
+        selo.textContent = contador.textContent;
+    }
 }
 
 async function conferirNaoLidas() {

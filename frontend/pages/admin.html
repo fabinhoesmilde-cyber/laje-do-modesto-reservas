@@ -31,6 +31,7 @@
 
     <link rel="stylesheet" href="../css/admin.css">
     <link rel="stylesheet" href="../css/documentos-leitura.css">
+    <link rel="stylesheet" href="../css/painel-tema.css">
 
     <link
         rel="stylesheet"
@@ -46,21 +47,38 @@
 <div class="layout">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="menuPainel">
 
-        <h2>Laje do Modesto</h2>
+        <div class="marca-painel">
+            <img src="../assets/img/logo-painel.jpg" alt="Logotipo da Laje do Modesto" width="52" height="52">
+            <div>
+                <strong>Laje do Modesto</strong>
+                <span>Painel</span>
+            </div>
+            <button type="button" class="btn-menu-painel" id="btnMenuPainel" aria-expanded="false" aria-controls="navPainel" aria-label="Abrir menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
 
-        <nav>
+        <nav id="navPainel" aria-label="Menu do painel">
 
-            <a href="admin.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            <span class="menu-grupo">Visão geral</span>
+
+            <a href="admin.html" class="ativo" aria-current="page"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+
+            <a href="admin-agenda.html"><i class="fa-solid fa-calendar-week"></i> Agenda</a>
+
+            <a href="#" onclick="abrirNotificacoesPeloMenu(event); return false;"><i class="fa-solid fa-bell"></i> Notificações <span class="menu-selo" id="menuNotifContador" hidden>0</span></a>
+
+            <span class="menu-grupo">Reservas</span>
 
             <a href="#reservas"><i class="fa-solid fa-calendar-days"></i> Reservas</a>
-
-            <a href="admin-agenda.html"> <i class="fa-solid fa-calendar-week"></i> Agenda</a>
 
             <a href="#" onclick="abrirModalClientes(); return false;"><i class="fa-solid fa-users"></i> Clientes</a>
 
             <a href="#" onclick="abrirPagamentos(); return false;"><i class="fa-solid fa-credit-card"></i> Pagamentos</a>
+
+            <span class="menu-grupo">Gestão</span>
 
             <a href="#" onclick="abrirRelatorios(); return false;"><i class="fa-solid fa-chart-column"></i> Relatórios</a>
 
@@ -70,17 +88,20 @@
 
             <a href="#" onclick="abrirDocumentos(); return false;"><i class="fa-solid fa-file-contract"></i> Documentos e termos</a>
 
+            <span class="menu-grupo">Sistema</span>
+
             <a href="#" onclick="abrirConfiguracoes(); return false;"><i class="fa-solid fa-gear"></i> Configurações</a>
 
-        </nav>
+            <button
+                onclick="logoutAdmin()"
+                class="btn-sair"
+                type="button"
+            >
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Sair
+            </button>
 
-        <button
-            onclick="logoutAdmin()"
-            class="btn-sair"
-        >
-            <i class="fa-solid fa-right-from-bracket"></i>
-            Sair
-        </button>
+        </nav>
 
     </aside>
 
@@ -160,6 +181,30 @@
 
         </section>
 
+        <!-- GRÁFICOS (admin-dashboard.js) -->
+
+        <div class="painel-linha">
+
+            <section class="painel-cartao painel-cartao-largo" aria-labelledby="tituloFaturamento">
+                <div class="painel-cartao-topo">
+                    <h2 id="tituloFaturamento">Faturamento por mês</h2>
+                    <span class="painel-cartao-dica" id="dicaFaturamento">Últimos 6 meses, pela data do evento</span>
+                </div>
+                <div id="graficoFaturamento"><p class="painel-vazio">Carregando...</p></div>
+            </section>
+
+            <section class="painel-cartao" aria-labelledby="tituloSituacoes">
+                <div class="painel-cartao-topo">
+                    <h2 id="tituloSituacoes">Reservas por situação</h2>
+                    <span class="painel-cartao-dica">Mesmo período</span>
+                </div>
+                <div id="graficoSituacoes"><p class="painel-vazio">Carregando...</p></div>
+            </section>
+
+        </div>
+
+        <div class="painel-linha">
+
         <!-- PRÓXIMA RESERVA -->
 
         <section class="proxima-reserva">
@@ -196,6 +241,16 @@
             </div>
 
         </section>
+
+            <section class="painel-cartao" aria-labelledby="tituloAvisosRecentes">
+                <div class="painel-cartao-topo">
+                    <h2 id="tituloAvisosRecentes">Notificações recentes</h2>
+                    <a href="#" onclick="abrirNotificacoesPeloMenu(event); return false;">Ver todas</a>
+                </div>
+                <div id="avisosRecentes"><p class="painel-vazio">Carregando...</p></div>
+            </section>
+
+        </div>
 
         <!-- TÍTULO -->
 
@@ -326,7 +381,7 @@
                 </span>
 
                 <h2>
-                    👥 Clientes
+                    <i class="fa-solid fa-users"></i> Clientes
                 </h2>
 
             </div>
@@ -403,6 +458,7 @@
 <script src="../js/documentos-leitura.js"></script>
 <script src="../js/admin-documentos.js"></script>
 <script src="../js/admin-notificacoes.js"></script>
+<script src="../js/admin-dashboard.js"></script>
 
 </body>
 

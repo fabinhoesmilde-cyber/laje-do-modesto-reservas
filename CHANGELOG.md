@@ -4,6 +4,28 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Visual novo do painel
+
+* Painel nas cores da marca (preto, branco e dourado), com o logotipo
+  redondo no menu e fonte do próprio sistema (sem baixar fonte de outro
+  site). Tudo em `css/painel-tema.css`, carregado depois de `admin.css`:
+  nenhuma função foi removida.
+* Menu lateral em grupos (Visão geral, Reservas, Gestão, Sistema), com o
+  item **Notificações** e o número de não lidas. No celular o menu fica
+  recolhido atrás de um botão.
+* Dashboard: indicadores em cartões com ícones padronizados, gráfico
+  **Faturamento por mês** (últimos 6 meses), **Reservas por situação**,
+  próxima reserva e **notificações recentes** (`js/admin-dashboard.js`,
+  só leitura de `/painel/relatorio/` e `/painel/notificacoes/`).
+* Cards da lista de reservas com ícones no lugar de emojis; botões
+  Aprovar/Rejeitar com cores.
+* Clientes, Pagamentos, Relatórios, Avaliações, Histórico, Documentos,
+  Configurações e o detalhe da reserva no mesmo visual.
+* Agenda: topo com o logotipo, legenda das cores e os ícones, que não
+  apareciam porque a página não carregava a biblioteca de ícones.
+
+---
+
 # Central de notificações e notificações no celular (Web Push)
 
 * **Sino no topo do painel** com o número de não lidas e a lista:

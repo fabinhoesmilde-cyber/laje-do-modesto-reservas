@@ -31,6 +31,13 @@
     <title>Agenda do Administrador</title>
 
     <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/painel-tema.css">
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css"
+        integrity="sha512-5Hs3dF2AEPkpNAR7UiOHba+lRSJNeM2ECkwxUIxC1Q/FLycGTbNapWXB4tP889k5T5Ju8fs4b1P5z/iB4nMfSQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"
+    >
 
 
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.18/index.global.min.js" integrity="sha384-w+/36vzr+9muA3AD1xeLMQQj4GbMTCfzuUVqeZfjlk8S6UXWT5WMKuO8j+lxmtiH" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -42,6 +49,10 @@
 <div class="container agenda-container">
 
     <div class="agenda-topo">
+
+        <div class="marca-agenda">
+
+        <img src="../assets/img/logo-painel.jpg" alt="Logotipo da Laje do Modesto" width="60" height="60">
 
         <div>
             <span class="agenda-subtitulo">
@@ -58,6 +69,8 @@
             </p>
         </div>
 
+        </div>
+
         <button class="btn-voltar" onclick="voltarPainel()">
             <i class="fa-solid fa-arrow-left"></i>
             Voltar
@@ -66,6 +79,12 @@
     </div>
 
     <div class="agenda-card">
+
+        <div class="agenda-legenda" aria-label="Cores da agenda">
+            <span style="--cor:#141414">Confirmada</span>
+            <span style="--cor:#b45309">Aguardando pagamento</span>
+            <span style="--cor:#7c3aed">Pedido de alteração ou cancelamento</span>
+        </div>
 
         <div id="admin-calendar"></div>
 
