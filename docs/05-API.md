@@ -584,6 +584,11 @@ GET|POST /dias-bloqueados/        GET|PUT|PATCH|DELETE /dias-bloqueados/{id}/
 A listagem de adicionais ativos e a configuração de horários também são
 lidas pela página pública de reserva.
 
+Em cada adicional, `ja_inclui` (lista de ids, gravável) diz quais já vêm
+dentro dele, e `inclui_todos` (só leitura) soma as inclusões em cadeia. Pedir
+um adicional junto de outro que já o inclui devolve `400` em
+`/criar-reserva/`, na alteração do cliente e em `/painel/nova-reserva/`.
+
 A configuração também guarda as informações da laje (`nome_laje`,
 `telefone`, `email_contato`, `endereco`). Elas vão no rodapé de todos os
 e-mails enviados aos clientes; campos vazios não aparecem. O `PUT` aceita só

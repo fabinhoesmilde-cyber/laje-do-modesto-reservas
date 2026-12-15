@@ -47,7 +47,7 @@ Para realizar uma reserva o cliente deverá:
 1. Escolher a data desejada (datas já reservadas ou bloqueadas aparecem em vermelho e não podem ser escolhidas).
 2. Informar o horário de início (hora cheia, entre 08:00 e 21:00).
 3. Escolher horas extras, se quiser (a festa termina, no máximo, às 05:00).
-4. Escolher adicionais (quando disponíveis), tocando nos cartões.
+4. Escolher adicionais (quando disponíveis), tocando nos cartões. Se um adicional já vem dentro de outro que você escolheu, ele aparece bloqueado como "Já incluso", sem custo à parte.
 5. Informar a quantidade de convidados (máximo de 100). Os seus dados vêm da conta.
 6. Ver a tabela de multas de cancelamento, com os valores da sua reserva, e marcar que aceita. Ler e aceitar os Termos de Locação e as Condições e Regulamento de Reservas, e declarar ciência da Política de Privacidade.
 7. Conferir o resumo (a data, os materiais de limpeza e higiene e a taxa de serviço aparecem em linhas próprias), aplicar cupom de desconto (opcional; não vale para a taxa de serviço) e confirmar.

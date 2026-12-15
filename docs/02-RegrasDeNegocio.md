@@ -174,6 +174,15 @@ Cada reserva tem uma **taxa de serviço** fixa (padrão **R$ 20,00**), cobrada �
 * Na reserva criada pelo painel a taxa é cobrada por padrão, e o administrador pode tirar.
 * No cancelamento sem multa a taxa **volta junto**. Quando há multa ela fica retida, e a multa não é calculada sobre ela (RN-206).
 
+## RN-209 — Adicional que já inclui outro
+
+Um adicional pode **já incluir** outros (configurado no painel, em Configurações > Adicionais). Quem contrata o que inclui não pode contratar o incluso à parte, porque já o recebe.
+
+* Vale na reserva pelo site, no pedido de alteração e na reserva criada pelo painel, sempre conferido no servidor.
+* Vale em cadeia: se A inclui B e B inclui C, A inclui C. Dois adicionais não podem incluir um ao outro.
+* Na alteração, trocar o incluso pelo que inclui cobra o preço do novo menos o valor pago pelo antigo (RN-207).
+* Reservas que já tinham os dois antes da configuração continuam válidas, com o mesmo valor.
+
 ---
 
 # RN-300 — Regras do Cliente

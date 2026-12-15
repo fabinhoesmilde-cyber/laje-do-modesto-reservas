@@ -154,6 +154,8 @@ Exemplos:
 * Decoração
 * Outros serviços
 
+`ja_inclui` liga um adicional aos que já vêm dentro dele (RN-209).
+
 ---
 
 # Documento

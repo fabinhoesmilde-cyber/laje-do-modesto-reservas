@@ -4,6 +4,23 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Adicional que já inclui outro
+
+* Em **Configurações > Adicionais**, cada adicional ganhou **Já inclui**:
+  marque os que já vêm dentro dele. Quem escolhe o maior não consegue
+  contratar o menor à parte.
+* Na reserva, o menor fica bloqueado com "Já incluso em ...", sai da seleção
+  se já estava marcado e o preço é recalculado. O mesmo na alteração em
+  Minha conta e em **Nova reserva** do painel.
+* O servidor recusa os dois juntos nos três caminhos (RN-209). Reservas que
+  já tinham os dois continuam iguais, com o mesmo valor.
+* Substitui um bloqueio antigo preso a nomes de adicionais que não existem
+  mais.
+* O histórico mostra quando a relação muda.
+* Migration: `adicionais.0003` (só acrescenta uma tabela de ligação).
+
+---
+
 # Cancelamento com multa por faixa de dias (regra v2)
 
 * **Só para reservas novas do site**, e só depois que o administrador
