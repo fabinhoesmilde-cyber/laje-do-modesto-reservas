@@ -25,6 +25,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
 
+from adicionais.inclusoes import erro_de_inclusao
 from adicionais.models import Adicional
 from configuracao_laje.models import ConfiguracaoReserva
 from historico.models import Registro
@@ -196,6 +197,12 @@ def _ler_adicionais(reserva, ids):
         raise ErroDeRegra(
             "Um ou mais adicionais não existem ou estão indisponíveis."
         )
+
+    # Um par que a reserva já tinha continua como está.
+    erro_inclusao = erro_de_inclusao(escolhidos, ja_contratados=atuais)
+
+    if erro_inclusao:
+        raise ErroDeRegra(erro_inclusao)
 
     incluidos = [
         {"id": a.id, "nome": a.nome, "valor": _dinheiro(a.valor)}

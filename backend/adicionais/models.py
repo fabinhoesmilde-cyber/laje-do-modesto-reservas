@@ -9,6 +9,16 @@ class Adicional(models.Model):
 
     ativo = models.BooleanField(default=True)
 
+    # Adicionais que já vêm dentro deste: quem contrata este não pode
+    # contratar os outros à parte (regras em adicionais/inclusoes.py).
+    ja_inclui = models.ManyToManyField(
+        "self",
+        symmetrical=False,
+        blank=True,
+        related_name="incluido_em",
+        verbose_name="Já inclui",
+    )
+
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:

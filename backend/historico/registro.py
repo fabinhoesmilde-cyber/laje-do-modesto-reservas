@@ -113,6 +113,15 @@ def fotografia(instancia):
             _texto(campo.value_from_object(instancia)),
         )
 
+    # Relações (ex.: o que um adicional já inclui): os nomes, em ordem.
+    for campo in instancia._meta.many_to_many:
+        valores[campo.name] = (
+            str(campo.verbose_name),
+            _texto(", ".join(sorted(
+                str(item) for item in getattr(instancia, campo.name).all()
+            ))),
+        )
+
     return valores
 
 

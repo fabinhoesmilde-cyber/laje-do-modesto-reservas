@@ -3,9 +3,6 @@
 // Cartões clicáveis: o cartão inteiro marca/desmarca o adicional.
 // ======================================
 
-const NOME_SOM_PROFISSIONAL = "Som Profissional para Eventos";
-const NOME_SOM_AMBIENTE = "Som Ambiente";
-
 class Adicionais {
 
     constructor() {
@@ -45,11 +42,6 @@ class Adicionais {
         const selecionados =
             reserva.getAdicionaisSelecionados();
 
-        const somProfissionalSelecionado =
-            selecionados.some(
-                item => item.nome === NOME_SOM_PROFISSIONAL
-            );
-
         // Guarda qual cartão estava com o foco do teclado
         const focoAtual = document.activeElement;
         const idComFoco =
@@ -74,20 +66,20 @@ class Adicionais {
             const selecionado =
                 selecionados.some(item => item.id === adicional.id);
 
-            const desabilitado =
-                somProfissionalSelecionado &&
-                adicional.nome === NOME_SOM_AMBIENTE;
+            // Já vem dentro de outro adicional escolhido
+            const incluidor =
+                quemJaInclui(adicional.id, selecionados);
 
             const card = document.createElement("label");
             card.className = "adicional-card";
 
             if (selecionado) card.classList.add("selecionado");
-            if (desabilitado) card.classList.add("bloqueado");
+            if (incluidor) card.classList.add("bloqueado");
 
             const checkbox = document.createElement("input");
             checkbox.type = "checkbox";
             checkbox.checked = selecionado;
-            checkbox.disabled = desabilitado;
+            checkbox.disabled = Boolean(incluidor);
             checkbox.dataset.adicionalId = adicional.id;
 
             const marca = document.createElement("span");
@@ -110,40 +102,26 @@ class Adicionais {
 
             }
 
-            if (desabilitado) {
+            if (incluidor) {
 
                 const info = document.createElement("small");
                 info.className = "adicional-info";
                 info.textContent =
-                    "✓ Incluso no Som Profissional para Eventos";
+                    `✓ Já incluso em ${incluidor.nome}`;
                 card.appendChild(info);
 
             }
 
             const preco = document.createElement("span");
             preco.className = "adicional-preco";
-            preco.textContent = `+ ${this.formatarValor(adicional.valor)}`;
+            preco.textContent = incluidor
+                ? "Sem custo à parte"
+                : `+ ${this.formatarValor(adicional.valor)}`;
             card.appendChild(preco);
 
             checkbox.addEventListener("change", () => {
 
                 if (checkbox.checked) {
-
-                    // O Som Profissional já inclui o Som Ambiente:
-                    // ao escolher um, o outro sai.
-                    if (adicional.nome === NOME_SOM_PROFISSIONAL) {
-
-                        const ambiente =
-                            reserva.getAdicionaisSelecionados()
-                                .find(item => item.nome === NOME_SOM_AMBIENTE);
-
-                        if (ambiente) {
-
-                            reserva.removerAdicional(ambiente.id);
-
-                        }
-
-                    }
 
                     reserva.adicionarAdicional(adicional);
 

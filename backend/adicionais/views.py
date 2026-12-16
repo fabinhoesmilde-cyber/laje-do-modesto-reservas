@@ -28,6 +28,8 @@ class AdicionalViewSet(RegistraCadastro, viewsets.ModelViewSet):
         user = self.request.user
 
         if user.is_authenticated and (user.is_staff or user.is_superuser):
-            return Adicional.objects.all()
+            return Adicional.objects.prefetch_related("ja_inclui")
 
-        return Adicional.objects.filter(ativo=True)
+        return Adicional.objects.filter(ativo=True).prefetch_related(
+            "ja_inclui"
+        )

@@ -21,6 +21,7 @@ from rest_framework.decorators import (
 )
 from rest_framework.response import Response
 
+from adicionais.inclusoes import erro_de_inclusao
 from adicionais.models import Adicional
 from clientes.models import Cliente
 from clientes.utils import cpf_valido, formatar_cpf
@@ -361,6 +362,10 @@ def _ler_reserva(dados):
     adicionais = list(Adicional.objects.filter(id__in=ids, ativo=True))
     if len(adicionais) != len(ids):
         raise _Recusa("Um ou mais adicionais não existem ou estão inativos.")
+
+    erro_inclusao = erro_de_inclusao(ids)
+    if erro_inclusao:
+        raise _Recusa(erro_inclusao)
 
     desconto = dados.get("desconto") or 0
     try:

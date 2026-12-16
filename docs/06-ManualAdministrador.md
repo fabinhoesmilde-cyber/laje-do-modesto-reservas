@@ -151,6 +151,21 @@ O administrador poderá:
 
 O administrador poderá cadastrar e gerenciar serviços adicionais oferecidos junto à reserva.
 
+## Quando um adicional já inclui outro
+
+Exemplo: o Som profissional já vem com o Som Bluetooth.
+
+1. No menu, clique em **Configurações** e depois no cartão **Adicionais**.
+2. Em **Adicionais cadastrados**, clique no lápis (**Editar**) do adicional
+   **maior** (no exemplo, Som profissional).
+3. Em **Já inclui (opcional)**, marque o menor (Som Bluetooth).
+4. Clique em **Salvar alterações**. Na lista aparece "Já inclui: Som
+   Bluetooth".
+
+A partir daí, quem escolhe o maior vê o menor bloqueado, com o aviso "Já
+incluso em Som profissional". O menor continua à venda sozinho. Reservas já
+feitas não mudam.
+
 ---
 
 # Pagamentos

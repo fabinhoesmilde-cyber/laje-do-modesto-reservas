@@ -278,6 +278,27 @@ label {
   width: auto;
 }
 
+/* Já vem dentro de outro adicional marcado */
+.opcao-adicional .aviso-incluso {
+  flex-basis: 100%;
+  margin-left: 24px;
+  color: #146c43;
+  font-weight: bold;
+}
+
+.opcao-adicional .aviso-incluso:empty {
+  display: none;
+}
+
+.opcao-bloqueada {
+  flex-wrap: wrap;
+}
+
+.opcao-bloqueada > span {
+  flex: 1;
+  color: #6c757d;
+}
+
 .resumo-alteracao {
   background: #fff;
   border: 1px solid #e0e0e0;

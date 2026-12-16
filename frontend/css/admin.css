@@ -1871,6 +1871,47 @@ i.cfg-titulo-icone {
     margin: 0;
 }
 
+/* Adicionais: caixinhas "Já inclui" */
+.cfg-ja-inclui {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.cfg-ja-inclui legend {
+    padding: 0;
+    margin-bottom: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.cfg-ja-inclui-lista {
+    display: flex;
+    flex-direction: column;
+    margin-top: 6px;
+}
+
+.cfg-campo .cfg-opcao-inclui {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    font-weight: 500;
+}
+
+.cfg-campo .cfg-opcao-inclui input {
+    width: 18px;
+    min-height: 18px;
+    height: 18px;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.cfg-campo .cfg-opcao-inclui:has(input:disabled) {
+    color: #9ca3af;
+}
+
 .cfg-rodape {
     display: flex;
     justify-content: flex-end;
@@ -2694,6 +2735,27 @@ i.cfg-titulo-icone {
 
 .form-nova-reserva .opcao-adicional input{
     width:auto;
+}
+
+/* Já vem dentro de outro adicional marcado */
+.form-nova-reserva .aviso-incluso{
+    flex-basis:100%;
+    margin-left:24px;
+    color:#15803d;
+    font-weight:600;
+}
+
+.form-nova-reserva .aviso-incluso:empty{
+    display:none;
+}
+
+.form-nova-reserva .opcao-bloqueada{
+    flex-wrap:wrap;
+}
+
+.form-nova-reserva .opcao-bloqueada > span{
+    flex:1;
+    color:#6b7280;
 }
 
 .painel-previa{
