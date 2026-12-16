@@ -31,6 +31,24 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Contador de visitantes do site
+
+* Cartão **Visitantes do site** no Dashboard: hoje, últimos 7 dias, este
+  mês e total. Só administradores veem. É uma estimativa.
+* Contagem própria (app `visitas`), sem cookie, sem serviço de terceiros e
+  sem guardar o IP: ele vira um código embaralhado que vale só no dia, para
+  não contar a mesma pessoa duas vezes. Ficam guardados só os totais (RN-606).
+* Não conta robôs conhecidos, quem está com o painel aberto no navegador nem
+  quem liga "não me rastreie".
+* Os códigos do dia também não entram no backup (`deploy/backup.sh`).
+* Janela "Preferências de cookies" explica a contagem; o aviso aparece mais
+  uma vez para todos.
+* **Antes de atualizar o servidor**, publique as versões novas da Política de
+  Cookies e da Política de Privacidade, que explicam a contagem.
+* Migration: `visitas.0001` (só cria tabelas novas).
+
+---
+
 # Correção: datas bloqueadas na agenda do administrador
 
 * A agenda do painel buscava só as reservas. Agora também mostra as datas

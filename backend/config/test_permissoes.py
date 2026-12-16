@@ -39,6 +39,7 @@ ROTAS = [
     ("post", "/api/pagamentos/webhook/", "publico"),
     ("post", "/api/avaliacao/consultar/", "publico"),
     ("post", "/api/avaliacao/responder/", "publico"),
+    ("post", "/api/visita/", "publico"),
     # Criar reserva: a rota aceita todos, mas recusa quem não é cliente
     # com 401 (login_necessario). Conferido em reservas/tests.
 
@@ -86,6 +87,7 @@ ROTAS = [
     ("post", "/api/painel/reservas/LDM-X/devolucao-manual-feita/", "admin"),
     ("get", "/api/painel/historico/", "admin"),
     ("get", "/api/painel/indicadores/", "admin"),
+    ("get", "/api/painel/visitas/", "admin"),
     ("get", "/api/painel/devolucoes-pendentes/", "admin"),
     ("get", "/api/painel/clientes/1/", "admin"),
     ("get", "/api/painel/exportar/reservas/", "admin"),

@@ -24,6 +24,8 @@ O controlador dos dados é [A CONFIRMAR: nome completo ou razão social, CPF ou 
 
 **Pagamento:** o pagamento é feito no ambiente do Mercado Pago. **Não recebemos nem guardamos dados de cartão.** Recebemos do Mercado Pago a situação do pagamento e o seu identificador.
 
+**Contagem de visitantes:** para saber quantas pessoas visitam o site, o nosso servidor transforma o endereço IP e a identificação do navegador em um código embaralhado, usado só para não contar a mesma pessoa duas vezes no mesmo dia. O endereço IP não é guardado na contagem. O código é apagado no dia seguinte e fica só o total de visitantes de cada dia, que não identifica ninguém.
+
 **Dados técnicos:** registros de funcionamento e de erros do servidor. [A CONFIRMAR: se o servidor ou a hospedagem guarda registros de acesso (endereço IP, data e hora de cada acesso) e por quanto tempo.]
 
 ## 3. Para que usamos e com qual base legal
@@ -33,6 +35,7 @@ O controlador dos dados é [A CONFIRMAR: nome completo ou razão social, CPF ou 
 - **Guardar o registro dos aceites e o histórico da reserva**, para comprovar o que foi contratado: exercício regular de direitos em processo judicial, administrativo ou arbitral (art. 7º, VI).
 - **Pedir a sua avaliação depois da festa e usar as respostas para melhorar o espaço e o atendimento:** legítimo interesse (art. 7º, IX, e art. 10 da LGPD). As avaliações são vistas só pela administração da laje e não são publicadas. [A CONFIRMAR: revisar este item.]
 - **Proteger a sua conta e o site** (login, prevenção de fraudes e de acessos indevidos): legítimo interesse (art. 7º, IX), limitado ao necessário.
+- **Contar quantas pessoas visitam o site**, sem identificar quem visitou: legítimo interesse (art. 7º, IX, e art. 10 da LGPD), limitado ao necessário.
 
 Não usamos os seus dados para publicidade e não os vendemos.
 
@@ -73,7 +76,7 @@ Se ocorrer um incidente de segurança que possa causar risco ou dano relevante, 
 
 ## 8. Cookies e armazenamento no navegador
 
-O site guarda no seu navegador só o necessário para funcionar, como o login. Os detalhes estão na Política de Cookies.
+O site guarda no seu navegador só o necessário para funcionar, como o login. A contagem de visitantes não usa cookies nem guarda nada no seu navegador. Os detalhes estão na Política de Cookies.
 
 ## 9. Mudanças nesta política
 

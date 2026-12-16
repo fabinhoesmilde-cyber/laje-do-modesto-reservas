@@ -6,7 +6,7 @@ Esta política explica o que o site da Laje do Modesto guarda no seu navegador e
 
 ## 1. O que usamos hoje
 
-O site **não usa cookies próprios** e **não usa ferramentas de estatística, publicidade ou redes sociais**.
+O site **não usa cookies próprios** e **não usa ferramentas de terceiros para estatística, publicidade ou redes sociais**. A contagem de visitantes é feita pelo nosso próprio servidor, sem cookies e sem guardar nada no seu navegador (seção 4).
 
 Ele guarda no armazenamento do navegador apenas o necessário para funcionar. Sem isso, não seria possível entrar na conta, concluir a reserva ou acompanhar o pagamento. Por isso esses itens não dependem de aceite.
 
@@ -24,16 +24,28 @@ Ele guarda no armazenamento do navegador apenas o necessário para funcionar. Se
 - **Mercado Pago:** o pagamento é feito no site do Mercado Pago, que segue as políticas dele, inclusive sobre cookies.
 - **WhatsApp:** só é aberto se você clicar no botão do WhatsApp.
 
-## 4. Como controlar
+## 4. Contagem de visitantes
+
+Para saber quantas pessoas visitam o site, o nosso servidor soma um número por dia. Essa contagem:
+
+- não usa cookies e não guarda nem lê nada no seu navegador;
+- não é feita por outra empresa;
+- não registra quem você é nem as páginas que você abriu.
+
+Para não contar a mesma pessoa duas vezes no dia, o endereço IP e a identificação do navegador são transformados em um código embaralhado. O endereço IP não é guardado na contagem. O código é apagado no dia seguinte e fica só o total de visitantes de cada dia.
+
+Se o seu navegador estiver com a opção "não me rastreie" (Do Not Track ou Global Privacy Control) ligada, a sua visita não é contada.
+
+## 5. Como controlar
 
 - Você pode ver esta lista a qualquer momento pelo link "Preferências de cookies", no rodapé das páginas.
 - Você pode apagar os dados guardados nas configurações do seu navegador. Se fizer isso, será preciso entrar na conta de novo, e um rascunho de reserva não concluído será perdido.
 - Se um dia o site passar a usar ferramentas opcionais, elas só serão ativadas depois da sua escolha, e você poderá mudar a escolha pelo mesmo link.
 
-## 5. Mudanças
+## 6. Mudanças
 
 Quando esta política mudar, a nova versão é publicada com a data e o resumo do que mudou.
 
-## 6. Contato
+## 7. Contato
 
 [A CONFIRMAR: e-mail ou outro canal para dúvidas.]

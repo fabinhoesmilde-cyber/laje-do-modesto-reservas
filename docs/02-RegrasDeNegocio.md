@@ -290,7 +290,17 @@ Nenhum documento ou aceite pode afastar direitos previstos em lei. Em especial, 
 
 ## RN-605 — Cookies e armazenamento
 
-O site não usa cookies próprios nem ferramentas de estatística, publicidade ou redes sociais. Guarda no navegador só o necessário para funcionar, e o aviso de cookies é informativo. Uma ferramenta opcional só pode ser adicionada depois de cadastrada no aviso (com escolha do usuário) e na Política de Cookies.
+O site não usa cookies próprios nem ferramentas de terceiros para estatística, publicidade ou redes sociais. Guarda no navegador só o necessário para funcionar, e o aviso de cookies é informativo. Uma ferramenta opcional só pode ser adicionada depois de cadastrada no aviso (com escolha do usuário) e na Política de Cookies.
+
+## RN-606 — Contagem de visitantes
+
+O servidor soma quantos visitantes o site teve em cada dia. Só administradores veem os números, que são uma estimativa.
+
+* Não usa cookie, não guarda nada no navegador e não envia dados a terceiros.
+* O IP e a identificação do navegador viram um código embaralhado com um segredo sorteado no dia. O código só evita contar a mesma pessoa duas vezes no dia. Código e segredo são apagados no dia seguinte e não entram no backup; ficam só os totais.
+* Não são guardados o IP, a conta nem as páginas abertas.
+* Não contam: robôs conhecidos, navegador com o painel aberto e navegador com Do Not Track ou Global Privacy Control ligado.
+* Períodos somam os visitantes de cada dia: quem volta em outro dia conta de novo.
 
 ---
 

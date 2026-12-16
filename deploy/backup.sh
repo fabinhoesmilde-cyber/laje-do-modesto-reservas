@@ -7,5 +7,8 @@ BANCO=laje_do_modesto
 DIAS=14
 
 mkdir -p "$PASTA"
-pg_dump -Fc "$BANCO" > "$PASTA/laje_$(date +%F).dump"
+# Os códigos de visita do dia ficam de fora: são apagados no dia seguinte e
+# não podem continuar guardados no backup (docs/02, RN-606).
+pg_dump -Fc --exclude-table-data='visitas_marcadodia' \
+    --exclude-table-data='visitas_segredododia' "$BANCO" > "$PASTA/laje_$(date +%F).dump"
 find "$PASTA" -name 'laje_*.dump' -mtime +"$DIAS" -delete

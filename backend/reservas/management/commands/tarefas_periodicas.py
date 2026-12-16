@@ -12,6 +12,7 @@ Agende para rodar a cada 5 minutos (ver docs/08-Deploy.md):
 3. Envia o convite de avaliação das festas que já acabaram (no dia
    seguinte, a partir das 10h).
 4. Apaga as notificações do painel lidas há mais de 12 meses.
+5. Apaga as marcas de visita dos dias anteriores (ficam só os totais).
 """
 import logging
 
@@ -21,6 +22,7 @@ from avaliacoes.envio import enviar_convites_pendentes
 from notificacoes.gerar import apagar_lidas_antigas
 from pagamentos.conferencia import conferir_pendentes
 from reservas.pagamento_reserva import expirar_vencidas
+from visitas.contagem import apagar_dias_anteriores
 
 logger = logging.getLogger("reservas.tarefas")
 
@@ -36,6 +38,7 @@ class Command(BaseCommand):
         expiradas = expirar_vencidas()
         convites = enviar_convites_pendentes()
         apagar_lidas_antigas()
+        apagar_dias_anteriores()
 
         texto = f"Pagamentos conferidos: {sum(conferidos.values())}"
         if conferidos:

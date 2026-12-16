@@ -202,6 +202,14 @@ Esse usuário será responsável por toda a administração do sistema.
 
 ---
 
+# Visitas do site
+
+* **VisitantesDoDia** (`visitas`): dia e quantidade. É só isto que fica.
+* **MarcaDoDia** e **SegredoDoDia**: códigos do dia atual, apagados no dia
+  seguinte por `tarefas_periodicas` (RN-606).
+
+---
+
 # Relacionamentos
 
 Um cliente pode possuir várias reservas.

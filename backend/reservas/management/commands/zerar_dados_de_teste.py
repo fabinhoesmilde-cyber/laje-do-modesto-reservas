@@ -11,7 +11,7 @@ login e pedidos de nova senha), cadastros não concluídos e o histórico.
 Mantém: configuração da laje (valores, horários, informações), documentos
 (políticas e termos, com todas as versões), adicionais,
 cupons (o contador de usos volta a zero), dias bloqueados, os status das
-reservas e os administradores (usuários "equipe" ou "superusuário").
+reservas, os totais do contador de visitantes e os administradores (usuários "equipe" ou "superusuário").
 
 Faça um backup do banco antes (ver docs/08-Deploy.md). Não tem como desfazer.
 """

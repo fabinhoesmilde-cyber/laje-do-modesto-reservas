@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     'documentos',
     'avaliacoes',
     'notificacoes',
+    'visitas',
 ]
 
 MIDDLEWARE = [

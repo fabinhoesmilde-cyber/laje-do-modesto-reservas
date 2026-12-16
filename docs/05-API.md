@@ -483,6 +483,17 @@ Recebido no mês (líquido de devoluções), reservas do mês, próximas
 reservas, pendências (pedidos de alteração e de cancelamento, aguardando
 pagamento, devoluções manuais) e fins de semana ocupados no mês.
 
+## Visitantes do site
+
+```
+GET /painel/visitas/
+```
+
+`hoje`, `ultimos_7_dias`, `mes`, `total` e `desde` (primeiro dia contado).
+
+As páginas públicas chamam `POST /visita/` (sem login e sem corpo). A
+resposta é sempre `204`, tendo contado ou não. Limite de 300 por hora por IP.
+
 ## Pagamentos e relatório
 
 ```
@@ -689,6 +700,7 @@ python manage.py tarefas_periodicas
    webhook tenha se perdido.
 2. Expira as reservas e os pedidos de alteração que passaram do prazo de
    pagamento.
+3. Apaga os códigos de visita dos dias anteriores (ficam só os totais).
 
 ---
 

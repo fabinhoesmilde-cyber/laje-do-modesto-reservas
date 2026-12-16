@@ -84,6 +84,12 @@ Indicadores disponíveis:
 * Cancelamentos pendentes.
 * Reservas do dia.
 
+O cartão **Visitantes do site** mostra quantas pessoas visitaram o site hoje,
+nos últimos 7 dias, neste mês e no total desde que a contagem começou. É uma
+**estimativa**: quem volta em outro dia, ou usa outro aparelho, conta de novo.
+Robôs conhecidos não contam, nem você, enquanto estiver com o painel aberto
+no mesmo navegador. Só administradores veem esses números.
+
 ---
 
 # Pesquisa de Reservas
