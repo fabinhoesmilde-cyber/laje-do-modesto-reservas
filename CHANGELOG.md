@@ -59,6 +59,21 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Ícone novo do aplicativo
+
+* O aplicativo do cliente e o do painel usam o logotipo redondo novo: ícones
+  (192, 512, maskable, apple-touch-icon, favicon) e telas de abertura do
+  iPhone, em `assets/icons/v2` e `assets/splash/v2`. Pasta nova para ninguém
+  ficar com a imagem antiga guardada.
+* `sw.js` na versão `laje-v2`.
+* Arte original e script que gera os tamanhos em `projeto/icone-do-app`.
+* Quem já instalou pode precisar remover e instalar de novo (no iPhone,
+  sempre).
+* O comprovante em PDF e a página "sem internet" também usam o logotipo novo
+  (`assets/img/logo-laje-v2.png`).
+
+---
+
 # Visual novo do painel
 
 * Painel nas cores da marca (preto, branco e dourado), com o logotipo

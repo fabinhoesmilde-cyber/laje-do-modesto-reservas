@@ -18,14 +18,14 @@
 // Para forçar todos a baixarem tudo de novo, aumente a VERSAO.
 // ======================================
 
-const VERSAO = "laje-v1";
+const VERSAO = "laje-v2";
 const BASE = self.registration.scope;
 const PAGINA_OFFLINE = new URL("offline.html", BASE).href;
 
 const GUARDAR_NA_INSTALACAO = [
     PAGINA_OFFLINE,
-    new URL("../assets/img/logo-laje.png", BASE).href,
-    new URL("../assets/icons/icone-192.png", BASE).href,
+    new URL("../assets/img/logo-laje-v2.png", BASE).href,
+    new URL("../assets/icons/v2/icone-192.png", BASE).href,
 ];
 
 self.addEventListener("install", (evento) => {
@@ -130,8 +130,8 @@ self.addEventListener("push", (evento) => {
 
     const opcoes = {
         body: dados.texto || "Acesse o painel para conferir.",
-        icon: new URL("../assets/icons/icone-192.png", BASE).href,
-        badge: new URL("../assets/icons/icone-192.png", BASE).href,
+        icon: new URL("../assets/icons/v2/icone-192.png", BASE).href,
+        badge: new URL("../assets/icons/v2/icone-192.png", BASE).href,
         data: { url: enderecoDoPainel(dados.url) },
     };
     if (dados.tag) {
