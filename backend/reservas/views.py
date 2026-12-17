@@ -60,6 +60,7 @@ from .disponibilidade import (
 from .pagamento_reserva import (
     dados_de_pagamento,
     pagamento_online_ativo,
+    erro_de_uso_do_cupom,
     pendente_valida_do_cliente,
 )
 from .regras import (
@@ -560,14 +561,11 @@ def validar_cupom(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    if not cupom.pode_ser_utilizado():
+    erro_cupom = erro_de_uso_do_cupom(cupom)
+
+    if erro_cupom:
         return Response(
-            {
-                "erro": (
-                    "Este cupom está inativo, fora da validade "
-                    "ou atingiu o limite de utilizações."
-                )
-            },
+            {"erro": erro_cupom},
             status=status.HTTP_400_BAD_REQUEST
         )
 
@@ -810,21 +808,23 @@ def criar_reserva(request):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            if not cupom.pode_ser_utilizado():
-                return Response(
-                    {"erro": "Este cupom está inativo, fora da validade ou atingiu o limite de utilizações."},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
             valor_desconto = cupom.calcular_desconto(subtotal)
 
         # A taxa de serviço entra depois do desconto: o cupom não a desconta
         valor_total = subtotal - valor_desconto + taxa_servico
 
-        # 5.1 Pagamento online: cada pessoa só pode ter UMA reserva
-        # aguardando pagamento por vez.
+        # Só passa pelo Mercado Pago quando há valor a cobrar
         online = pagamento_online_ativo()
+        exige_pagamento = online and valor_total > 0
 
+        # 6. Trava a agenda e verifica conflitos de horário
+        # (reservas canceladas, expiradas ou com pagamento vencido
+        # não bloqueiam o horário)
+        travar_agenda()
+
+        # 6.1 Pagamento online: cada pessoa só pode ter UMA reserva
+        # aguardando pagamento por vez. Conferido depois da trava: antes
+        # dela, pedidos simultâneos passavam todos.
         if online:
             pendente = pendente_valida_do_cliente(cliente_logado)
 
@@ -847,13 +847,16 @@ def criar_reserva(request):
                     },
                 }, status=status.HTTP_200_OK)
 
-        # Só passa pelo Mercado Pago quando há valor a cobrar
-        exige_pagamento = online and valor_total > 0
+        # 6.2 O cupom também é conferido depois da trava, pelo mesmo motivo.
+        if cupom:
+            cupom = Cupom.objects.select_for_update().get(pk=cupom.pk)
+            erro_cupom = erro_de_uso_do_cupom(cupom, cliente_logado)
 
-        # 6. Trava a agenda e verifica conflitos de horário
-        # (reservas canceladas, expiradas ou com pagamento vencido
-        # não bloqueiam o horário)
-        travar_agenda()
+            if erro_cupom:
+                return Response(
+                    {"erro": erro_cupom},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
 
         if existe_dia_bloqueado(inicio_dt, fim_dt):
             return Response(
