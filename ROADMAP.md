@@ -117,6 +117,9 @@ Guia: [docs/08-Deploy.md](docs/08-Deploy.md)
 * Notificações por WhatsApp.
 * Comprovantes em PDF.
 * Dashboard financeiro avançado.
+* Venda de ingressos para eventos com QR Code na Minha conta e validação
+  na portaria (planejamento em
+  [docs/10-IngressosEventos.md](docs/10-IngressosEventos.md)).
 
 ---
 
