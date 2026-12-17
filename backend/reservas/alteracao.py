@@ -40,6 +40,7 @@ from .pagamento_reserva import pagamento_online_ativo
 from .regras import (
     DURACAO_BASE_HORAS,
     calcular_expiracao,
+    erro_da_data_da_festa,
     horario_inicio_valido,
     horas_extras_maximas,
     texto_faixa_de_inicio,
@@ -119,6 +120,10 @@ def _ler_data_e_horario(reserva, nova_data, novo_inicio):
     if data < timezone.localdate():
         raise ErroDeRegra("A nova data não pode ser no passado.")
 
+    erro_data = erro_da_data_da_festa(data)
+    if erro_data:
+        raise ErroDeRegra(erro_data)
+
     # O horário que a reserva já tem continua valendo mesmo que a faixa
     # de horários do painel tenha mudado depois.
     if inicio != reserva.hora_inicio and not horario_inicio_valido(inicio):
@@ -138,7 +143,7 @@ def _ler_horas_extras(reserva, valor, data, inicio):
 
         try:
             horas = int(valor)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             raise ErroDeRegra("Quantidade de horas extras inválida.")
 
         if horas < 0:
@@ -186,7 +191,7 @@ def _ler_adicionais(reserva, ids):
 
         try:
             escolhidos.add(int(item))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             raise ErroDeRegra("Um dos adicionais enviados é inválido.")
 
     novos_ids = escolhidos - set(atuais)

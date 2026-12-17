@@ -38,6 +38,7 @@ from .regras import (
     DURACAO_BASE_HORAS,
     MAX_CONVIDADOS,
     convidados_validos,
+    erro_da_data_da_festa,
     horario_inicio_valido,
     horas_extras_maximas,
     texto_faixa_de_inicio,
@@ -328,8 +329,9 @@ def _ler_reserva(dados):
     except ValueError:
         raise _Recusa("Informe a data (AAAA-MM-DD) e o horário (HH:MM).")
 
-    if data < timezone.localdate():
-        raise _Recusa("A data não pode ser no passado.")
+    erro_data = erro_da_data_da_festa(data)
+    if erro_data:
+        raise _Recusa(erro_data)
 
     if not horario_inicio_valido(inicio):
         raise _Recusa("Horário de início inválido. " + texto_faixa_de_inicio())
@@ -339,7 +341,7 @@ def _ler_reserva(dados):
         raise _Recusa("Quantidade de horas extras inválida.")
     try:
         horas = int(horas or 0)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise _Recusa("Quantidade de horas extras inválida.")
 
     if horas < 0 or horas > horas_extras_maximas(data, inicio):
@@ -356,7 +358,7 @@ def _ler_reserva(dados):
         raise _Recusa("A lista de adicionais é inválida.")
     try:
         ids = {int(i) for i in ids if not isinstance(i, bool)}
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise _Recusa("Um dos adicionais é inválido.")
 
     adicionais = list(Adicional.objects.filter(id__in=ids, ativo=True))

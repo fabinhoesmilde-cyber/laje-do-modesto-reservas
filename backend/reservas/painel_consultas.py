@@ -283,11 +283,27 @@ def _br(valor):
     return _dinheiro(valor).replace(".", ",")
 
 
+def _celula(valor):
+    """
+    Texto que começa com = + - @ (ou tabulação e quebra de linha) vira
+    fórmula no Excel: um cliente com o nome "=HYPERLINK(...)" faria a
+    planilha do administrador abrir links ou enviar dados. O apóstrofo na
+    frente faz a planilha mostrar o texto como texto.
+    """
+    if valor is None:
+        return ""
+
+    if isinstance(valor, str) and valor[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + valor
+
+    return valor
+
+
 def _csv(nome, cabecalho, linhas):
     saida = StringIO()
     escritor = csv.writer(saida, delimiter=";")
-    escritor.writerow(cabecalho)
-    escritor.writerows(linhas)
+    escritor.writerow([_celula(c) for c in cabecalho])
+    escritor.writerows([_celula(c) for c in linha] for linha in linhas)
 
     # O BOM faz o Excel abrir com os acentos certos.
     resposta = HttpResponse(

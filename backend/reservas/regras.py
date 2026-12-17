@@ -17,6 +17,25 @@ HORA_INICIO_MAXIMA = time(21, 0)
 # Máximo de convidados por reserva (decidido pelo dono do negócio).
 MAX_CONVIDADOS = 100
 
+# Até quanto tempo à frente uma festa pode ser marcada.
+MAX_DIAS_ANTECEDENCIA = 730
+
+
+def erro_da_data_da_festa(data, hoje=None):
+    """Mensagem de erro, ou None se a festa pode ser nesta data."""
+    hoje = hoje or timezone.localdate()
+
+    if data < hoje:
+        return "A data não pode ser no passado."
+
+    if data > hoje + timedelta(days=MAX_DIAS_ANTECEDENCIA):
+        return (
+            "Só é possível reservar até "
+            f"{MAX_DIAS_ANTECEDENCIA // 365} anos à frente."
+        )
+
+    return None
+
 # Pagamento online: a reserva nasce "aguardando pagamento" e o cliente tem
 # 30 minutos para pagar. Passado esse prazo, o dia volta a ficar livre.
 PRAZO_PAGAMENTO_MINUTOS = 30
@@ -41,7 +60,7 @@ def convidados_validos(valor):
 
     if isinstance(valor, str):
         valor = valor.strip()
-        if not valor.isdigit():
+        if not (valor.isascii() and valor.isdecimal()):
             return None
         valor = int(valor)
 

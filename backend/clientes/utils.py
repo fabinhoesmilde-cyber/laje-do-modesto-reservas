@@ -31,3 +31,14 @@ def formatar_cpf(cpf):
     """Devolve o CPF no formato 123.456.789-00, o mesmo que o site grava."""
     d = somente_digitos(cpf)
     return f"{d[:3]}.{d[3:6]}.{d[6:9]}-{d[9:]}"
+
+_FORMATO_TELEFONE = re.compile(r"[0-9()+\-. ]{10,20}")
+
+
+def telefone_valido(telefone):
+    """DDD + número (10 ou 11 dígitos), com no máximo 20 caracteres e só
+    números, espaço, parênteses, ponto, hífen ou +."""
+    return bool(
+        _FORMATO_TELEFONE.fullmatch(telefone)
+        and len(somente_digitos(telefone)) in (10, 11)
+    )

@@ -87,7 +87,7 @@ def responder_avaliacao(request):
 
     try:
         nota = int(dados.get("nota"))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         nota = 0
     if not 1 <= nota <= 5:
         return erro("Escolha uma nota de 1 a 5 estrelas.")

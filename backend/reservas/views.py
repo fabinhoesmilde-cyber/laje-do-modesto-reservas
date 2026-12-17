@@ -71,6 +71,7 @@ from .regras import (
     calcular_cancelamento_da_reserva,
     calcular_expiracao,
     convidados_validos,
+    erro_da_data_da_festa,
     horario_inicio_valido,
     horas_extras_maximas,
     texto_faixa_de_inicio,
@@ -530,6 +531,12 @@ class ValidarCupomThrottle(AnonRateThrottle):
 @permission_classes([AllowAny])
 @throttle_classes([ValidarCupomThrottle])
 def validar_cupom(request):
+    if not isinstance(request.data, dict):
+        return Response(
+            {"erro": "Dados inválidos."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
     codigo_cupom = request.data.get("cupom_codigo")
     subtotal_recebido = request.data.get("subtotal")
 
@@ -588,6 +595,12 @@ def validar_cupom(request):
 @transaction.atomic
 def criar_reserva(request):
     dados = request.data
+
+    if not isinstance(dados, dict):
+        return Response(
+            {"erro": "Dados inválidos."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
     # Só quem tem conta pode reservar. A conta só existe depois que o
     # cliente confirma o e-mail pelo link do cadastro, então toda reserva
@@ -693,6 +706,14 @@ def criar_reserva(request):
         hora_inicio = datetime.strptime(
             dados["hora_inicio"], "%H:%M"
         ).time()
+
+        erro_data = erro_da_data_da_festa(data)
+
+        if erro_data:
+            return Response(
+                {"erro": erro_data},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         # O início precisa ser um dos horários oferecidos pelo site
         if not horario_inicio_valido(hora_inicio):
@@ -1008,7 +1029,7 @@ def criar_reserva(request):
             "politica_cancelamento": politica
         }, status=status.HTTP_201_CREATED)
 
-    except (KeyError, ValueError, TypeError):
+    except (KeyError, ValueError, TypeError, OverflowError):
         return Response(
             {
                 "erro": (
