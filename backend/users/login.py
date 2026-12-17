@@ -13,10 +13,17 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
 from clientes.models import Cliente
-from clientes.utils import formatar_cpf, somente_digitos
+from config import tentativas
+from documentos.aceites import ip_do_pedido
+from clientes.utils import formatar_cpf, somente_digitos, telefone_valido
 
 from .cadastro import erro
 from .permissoes import IsCliente
+
+MENSAGEM_LOGIN_BLOQUEADO = (
+    f"Muitas tentativas erradas. Aguarde {tentativas.BLOQUEIO_MINUTOS} "
+    "minutos e tente de novo, ou use \"Esqueci a senha\"."
+)
 
 # Igual para e-mail inexistente, senha errada, conta inativa ou da equipe:
 # assim a resposta não revela quem é cliente.
@@ -58,16 +65,25 @@ def login_cliente(request):
     if not email or not senha:
         return erro("Informe o e-mail e a senha.")
 
+    ip = ip_do_pedido(request)
+
+    # Limite por conta, além do por IP do LoginThrottle: sem ele, quem troca
+    # de IP a cada tentativa pode chutar senhas à vontade.
+    if tentativas.bloqueado("cliente", email, ip):
+        return erro(MENSAGEM_LOGIN_BLOQUEADO, status.HTTP_429_TOO_MANY_REQUESTS)
+
     # authenticate já recusa contas desativadas
     usuario = authenticate(request=request, username=email, password=senha)
+    cliente = None
 
-    if usuario is None or usuario.is_staff:
-        return erro(MENSAGEM_LOGIN_INVALIDO, status.HTTP_401_UNAUTHORIZED)
-
-    cliente = Cliente.objects.filter(user=usuario).first()
+    if usuario is not None and not usuario.is_staff:
+        cliente = Cliente.objects.filter(user=usuario).first()
 
     if cliente is None:
+        tentativas.contar_falha("cliente", email, ip)
         return erro(MENSAGEM_LOGIN_INVALIDO, status.HTTP_401_UNAUTHORIZED)
+
+    tentativas.limpar("cliente", email, ip)
 
     # Reaproveita o token ainda válido (outros aparelhos continuam
     # logados); vencido, gera outro.
@@ -114,7 +130,7 @@ def meus_dados(request):
         if "telefone" in dados:
             telefone = str(dados.get("telefone") or "").strip()
 
-            if len(somente_digitos(telefone)) not in (10, 11):
+            if not telefone_valido(telefone):
                 return erro("Telefone inválido. Informe o DDD e o número.")
 
             cliente.telefone = telefone
