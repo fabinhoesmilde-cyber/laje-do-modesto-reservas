@@ -26,3 +26,26 @@ class TestePagamentoOnlineEmProducao(SimpleTestCase):
     @override_settings(USAR_HTTPS=False, PAGAMENTO_ONLINE_ATIVO=False)
     def test_computador_de_desenvolvimento_passa(self):
         self.assertEqual(erros(), [])
+
+
+class TesteCacheEmProducao(SimpleTestCase):
+    def avisos(self):
+        return [e.id for e in run_checks(include_deployment_checks=True)
+                if e.id == "laje.W001"]
+
+    @override_settings(
+        USAR_HTTPS=True, PAGAMENTO_ONLINE_ATIVO=True,
+        CACHES={"default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
+    )
+    def test_cache_em_memoria_em_producao_gera_aviso(self):
+        self.assertEqual(self.avisos(), ["laje.W001"])
+
+    @override_settings(
+        USAR_HTTPS=True, PAGAMENTO_ONLINE_ATIVO=True,
+        CACHES={"default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "cache_compartilhado"}},
+    )
+    def test_cache_no_banco_nao_gera_aviso(self):
+        self.assertEqual(self.avisos(), [])
