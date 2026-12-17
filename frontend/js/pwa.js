@@ -8,6 +8,8 @@
 //   (beforeinstallprompt) e os botões [data-instalar-app] aparecem.
 // - iPhone/iPad: não há botão automático; a página instalar.html explica
 //   "Compartilhar > Adicionar à Tela de Início".
+// - Aberto como aplicativo não existe o botão de recarregar do navegador:
+//   uma barra no topo (css/barra-app.css) mostra "Atualizar".
 // ======================================
 
 (function () {
@@ -36,6 +38,65 @@
     }
 
     window.lajeApp = { jaInstalado: jaInstalado, ehIphone: ehIphone };
+
+    // ---------- barra "Atualizar" (só no aplicativo instalado) ----------
+
+    // Páginas abertas por link secreto do e-mail ou com código de entrada:
+    // recarregar no meio perderia o link ou a etapa.
+    var SEM_BARRA = /\/(admin-login|admin-redefinir-senha|redefinir-senha|confirmar-cadastro|avaliar)\.html$/;
+    var painel = /\/admin[^/]*\.html$/.test(window.location.pathname);
+    var digitou = false;
+
+    // Há algo preenchido que se perderia ao recarregar? No painel os
+    // formulários abrem por cima da barra, então não precisa perguntar.
+    function temAlgoPreenchido() {
+        if (painel) return false;
+        if (digitou) return true;
+        try {
+            // Reserva em andamento (js/reserva/estado.js)
+            return typeof reserva !== "undefined" && Boolean(reserva.getData && reserva.getData());
+        } catch (erro) {
+            return false;
+        }
+    }
+
+    function montarBarra() {
+        var barra = document.createElement("div");
+        barra.className = "barra-app";
+
+        var texto = document.createElement("span");
+        texto.textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR", {
+            hour: "2-digit", minute: "2-digit"
+        });
+
+        var botao = document.createElement("button");
+        botao.type = "button";
+        botao.textContent = "↻ Atualizar";
+        botao.setAttribute("aria-label", "Atualizar a página");
+        botao.addEventListener("click", function () {
+            if (temAlgoPreenchido()
+                && !window.confirm("Atualizar a página? O que você preencheu e ainda não enviou será perdido.")) {
+                return;
+            }
+            botao.disabled = true;
+            botao.textContent = "Atualizando...";
+            window.location.reload();
+        });
+
+        barra.append(texto, botao);
+        document.body.prepend(barra);
+
+        document.addEventListener("input", function () { digitou = true; });
+    }
+
+    if (jaInstalado() && !SEM_BARRA.test(window.location.pathname)) {
+        document.documentElement.classList.add("com-barra-app");
+        var estilo = document.createElement("link");
+        estilo.rel = "stylesheet";
+        estilo.href = "../css/barra-app.css";
+        document.head.appendChild(estilo);
+        document.addEventListener("DOMContentLoaded", montarBarra);
+    }
 
     window.addEventListener("beforeinstallprompt", function (evento) {
         evento.preventDefault();

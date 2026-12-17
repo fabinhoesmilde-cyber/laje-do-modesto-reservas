@@ -1,25 +1,3 @@
-// Pedido de alteração: o que muda, em linhas de texto (card e modal).
-function linhasDaAlteracao(a) {
-    const data = (iso) => iso.split("-").reverse().join("/");
-    const reais = (v) => "R$ " + Number(v).toFixed(2).replace(".", ",");
-    const linhas = [];
-    if (a.antes.data !== a.depois.data) linhas.push(`Data: ${data(a.antes.data)} → ${data(a.depois.data)}`);
-    if (a.antes.horario_inicio !== a.depois.horario_inicio || a.antes.horario_fim !== a.depois.horario_fim) {
-        linhas.push(`Horário: ${a.antes.horario_inicio}–${a.antes.horario_fim} → ${a.depois.horario_inicio}–${a.depois.horario_fim}`);
-    }
-    if (a.antes.horas_extras !== a.depois.horas_extras) linhas.push(`Horas extras: ${a.antes.horas_extras} → ${a.depois.horas_extras}`);
-    (a.adicionais_incluidos || []).forEach((x) => linhas.push(`+ ${x.nome} (${reais(x.valor)})`));
-    (a.adicionais_removidos || []).forEach((x) => linhas.push(`− ${x.nome} (${reais(x.valor)})`));
-    linhas.push(`Valor: ${reais(a.antes.valor)} → ${reais(a.depois.valor)}`);
-    const dif = Number(a.diferenca);
-    if (dif > 0) linhas.push(a.diferenca_paga ? `Diferença de ${reais(dif)} JÁ PAGA pelo cliente (devolvida se rejeitar)` : `Diferença de ${reais(dif)} a receber do cliente (não paga online)`);
-    else if (dif < 0) linhas.push(`Devolver ${reais(-dif)} ao cliente ao aprovar (automático pelo Mercado Pago se foi pago online; senão, devolver por fora)`);
-    else linhas.push("Sem diferença de valor");
-    return linhas;
-}
-window.linhasDaAlteracao = linhasDaAlteracao;
-
-
 // O login fica em cookies seguros (js/admin-sessao.js), não no localStorage.
 const adminUsername = localStorage.getItem("adminUsername");
 
@@ -390,8 +368,9 @@ async function carregarIndicadores() {
     }
 }
 
+// Devolve true quando a ação foi feita.
 async function executarAcaoReserva(codigo, rota, acao) {
-    if (!(await confirmar(`Confirma ${acao} da reserva ${codigo}?`))) return;
+    if (!(await confirmar(`Confirma ${acao} da reserva ${codigo}?`))) return false;
     try {
         const resposta = await fetchAdmin(`${API_URL}/${rota}/`, {
             method: "POST",
@@ -402,17 +381,19 @@ async function executarAcaoReserva(codigo, rota, acao) {
         if (resposta.status === 401) {
             localStorage.removeItem("adminUsername");
             window.location.href = "admin-login.html";
-            return;
+            return false;
         }
         const mensagem = dados.erro || dados.detail || dados.mensagem || "Operação concluída.";
         if (!resposta.ok) {
             avisar(mensagem);
-            return;
+            return false;
         }
         avisar(mensagem);
         await carregarReservas();
+        return true;
     } catch (erro) {
         avisar(erro.message || "Não foi possível concluir a operação.");
+        return false;
     }
 }
 

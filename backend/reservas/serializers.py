@@ -72,7 +72,10 @@ class ReservaSerializer(serializers.ModelSerializer):
     pagamentos = serializers.SerializerMethodField()
 
     def get_alteracao(self, reserva):
-        """Pedido de alteração aguardando decisão, ou o último decidido."""
+        """
+        Pedido de alteração aguardando decisão; senão, o que ainda espera o
+        cliente pagar a diferença; senão, o último decidido.
+        """
         from .alteracao import dados_do_pedido
         from .models import PedidoAlteracao
 
@@ -84,6 +87,16 @@ class ReservaSerializer(serializers.ModelSerializer):
             (p for p in pedidos if p.situacao == PedidoAlteracao.PENDENTE),
             None,
         )
+
+        if pedido is None:
+            pedido = next(
+                (
+                    p for p in pedidos
+                    if p.situacao == PedidoAlteracao.AGUARDANDO_PAGAMENTO
+                    and not p.pagamento_vencido()
+                ),
+                None,
+            )
 
         if pedido is None:
             decididos = [
@@ -104,7 +117,10 @@ class ReservaSerializer(serializers.ModelSerializer):
         if pedido is None:
             return None
 
-        return dados_do_pedido(pedido, self._pagamentos(reserva))
+        dados = dados_do_pedido(pedido, self._pagamentos(reserva))
+        # O link de pagamento é só do cliente.
+        dados.pop("pagamento", None)
+        return dados
 
     @staticmethod
     def _pagamentos(reserva):

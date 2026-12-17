@@ -273,6 +273,37 @@ class TestePedidoComDiferencaAPagar(BaseAlteracao):
         self.reserva.refresh_from_db()
         self.assertEqual(self.reserva.status.nome, "CONFIRMADA")
 
+    @patch("pagamentos.mercadopago.criar_order", return_value=COBRANCA)
+    def test_painel_mostra_o_pedido_que_espera_pagamento(self, criar, online):
+        self.pedir({"horas_extras": 2})
+        rota = f"/api/reservas/{self.reserva.id}/"
+
+        usuario = get_user_model().objects.create_user(
+            username="chefe", password="Senha-De-Teste-2026!", is_staff=True
+        )
+        token = Token.objects.create(user=usuario)
+        chefe = {"HTTP_AUTHORIZATION": f"Token {token.key}"}
+
+        dados = self.client.get(rota, **chefe).json()
+        self.assertEqual(dados["status_nome"], "CONFIRMADA")
+        self.assertEqual(dados["alteracao"]["situacao"], "AGUARDANDO_PAGAMENTO")
+        # O link de pagamento é só do cliente.
+        self.assertNotIn("pagamento", dados["alteracao"])
+        # Sem pagamento não há o que aprovar.
+        resposta = self.client.post(
+            "/api/aprovar-alteracao/",
+            {"codigo_reserva": self.reserva.codigo_reserva},
+            content_type="application/json", **chefe,
+        )
+        self.assertEqual(resposta.status_code, 400, resposta.content)
+
+        # Prazo vencido: o pedido some.
+        PedidoAlteracao.objects.update(
+            expira_em=timezone.now() - timedelta(minutes=1)
+        )
+        dados = self.client.get(rota, **chefe).json()
+        self.assertIsNone(dados["alteracao"])
+
     @patch(
         "pagamentos.mercadopago.criar_order",
         side_effect=mercadopago.MercadoPagoErro("fora do ar"),

@@ -2516,6 +2516,23 @@ i.cfg-titulo-icone {
     border-color:#f0d58c;
 }
 
+/* Pedido esperando decisão, no alto da janela da reserva */
+.decisao-modal{
+    margin-bottom:18px;
+}
+
+.decisao-botoes{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:14px;
+}
+
+.decisao-botoes > *{
+    flex:1 1 180px;
+    min-height:46px;
+}
+
 /* ===== Painel: pagamentos, relatórios, nova reserva, horários ===== */
 .modal-painel{
     max-width:1100px;
@@ -3973,8 +3990,11 @@ i.cfg-titulo-icone {
 }
 
 .notif-lista {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain; /* não rola a página por trás */
+    -webkit-overflow-scrolling: touch;
     padding: 6px 0;
 }
 
@@ -4150,13 +4170,35 @@ i.cfg-titulo-icone {
     .acoes-topo {
         margin-left: auto;
     }
+}
 
+/* A altura usa % (a tela que aparece de verdade) e não vh: no aplicativo
+   do celular, 100vh pode ser maior que a tela e cortava o fim da lista. */
+@media (max-width: 900px) {
     .notif-painel {
+        --notif-topo: calc(76px + var(--barra-app, 0px));
         position: fixed;
-        top: 76px;
+        top: var(--notif-topo);
         left: 12px;
         right: 12px;
         width: auto;
-        max-height: calc(100vh - 100px);
+        max-height: calc(100% - var(--notif-topo) - 12px - env(safe-area-inset-bottom, 0px));
+    }
+
+    .notif-topo,
+    .notif-rodape {
+        flex: none;
+    }
+
+    .notif-btn,
+    .notif-mais,
+    .notif-link {
+        min-height: 40px;
+    }
+
+    .notif-fechar {
+        flex: none;
+        width: 44px;
+        height: 44px;
     }
 }
