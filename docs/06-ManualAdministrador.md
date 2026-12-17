@@ -313,6 +313,14 @@ Em cada uma: **Ver reserva** (abre a reserva e marca como lida) e
 própria lista; quem fez a ação não recebe aviso dela. As lidas há mais de
 12 meses são apagadas sozinhas (as reservas e o histórico continuam).
 
+Num pedido de alteração ou de cancelamento, **Ver reserva** mostra o pedido
+no alto da janela, com **Aprovar** e **Rejeitar**. Se o cliente ainda não
+pagou a diferença da alteração, a janela avisa; os botões aparecem depois do
+pagamento, quando chega outra notificação.
+
+No aplicativo instalado, o botão **Atualizar**, no alto da tela, recarrega o
+painel.
+
 ## Notificações no celular
 
 Em **Configurações → Notificações no celular** (ou **Receber no celular**,

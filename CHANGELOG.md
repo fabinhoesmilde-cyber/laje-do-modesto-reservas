@@ -4,6 +4,25 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Reservas expiradas, barra Atualizar e decisão pela notificação
+
+* **Minha conta:** reserva não paga no prazo sai de "Sua próxima reserva" e
+  da aba **Próximas** e vai para a aba nova **Expiradas**. Festa de hoje que
+  já terminou passa para **Passadas**.
+* **Aplicativo (cliente e painel):** barra no topo com a hora da última
+  atualização e o botão **Atualizar**. Só aparece no app instalado. Se houver
+  algo preenchido e não enviado, pergunta antes.
+* **Painel:** a janela da reserva mostra o pedido de alteração ou de
+  cancelamento no alto, com **Aprovar** e **Rejeitar**. Abrir pela
+  notificação busca os dados de novo antes de mostrar.
+* Alteração que ainda espera o cliente pagar a diferença aparece na janela
+  com essa explicação (antes a notificação chegava e a janela não dizia nada).
+* Corrigido: na **Agenda**, reserva com pedido de alteração não abria.
+* **Notificações no celular:** a lista cabe na tela e rola até o fim.
+* Sem migrations. Nenhuma regra de reserva, preço ou cancelamento mudou.
+
+---
+
 # Adicional que já inclui outro
 
 * Em **Configurações > Adicionais**, cada adicional ganhou **Já inclui**:

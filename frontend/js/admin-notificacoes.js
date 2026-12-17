@@ -255,8 +255,16 @@ async function marcarTodasLidas() {
     }
 }
 
-// Abre a janela da reserva assim que a lista de reservas estiver carregada.
-function abrirReservaPelaNotificacao(codigo) {
+// Abre a janela da reserva. Com o painel já aberto, busca a lista de novo
+// antes: o pedido que gerou o aviso pode ser mais novo que a tela.
+async function abrirReservaPelaNotificacao(codigo) {
+    if (typeof todasReservas !== "undefined" && todasReservas.length > 0) {
+        await carregarReservas();
+        abrirReserva(codigo);
+        return;
+    }
+
+    // Painel ainda abrindo: espera a primeira carga.
     let tentativas = 0;
     const tentar = () => {
         const carregadas = typeof todasReservas !== "undefined" && todasReservas.length > 0;

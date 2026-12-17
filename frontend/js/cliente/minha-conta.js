@@ -334,16 +334,30 @@ function textoDeContagem(dias) {
     return `Faltam ${dias} dias`;
 }
 
-function separarReservas(reservas) {
+// Festa de hoje que já terminou também sai das próximas.
+function jaAconteceu(reserva) {
     const hoje = dataDeHoje();
-    const ativas = reservas.filter((r) => r.status !== "CANCELADA");
+    if (reserva.data_reserva !== hoje) return reserva.data_reserva < hoje;
+
+    // Termina de madrugada: o fim é amanhã.
+    if (reserva.hora_fim <= reserva.hora_inicio) return false;
+    return new Date(`${hoje}T${formatarHora(reserva.hora_fim)}:00`) <= new Date();
+}
+
+function separarReservas(reservas) {
+    // Canceladas e expiradas (não pagas a tempo) nunca contam como próximas.
+    const encerradas = ["CANCELADA", "EXPIRADA"];
+    const ativas = reservas.filter((r) => !encerradas.includes(r.status));
 
     return {
         proximas: ativas
-            .filter((r) => r.data_reserva >= hoje)
+            .filter((r) => !jaAconteceu(r))
             .sort((x, y) => x.data_reserva.localeCompare(y.data_reserva)),
         passadas: ativas
-            .filter((r) => r.data_reserva < hoje)
+            .filter(jaAconteceu)
+            .sort((x, y) => y.data_reserva.localeCompare(x.data_reserva)),
+        expiradas: reservas
+            .filter((r) => r.status === "EXPIRADA")
             .sort((x, y) => y.data_reserva.localeCompare(x.data_reserva)),
         canceladas: reservas
             .filter((r) => r.status === "CANCELADA")
@@ -382,6 +396,7 @@ function mostrarProximaReserva(reserva) {
 const ABAS = [
     { chave: "proximas", rotulo: "Próximas", vazio: "Você não tem reservas futuras." },
     { chave: "passadas", rotulo: "Passadas", vazio: "Nenhuma reserva passada." },
+    { chave: "expiradas", rotulo: "Expiradas", vazio: "Nenhuma reserva expirada." },
     { chave: "canceladas", rotulo: "Canceladas", vazio: "Nenhuma reserva cancelada." }
 ];
 
@@ -405,6 +420,16 @@ function desenharReservas() {
     }));
 
     const lista = grupos[abaAtual];
+    const explicacao = [];
+
+    if (abaAtual === "expiradas" && lista.length > 0) {
+        explicacao.push(criar(
+            "p",
+            "Estas reservas não foram pagas dentro do prazo e não estão valendo. " +
+            "Para usar a data, faça uma nova reserva.",
+            "explicacao-aba"
+        ));
+    }
 
     if (lista.length === 0) {
         const aba = ABAS.find((a) => a.chave === abaAtual);
@@ -421,7 +446,7 @@ function desenharReservas() {
         return;
     }
 
-    listaReservas.replaceChildren(...lista.map(montarCartao));
+    listaReservas.replaceChildren(...explicacao, ...lista.map(montarCartao));
 }
 
 async function carregarReservas() {
