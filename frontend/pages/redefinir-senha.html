@@ -36,7 +36,7 @@
     <h1>Criar nova senha</h1>
     <p>Escolha a sua nova senha.</p>
 
-    <form id="formSenha">
+    <form id="formSenha" data-caminho="/cliente/redefinir-senha/" data-sucesso="Senha alterada com sucesso!" data-destino="entrar.html?aviso=senha-alterada">
       <label for="senha">Nova senha</label>
       <input type="password" id="senha" autocomplete="new-password" minlength="8" required>
       <p class="dica">Use pelo menos 8 caracteres, sem ser só números nem uma senha comum.</p>
@@ -56,13 +56,6 @@
 
   <script src="../js/config.js"></script>
   <script src="../js/cliente/api.js"></script>
-  <script>
-    const CONFIG_LINK = {
-      caminho: "/cliente/redefinir-senha/",
-      sucesso: "Senha alterada com sucesso!",
-      destino: "entrar.html?aviso=senha-alterada"
-    };
-  </script>
   <script src="../js/cliente/senha_por_link.js"></script>
   <script src="../js/aviso-cookies.js"></script>
   <script src="../js/visita.js"></script>

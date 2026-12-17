@@ -10,6 +10,8 @@
 // O que NUNCA guarda:
 // - nada da API (/api/): reservas, clientes, pagamentos, logins;
 // - as páginas do painel (admin*.html);
+// - páginas abertas com parâmetros no endereço (?token=..., ?chave=...):
+//   são links de uso único vindos por e-mail;
 // - nada de outros sites (Mercado Pago, fontes, bibliotecas).
 //
 // Notificações do painel (Web Push): mostra o aviso que o servidor mandou
@@ -18,7 +20,7 @@
 // Para forçar todos a baixarem tudo de novo, aumente a VERSAO.
 // ======================================
 
-const VERSAO = "laje-v2";
+const VERSAO = "laje-v3";
 const BASE = self.registration.scope;
 const PAGINA_OFFLINE = new URL("offline.html", BASE).href;
 
@@ -46,8 +48,9 @@ self.addEventListener("activate", (evento) => {
     );
 });
 
-function naoGuardar(url) {
+function naoGuardar(url, ehPagina) {
     return url.origin !== self.location.origin
+        || (ehPagina && url.search !== "")
         || url.pathname.includes("/api/")
         || /\/admin[^/]*\.html$/.test(url.pathname)
         || url.pathname.endsWith("/sw.js");
@@ -91,7 +94,7 @@ self.addEventListener("fetch", (evento) => {
     const url = new URL(pedido.url);
     const ehPagina = pedido.mode === "navigate";
 
-    if (naoGuardar(url)) {
+    if (naoGuardar(url, ehPagina)) {
         // Painel sem internet: mostra o aviso, sem guardar nada do painel.
         if (ehPagina && url.origin === self.location.origin && !url.pathname.includes("/api/")) {
             evento.respondWith(fetch(pedido).catch(() => caches.match(PAGINA_OFFLINE)));
