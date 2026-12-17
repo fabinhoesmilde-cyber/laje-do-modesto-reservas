@@ -114,18 +114,33 @@ class TesteCadastroCliente(TestCase):
             0,
         )
 
-    def test_cpf_de_cliente_com_outro_email_e_recusado(self):
+    def test_cpf_de_cliente_com_outro_email_nao_cria_e_nao_revela(self):
         Cliente.objects.create(
             nome="Outra Pessoa",
             cpf=CPF_VALIDO,
             telefone="21988887777",
             email="outra@teste.com",
         )
+        livre = self.client.post(
+            "/api/cliente/cadastro/",
+            {"nome": "Ana", "email": "ana@teste.com",
+             "cpf": "111.444.777-35", "telefone": "21977776666"},
+            content_type="application/json",
+        )
+        mail.outbox.clear()
 
         resposta = self.cadastrar()
 
-        self.assertEqual(resposta.status_code, 400)
-        self.assertEqual(CadastroPendente.objects.count(), 0)
+        # Mesma resposta de um CPF livre: ninguém descobre quem tem conta.
+        self.assertEqual(resposta.status_code, 201)
+        self.assertEqual(resposta.json(), livre.json())
+        self.assertFalse(
+            CadastroPendente.objects.filter(email="maria@teste.com").exists()
+        )
+        # Quem recebe o aviso é o dono do CPF, no e-mail que ele já usa.
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["outra@teste.com"])
+        self.assertIn("seu CPF", mail.outbox[0].subject)
 
     def test_cliente_visitante_com_mesmo_email_pode_se_cadastrar(self):
         Cliente.objects.create(
