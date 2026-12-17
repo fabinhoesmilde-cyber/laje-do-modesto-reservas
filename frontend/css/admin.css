@@ -4176,7 +4176,7 @@ i.cfg-titulo-icone {
    do celular, 100vh pode ser maior que a tela e cortava o fim da lista. */
 @media (max-width: 900px) {
     .notif-painel {
-        --notif-topo: calc(76px + var(--barra-app, 0px));
+        --notif-topo: 76px;
         position: fixed;
         top: var(--notif-topo);
         left: 12px;

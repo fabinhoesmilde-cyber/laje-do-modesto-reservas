@@ -1,0 +1,64 @@
+/* =====================================================
+   PUXAR PARA ATUALIZAR, no aplicativo instalado (js/pwa.js)
+
+   Só é carregado quando o site ou o painel é aberto pelo ícone da tela
+   inicial. No navegador vale o gesto do próprio navegador.
+===================================================== */
+
+/* Desliga o gesto do Android, para não atualizar duas vezes. */
+html.app-instalado,
+.app-instalado body {
+    overscroll-behavior-y: contain;
+}
+
+.puxar-atualizar {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) - 48px);
+    left: 50%;
+    z-index: 950; /* acima dos menus, abaixo das janelas */
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #141414;
+    color: #d6d3cc;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(var(--desceu, 0));
+    transition: transform .25s ease, opacity .25s ease;
+}
+
+.puxar-atualizar.visivel {
+    opacity: 1;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+}
+
+/* Enquanto o dedo está na tela, o círculo acompanha sem atraso. */
+.puxar-atualizar.puxando { transition: none; }
+
+/* Já pode soltar */
+.puxar-atualizar.pronto { color: #e2b657; }
+
+.puxar-atualizar svg { transform: rotate(var(--giro, 0)); }
+
+.puxar-atualizar.atualizando svg { animation: puxar-girar .8s linear infinite; }
+
+.puxar-atualizar span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+@keyframes puxar-girar {
+    to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .puxar-atualizar { transition: none; }
+    .puxar-atualizar.atualizando svg { animation-duration: 2.4s; }
+}

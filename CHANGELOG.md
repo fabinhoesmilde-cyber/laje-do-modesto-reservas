@@ -4,6 +4,16 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Puxar para atualizar no aplicativo
+
+* No app instalado (cliente e painel), puxar a tela para baixo no topo da
+  página atualiza. Substitui a barra **Atualizar**.
+* Não funciona dentro de janelas e listas abertas, para não atualizar sem
+  querer. Se houver algo preenchido e não enviado, pergunta antes.
+* Só muda a tela: sem migrations.
+
+---
+
 # Reservas expiradas, barra Atualizar e decisão pela notificação
 
 * **Minha conta:** reserva não paga no prazo sai de "Sua próxima reserva" e
