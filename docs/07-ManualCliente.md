@@ -100,7 +100,7 @@ Na **Minha Conta** você vê:
   continua conectado neste aparelho e sai dos outros. Enviamos um e-mail
   avisando da troca; se não foi você, use **Esqueci minha senha**.
 * Todas as suas reservas, com data, horário, valor e situação, separadas em **Próximas**, **Passadas**, **Expiradas** (não pagas no prazo, não estão valendo) e **Canceladas**.
-* No aplicativo instalado, o botão **Atualizar**, no alto da tela, busca as informações de novo.
+* No aplicativo instalado, vá ao topo da página e **puxe a tela para baixo** até o círculo ficar dourado. Ao soltar, as informações são buscadas de novo.
 * Em cada reserva, os **documentos aceitos**: qual versão, quando, e o texto que você aceitou.
 
 ---

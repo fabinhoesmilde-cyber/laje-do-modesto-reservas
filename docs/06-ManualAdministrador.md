@@ -318,8 +318,9 @@ no alto da janela, com **Aprovar** e **Rejeitar**. Se o cliente ainda não
 pagou a diferença da alteração, a janela avisa; os botões aparecem depois do
 pagamento, quando chega outra notificação.
 
-No aplicativo instalado, o botão **Atualizar**, no alto da tela, recarrega o
-painel.
+No aplicativo instalado, vá ao topo da página e **puxe a tela para baixo**
+até o círculo ficar dourado: ao soltar, o painel recarrega. Com uma janela ou
+a lista do sino aberta, feche antes.
 
 ## Notificações no celular
 
