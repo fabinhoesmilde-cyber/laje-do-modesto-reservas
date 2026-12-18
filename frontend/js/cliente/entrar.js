@@ -61,7 +61,7 @@ formEntrar.addEventListener("submit", async function (event) {
         return;
     }
 
-    guardarToken(resultado.dados.token);
+    // O login ficou no cookie que o servidor gravou (credentials: "include").
 
     // Quem montou uma reserva antes de entrar volta para ela e segue
     // direto para o pagamento (ver reserva/rascunho.js). Vale também para

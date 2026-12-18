@@ -2,6 +2,7 @@ from django.contrib.auth import authenticate
 from rest_framework import status
 from config.autenticacao import TokenComValidade, token_valido
 from rest_framework.authtoken.models import Token
+from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
 from rest_framework.decorators import (
     api_view,
     authentication_classes,
@@ -13,7 +14,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
 from clientes.models import Cliente
-from config import tentativas
+from config import sessao_cliente, tentativas
 from documentos.aceites import ip_do_pedido
 from clientes.utils import formatar_cpf, somente_digitos, telefone_valido
 
@@ -89,17 +90,33 @@ def login_cliente(request):
     # logados); vencido, gera outro.
     token = token_valido(usuario)
 
-    return Response({"token": token.key, "cliente": dados_do_cliente(cliente)})
+    # O token vai só no cookie HttpOnly: nenhum JavaScript da página o lê.
+    return sessao_cliente.gravar_cookies(
+        Response({"cliente": dados_do_cliente(cliente)}), token
+    )
 
 
 @api_view(["POST"])
-@authentication_classes([TokenComValidade])
-@permission_classes([IsCliente])
+@authentication_classes([])
+@permission_classes([AllowAny])
 def logout_cliente(request):
-    # Apaga o token: o acesso deste login deixa de valer
-    Token.objects.filter(user=request.user).delete()
+    """
+    Apaga o token (o acesso deste login deixa de valer nos aparelhos do
+    cliente) e os cookies deste navegador. Funciona mesmo com o login já
+    vencido: aí só limpa os cookies.
+    """
+    try:
+        autenticado = TokenComValidade().authenticate(request)
+    except (AuthenticationFailed, PermissionDenied):
+        autenticado = None
 
-    return Response({"mensagem": "Você saiu da sua conta."})
+    usuario = autenticado[0] if autenticado else None
+    if usuario is not None and not (usuario.is_staff or usuario.is_superuser):
+        Token.objects.filter(user=usuario).delete()
+
+    return sessao_cliente.apagar_cookies(
+        Response({"mensagem": "Você saiu da sua conta."})
+    )
 
 
 @api_view(["GET", "PATCH"])

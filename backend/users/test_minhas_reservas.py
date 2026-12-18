@@ -62,7 +62,7 @@ class TesteMinhasReservas(TestCase):
             "/api/cliente/login/",
             {"email": "maria@teste.com", "senha": SENHA},
             content_type="application/json",
-        ).json()["token"]
+        ).cookies["laje_cliente"].value
         return {"HTTP_AUTHORIZATION": f"Token {token}"}
 
     def listar(self):
@@ -121,7 +121,7 @@ class TesteMinhasReservas(TestCase):
             "/api/cliente/login/",
             {"email": "joao@teste.com", "senha": SENHA},
             content_type="application/json",
-        ).json()["token"]
+        ).cookies["laje_cliente"].value
         resposta = self.client.get(
             "/api/cliente/minhas-reservas/",
             HTTP_AUTHORIZATION=f"Token {token}",

@@ -6,7 +6,8 @@ Login por token com prazo de validade.
   servidor.
 - Cliente: vale TOKEN_VALIDADE_CLIENTE_DIAS (padrão 7 dias). O mesmo token
   serve para os aparelhos em que ele entrou, até vencer; depois disso o
-  próximo login gera um novo.
+  próximo login gera um novo. Viaja num cookie HttpOnly
+  (config/sessao_cliente.py), nunca no corpo da resposta.
 
 Token vencido é apagado na hora e a resposta é 401 ("Sua sessão
 expirou"), que as telas já tratam mandando para a página de entrar.
@@ -58,16 +59,24 @@ class TokenComValidade(TokenAuthentication):
     TokenAuthentication do DRF, recusando tokens vencidos.
 
     Sem o cabeçalho Authorization, aceita também o cookie de sessão do
-    painel do administrador (config/sessao_admin.py).
+    painel do administrador (config/sessao_admin.py) e o do cliente
+    (config/sessao_cliente.py).
     """
 
     def authenticate(self, request):
         if get_authorization_header(request):
             return super().authenticate(request)
 
-        from config.sessao_admin import autenticar_pelo_cookie
+        from config import sessao_admin, sessao_cliente
 
-        return autenticar_pelo_cookie(request)
+        # O cookie do cliente só vale quando a tela do cliente pede
+        # (X-Laje-Cliente: 1). Nos outros pedidos (validar cupom, entrar,
+        # cadastro...) o navegador manda o cookie sozinho, sem o CSRF: ali
+        # ele é ignorado e o pedido segue como antes.
+        if sessao_cliente.pedido_da_area_do_cliente(request):
+            return sessao_cliente.autenticar_pelo_cookie(request)
+
+        return sessao_admin.autenticar_pelo_cookie(request)
 
     def authenticate_credentials(self, key):
         usuario, token = super().authenticate_credentials(key)

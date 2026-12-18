@@ -181,6 +181,11 @@ CORS_ALLOW_ALL_ORIGINS = config(
 # Nunca junto com "qualquer origem".
 CORS_ALLOW_CREDENTIALS = not CORS_ALLOW_ALL_ORIGINS
 
+# As telas do cliente mandam X-Laje-Cliente (config/sessao_cliente.py).
+from corsheaders.defaults import default_headers  # noqa: E402
+
+CORS_ALLOW_HEADERS = (*default_headers, 'x-laje-cliente')
+
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in config(

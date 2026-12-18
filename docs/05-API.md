@@ -32,7 +32,7 @@ As rotas administrativas e as da Área do Cliente utilizam:
 
 * Token Authentication
 
-Após o login, o administrador ou o cliente recebe um Token que deve ser enviado no cabeçalho `Authorization: Token <token>`. As permissões são separadas: o token de cliente não funciona nas rotas administrativas, e o de administrador não funciona na Área do Cliente.
+O painel e a Área do Cliente entram por cookies seguros (HttpOnly: nenhum JavaScript da página lê o login). O painel está descrito em "Entrada no painel"; o cliente, em "Área do Cliente". O cabeçalho `Authorization: Token <token>` continua aceito (testes e integrações). As permissões são separadas: o login de cliente não funciona nas rotas administrativas, e o de administrador não funciona na Área do Cliente.
 
 ---
 
@@ -99,7 +99,7 @@ Rota usada pelo site. Os preços são sempre calculados pelo servidor.
 Corpo: `data` (AAAA-MM-DD), `hora_inicio` (HH:MM, hora cheia entre 08:00 e 21:00), `convidados` (de 1 a 100), `horas_extras`, `adicionais` (lista de `{"id": ...}`) e `cupom_codigo` (opcional).
 
 * **Visitante (sem login):** também envia `nome`, `cpf`, `telefone` e `email`, que são obrigatórios.
-* **Cliente logado:** envia o cabeçalho `Authorization: Token <token>` e não precisa mandar os dados pessoais. A reserva vai para a conta do token, mesmo que outro CPF seja enviado. Token inválido ou vencido responde `401`. O login do administrador é tratado como visitante.
+* **Cliente logado:** usa o login do cliente (cookie com `X-Laje-Cliente: 1` e `X-CSRFToken`, ver "Área do Cliente"; ou `Authorization: Token <token>`) e não precisa mandar os dados pessoais. A reserva vai para a conta do login, mesmo que outro CPF seja enviado. Login inválido ou vencido responde `401`. O login do administrador é tratado como visitante.
 
 Regras conferidas pelo servidor: uma reserva por dia, data não bloqueada, término até 05:00 e no máximo 100 convidados. Em caso de sucesso (`201`) devolve `codigo_reserva` e os `valores` calculados.
 
@@ -143,13 +143,14 @@ Lista do mais novo ao mais antigo: `quando`, `acao`, `titulo`, `origem`
 
 # Área do Cliente
 
-Rotas sob `/cliente/`. As rotas de **cadastro, confirmação, login e senha** são públicas. As demais exigem o cabeçalho:
+Rotas sob `/cliente/`. As rotas de **cadastro, confirmação, login e senha** são públicas. As demais exigem o login do cliente, que vai em cookies (`config/sessao_cliente.py`):
 
-```
-Authorization: Token <token recebido no login>
-```
+* `laje_cliente`: o token. HttpOnly (nenhum JavaScript lê), SameSite=Strict, Secure com `USAR_HTTPS=True`, caminho `/api/`. Vale `TOKEN_VALIDADE_CLIENTE_DIAS` (7 dias), como o token sempre valeu.
+* `laje_cliente_csrf`: as telas leem e devolvem no cabeçalho `X-CSRFToken` em todo POST/PUT/PATCH/DELETE; sem ele, `403`. É um HMAC do token: não revela o token.
 
-O token de um cliente não acessa rotas administrativas.
+O cookie só vale nos pedidos com o cabeçalho `X-Laje-Cliente: 1` (as telas do cliente mandam). Nos outros pedidos (validar cupom, entrar, cadastro...) o navegador manda o cookie sozinho, e ele é ignorado. Cookie de um login vencido ou inexistente responde `401`.
+
+Também aceita `Authorization: Token <token>` (testes e integrações), mas o token não aparece mais em nenhuma resposta. O login de um cliente não acessa rotas administrativas.
 
 ## Cadastro (passo 1)
 
@@ -173,7 +174,7 @@ Corpo: `token` (do link) e `senha`. Cria a conta e liga ao cliente. Se o cliente
 POST /cliente/login/
 ```
 
-Corpo: `email` e `senha`. Retorna `token` e os dados do cliente. Erro de login responde sempre `401` com a mesma mensagem.
+Corpo: `email` e `senha`. Grava os cookies do login e retorna os dados do cliente (o token não vem no corpo). Erro de login responde sempre `401` com a mesma mensagem.
 
 ## Logout
 
@@ -181,7 +182,7 @@ Corpo: `email` e `senha`. Retorna `token` e os dados do cliente. Erro de login r
 POST /cliente/logout/
 ```
 
-Apaga o token do cliente.
+Apaga o token do cliente (encerra o login nos aparelhos dele) e os cookies deste navegador. Com o login já vencido, só limpa os cookies.
 
 ## Meus dados
 
@@ -235,10 +236,10 @@ POST /cliente/trocar-senha/
 {"senha_atual": "...", "nova_senha": "..."}
 ```
 
-Exige o token do cliente. Senha atual errada, senha fraca ou igual à atual
+Exige o login do cliente. Senha atual errada, senha fraca ou igual à atual
 respondem `400` (o cliente continua logado). Com sucesso, devolve
-`mensagem` e um `token` novo: este aparelho continua logado com ele e os
-outros são desconectados. Links de "Esqueci minha senha" pendentes deixam
+`mensagem` e grava um login novo no cookie: este aparelho continua logado
+e os outros são desconectados. Links de "Esqueci minha senha" pendentes deixam
 de valer e o cliente recebe um e-mail avisando da troca. Limite: 10
 pedidos por hora.
 

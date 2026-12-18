@@ -61,7 +61,7 @@ class BaseSessao(TestCase):
             content_type="application/json",
         )
         self.assertEqual(resposta.status_code, 200, resposta.content)
-        return resposta.json()["token"]
+        return resposta.cookies["laje_cliente"].value
 
     def envelhecer(self, chave, **tempo):
         Token.objects.filter(key=chave).update(

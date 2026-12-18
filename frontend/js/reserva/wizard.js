@@ -312,11 +312,7 @@ async function enviarReserva() {
         delete dados.telefone;
         delete dados.email;
 
-        const token = lerTokenCliente();
-
-        if (token) {
-            cabecalhos.Authorization = `Token ${token}`;
-        }
+        Object.assign(cabecalhos, cabecalhosDoLogin("POST"));
 
     }
 
@@ -327,13 +323,14 @@ async function enviarReserva() {
             {
                 method: "POST",
                 headers: cabecalhos,
-                body: JSON.stringify(dados)
+                body: JSON.stringify(dados),
+                credentials: "include"
             }
         );
 
         if (resposta.status === 401) {
 
-            limparTokenCliente();
+            esquecerLoginDoCliente();
 
             alert("Sua sessão expirou. Entre de novo para concluir a reserva.");
 

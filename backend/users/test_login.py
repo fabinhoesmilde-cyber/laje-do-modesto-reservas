@@ -34,7 +34,7 @@ class TesteAreaDoCliente(TestCase):
         )
 
     def cabecalho(self):
-        token = self.entrar().json()["token"]
+        token = self.entrar().cookies["laje_cliente"].value
         return {"HTTP_AUTHORIZATION": f"Token {token}"}
 
     # ---------- login ----------
@@ -44,7 +44,9 @@ class TesteAreaDoCliente(TestCase):
 
         self.assertEqual(resposta.status_code, 200, resposta.content)
         corpo = resposta.json()
-        self.assertTrue(corpo["token"])
+        # O token vai só no cookie HttpOnly, nunca no corpo.
+        self.assertNotIn("token", corpo)
+        self.assertTrue(resposta.cookies["laje_cliente"].value)
         self.assertEqual(corpo["cliente"]["nome"], "Maria Teste")
 
     def test_login_ignora_maiusculas_e_espacos_no_email(self):
@@ -88,8 +90,8 @@ class TesteAreaDoCliente(TestCase):
         self.assertEqual(self.entrar().status_code, 401)
 
     def test_login_repetido_reaproveita_o_mesmo_token(self):
-        primeiro = self.entrar().json()["token"]
-        segundo = self.entrar().json()["token"]
+        primeiro = self.entrar().cookies["laje_cliente"].value
+        segundo = self.entrar().cookies["laje_cliente"].value
 
         self.assertEqual(primeiro, segundo)
 
@@ -181,10 +183,24 @@ class TesteAreaDoCliente(TestCase):
         depois = self.client.get("/api/cliente/meus-dados/", **cabecalho)
         self.assertIn(depois.status_code, (401, 403))
 
-    def test_logout_sem_login_e_negado(self):
+    def test_logout_sem_login_so_limpa_os_cookies(self):
         resposta = self.client.post("/api/cliente/logout/")
 
-        self.assertIn(resposta.status_code, (401, 403))
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta.cookies["laje_cliente"].value, "")
+
+    def test_logout_do_cliente_nao_apaga_o_login_do_administrador(self):
+        admin = get_user_model().objects.create_user(
+            username="chefe", password=SENHA, is_staff=True,
+        )
+        token = Token.objects.create(user=admin)
+
+        resposta = self.client.post(
+            "/api/cliente/logout/", HTTP_AUTHORIZATION=f"Token {token.key}",
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertTrue(Token.objects.filter(key=token.key).exists())
 
     # ---------- separação entre cliente e administrador ----------
 

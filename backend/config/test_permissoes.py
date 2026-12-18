@@ -91,8 +91,10 @@ ROTAS = [
     ("get", "/api/painel/devolucoes-pendentes/", "admin"),
     ("get", "/api/painel/clientes/1/", "admin"),
     ("get", "/api/painel/exportar/reservas/", "admin"),
-    # "Sair" apaga o login: fica por último.
-    ("post", "/api/cliente/logout/", "cliente"),
+    # "Sair" apaga o login: fica por último. O do cliente é aberto (limpa
+    # os cookies mesmo com o login vencido), mas só apaga login de cliente
+    # (users/test_login.py).
+    ("post", "/api/cliente/logout/", "publico"),
     ("post", "/api/admin-logout/", "admin"),
 ]
 
