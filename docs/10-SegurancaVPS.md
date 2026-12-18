@@ -6,7 +6,7 @@
 
 Passo a passo para aplicar, na VPS, as correções de segurança que não
 dependem só do código: conferir o `.env`, atualizar o Nginx, proteger o
-backup e o acesso SSH. Faça na ordem. Todos os comandos rodam na VPS,
+backup e o acesso SSH contra robôs de senha. Faça na ordem. Todos os comandos rodam na VPS,
 como `root` (ou com `sudo`), salvo quando indicado.
 
 Antes de mexer em qualquer coisa, faça um backup e guarde fora da VPS:
@@ -197,60 +197,102 @@ sudo -u postgres dropdb laje_teste
 
 ---
 
-# 5. Acesso SSH
+# 5. Acesso SSH e robôs de senha
 
-Hoje a VPS aceita entrar com senha pela internet. Com chave, quem não
-tiver o arquivo da chave não entra, mesmo sabendo a senha.
+Robôs do mundo todo tentam adivinhar a senha do SSH o dia inteiro. O
+script `deploy/proteger-vps.sh` faz quatro coisas:
 
-**No seu computador** (PowerShell), crie a chave (aperte Enter nas
-perguntas; uma senha para a chave é opcional e recomendada). Se ele
-perguntar se quer sobrescrever uma chave que já existe, responda `n` e
-use a que já tem:
+1. **fail2ban:** 3 senhas erradas no SSH bloqueiam o IP por 1 hora; a
+   cada reincidência o bloqueio dobra (até 4 semanas). Quem estoura o
+   limite de pedidos do site (seção 3) fica 10 minutos fora.
+2. **Firewall:** só SSH, HTTP e HTTPS. No SSH, mais de 6 conexões em
+   30 segundos do mesmo IP são recusadas.
+3. **Atualizações de segurança automáticas,** todo dia. A VPS não
+   reinicia sozinha: quando aparecer `*** System restart required ***`
+   ao entrar, reinicie num horário calmo (`sudo reboot`).
+4. **SSH só com chave e sem `root`:** sem o arquivo da chave ninguém
+   entra, mesmo sabendo a senha. Para ninguém ficar trancado para fora,
+   o script só faz esta parte depois que o usuário `laje` já entrou uma
+   vez com a chave.
+
+## 5.1 Criar a chave (no seu computador)
+
+No PowerShell, crie a chave (aperte Enter nas perguntas; uma senha para a
+chave é opcional e recomendada). Se ele perguntar se quer sobrescrever
+uma chave que já existe, responda `n` e use a que já tem:
 
 ```powershell
 ssh-keygen -t ed25519
 ```
 
-Envie a chave pública para a VPS (pede a senha de sempre):
+Envie a chave pública para a VPS (pede a senha do `laje`):
 
 ```powershell
 type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh laje@IP_DA_VPS "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
 ```
 
-**Teste numa janela nova** (não pode pedir a senha da VPS):
+**Teste numa janela nova:** tem de entrar sem pedir a senha da VPS (se
+você pôs senha na chave, ele pede essa, que é outra):
 
 ```powershell
 ssh laje@IP_DA_VPS
 ```
 
-Ainda nessa janela, confira que o usuário `laje` consegue virar
-administrador (pede a senha do `laje`; tem de responder `root`):
+**Guarde uma cópia da chave** (a pasta `.ssh` do seu usuário do Windows,
+arquivos `id_ed25519` e `id_ed25519.pub`) num pendrive ou num cofre de
+senhas. Se o computador for perdido sem essa cópia, só o console do
+hPanel entra na VPS.
+
+## 5.2 Rodar o script (na VPS)
+
+Nessa janela em que entrou com a chave:
 
 ```bash
-sudo whoami
+sudo bash /srv/laje/app/deploy/proteger-vps.sh
 ```
 
-Só se entrou sem a senha da VPS **e** o `sudo whoami` respondeu `root`,
-desligue a senha e o root (na VPS, **mantendo a janela antiga aberta**
-até testar de novo):
+No fim ele mostra o firewall e o fail2ban. **Sem fechar essa janela,**
+abra outra e entre de novo com `ssh laje@IP_DA_VPS`. Daqui em diante o
+`root` não entra mais pelo SSH: entre como `laje` e use `sudo`.
+
+Se ele disser `SSH com senha continua ligado`, a chave ainda não foi
+usada: faça a seção 5.1 e rode o script de novo. Os passos 1 a 3 já
+ficam valendo.
+
+Pode rodar o script de novo quando quiser (depois de cada `atualizar.sh`,
+por exemplo): ele reescreve as mesmas configurações.
+
+**Se você fez a versão anterior deste guia** (arquivo `99-laje.conf`):
+a Hostinger liga a senha num arquivo que o SSH lê antes desse, então a
+senha pode ter continuado ligada. O script troca pelo `01-laje.conf`.
+Confira:
 
 ```bash
-printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n' | sudo tee /etc/ssh/sshd_config.d/99-laje.conf
-sudo sshd -t && sudo systemctl reload ssh
+sudo sshd -T | grep -E "^(passwordauthentication|permitrootlogin) "
 ```
 
-Teste outra vez `ssh laje@IP_DA_VPS` numa janela nova. Daqui em diante,
-use `sudo` para os comandos de administrador. Se perder a chave, entre
-pelo console do hPanel (VPS > Terminal do navegador) e apague o arquivo
-`/etc/ssh/sshd_config.d/99-laje.conf`.
+Tem de mostrar `no` nas duas linhas.
 
-**Bloqueio de quem insiste:**
+## 5.3 Acompanhar e desbloquear
+
+IPs bloqueados agora e quantos já foram:
 
 ```bash
-sudo apt install -y fail2ban
-sudo systemctl enable --now fail2ban
 sudo fail2ban-client status sshd
 ```
+
+Se **você** for bloqueado (errou a senha da chave várias vezes, por
+exemplo), espere 1 hora ou, pelo console do hPanel (VPS > Terminal do
+navegador), libere seu IP (pesquise "meu ip" no Google para ver o seu):
+
+```bash
+sudo fail2ban-client unban SEU_IP
+```
+
+**Perdeu a chave:** entre pelo console do hPanel, apague o arquivo
+`/etc/ssh/sshd_config.d/01-laje.conf` e rode
+`sudo systemctl restart ssh`. A senha volta a funcionar no SSH; crie uma
+chave nova (5.1) e rode o script de novo.
 
 ---
 
@@ -263,7 +305,7 @@ sudo ufw status
 sudo ss -tlnp | grep -E ':(5432|8000)\b'
 ```
 
-* `ufw`: só `OpenSSH` e `Nginx Full`.
+* `ufw`: só `22/tcp` (como `LIMIT`) e `Nginx Full`.
 * `ss`: o PostgreSQL (5432) e o Gunicorn (8000) só em `127.0.0.1`.
 
 ---
