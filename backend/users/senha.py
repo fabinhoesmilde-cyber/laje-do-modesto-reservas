@@ -23,6 +23,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
+from config import sessao_cliente
 from config.autenticacao import TokenComValidade, novo_token
 
 from clientes.models import Cliente
@@ -299,7 +300,8 @@ def trocar_senha(request):
             usado_em__isnull=True,
         ).delete()
 
-    return Response({
-        "mensagem": "Senha alterada. Os outros aparelhos foram desconectados.",
-        "token": token.key,
-    })
+    # O token novo vai só no cookie HttpOnly (config/sessao_cliente.py).
+    return sessao_cliente.gravar_cookies(
+        Response({"mensagem": "Senha alterada. Os outros aparelhos foram desconectados."}),
+        token,
+    )

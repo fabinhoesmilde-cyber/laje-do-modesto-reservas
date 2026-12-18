@@ -3,41 +3,48 @@
 // Se o cliente entrou na conta, a reserva usa os dados dela.
 // ======================================
 
-const CHAVE_TOKEN_CLIENTE = "clienteToken";
 const API_CLIENTE = `${API_URL}/cliente`;
 
-function lerTokenCliente() {
-    try {
-        return localStorage.getItem(CHAVE_TOKEN_CLIENTE);
-    } catch (erro) {
-        return null;
-    }
+// O login do cliente fica num cookie HttpOnly (ver
+// backend/config/sessao_cliente.py). Daqui só se lê o cookie de CSRF, que
+// também indica se há um login neste navegador.
+const COOKIE_CSRF_DO_CLIENTE = "laje_cliente_csrf";
+
+try {
+    localStorage.removeItem("clienteToken"); // sobra de versões antigas
+} catch (erro) {
+    // sem armazenamento: nada a apagar
 }
 
-function limparTokenCliente() {
-    try {
-        localStorage.removeItem(CHAVE_TOKEN_CLIENTE);
-    } catch (erro) {
-        // sem armazenamento: nada a limpar
-    }
+function csrfDoCliente() {
+    const nome = `${COOKIE_CSRF_DO_CLIENTE}=`;
+    const par = document.cookie.split("; ").find((item) => item.startsWith(nome));
+    return par ? decodeURIComponent(par.slice(nome.length)) : "";
+}
+
+function esquecerLoginDoCliente() {
+    document.cookie = `${COOKIE_CSRF_DO_CLIENTE}=; Max-Age=0; path=/; SameSite=Strict`;
+}
+
+// Cabeçalhos dos pedidos que usam o login do cliente.
+function cabecalhosDoLogin(metodo = "GET") {
+    const cabecalhos = { "X-Laje-Cliente": "1" };
+    if (metodo !== "GET") cabecalhos["X-CSRFToken"] = csrfDoCliente();
+    return cabecalhos;
 }
 
 async function sairDaConta() {
 
-    const token = lerTokenCliente();
-
-    if (token) {
-        try {
-            await fetch(`${API_CLIENTE}/logout/`, {
-                method: "POST",
-                headers: { Authorization: `Token ${token}` }
-            });
-        } catch (erro) {
-            // mesmo sem resposta do servidor, saímos neste aparelho
-        }
+    try {
+        await fetch(`${API_CLIENTE}/logout/`, {
+            method: "POST",
+            headers: cabecalhosDoLogin("POST"),
+            credentials: "include"
+        });
+    } catch (erro) {
+        // mesmo sem resposta do servidor, recarrega a página
     }
 
-    limparTokenCliente();
     window.location.reload();
 
 }
@@ -106,9 +113,7 @@ function mostrarComoLogado(dados) {
 
 async function iniciarContaLogada() {
 
-    const token = lerTokenCliente();
-
-    if (!token) {
+    if (!csrfDoCliente()) {
         mostrarComoVisitante();
         return;
     }
@@ -116,11 +121,12 @@ async function iniciarContaLogada() {
     try {
 
         const resposta = await fetch(`${API_CLIENTE}/meus-dados/`, {
-            headers: { Authorization: `Token ${token}` }
+            headers: cabecalhosDoLogin(),
+            credentials: "include"
         });
 
         if (resposta.status === 401) {
-            limparTokenCliente();
+            esquecerLoginDoCliente();
             mostrarComoVisitante();
             return;
         }

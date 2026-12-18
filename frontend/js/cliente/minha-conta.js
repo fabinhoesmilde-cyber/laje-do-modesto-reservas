@@ -116,11 +116,8 @@ formSenha.addEventListener("submit", async function (event) {
         return;
     }
 
-    // O servidor desconecta os outros aparelhos e manda um token novo
-    // para este continuar logado.
-    if (resultado.dados.token) {
-        guardarToken(resultado.dados.token);
-    }
+    // O servidor desconecta os outros aparelhos e grava um login novo no
+    // cookie deste navegador.
 
     formSenha.reset();
     camposSenha.forEach((campo) => { campo.type = "password"; });
@@ -471,13 +468,18 @@ async function carregarReservas() {
 // ---------- sair e início ----------
 
 document.getElementById("botaoSair").addEventListener("click", async () => {
-    await chamarApi("/cliente/logout/", { metodo: "POST", autenticado: true });
-    apagarToken();
+    // Sem "autenticado": o logout limpa os cookies mesmo com o login vencido
+    // (e não redireciona no 401).
+    await fetch(`${API_URL}/cliente/logout/`, {
+        method: "POST",
+        headers: cabecalhosDoCliente("POST"),
+        credentials: "include"
+    }).catch(() => { /* sem conexão: sai mesmo assim */ });
     window.location.href = "entrar.html";
 });
 
 async function iniciar() {
-    if (!lerToken()) {
+    if (!clienteLogado()) {
         window.location.href = "entrar.html";
         return;
     }

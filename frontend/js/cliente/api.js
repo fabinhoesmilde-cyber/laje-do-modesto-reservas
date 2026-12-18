@@ -1,35 +1,48 @@
 // Funções compartilhadas pelas páginas da área do cliente.
 
-const CHAVE_TOKEN = "clienteToken";
+// O login do cliente fica num cookie HttpOnly (nenhum script da página lê;
+// ver backend/config/sessao_cliente.py). O JavaScript só lê o cookie de
+// CSRF, que devolve no cabeçalho X-CSRFToken, e que também serve de sinal
+// de que há um login neste navegador.
+const COOKIE_CSRF_CLIENTE = "laje_cliente_csrf";
 
-function lerToken() {
-    try {
-        return localStorage.getItem(CHAVE_TOKEN);
-    } catch (erro) {
-        return null;
-    }
+// Versões antigas guardavam o token no localStorage: apaga o que sobrou.
+try {
+    localStorage.removeItem("clienteToken");
+} catch (erro) {
+    // sem armazenamento: nada a apagar
 }
 
-function guardarToken(token) {
-    try {
-        localStorage.setItem(CHAVE_TOKEN, token);
-    } catch (erro) {
-        // sem armazenamento: o cliente terá de entrar de novo na próxima página
-    }
+function lerCookie(nome) {
+    const par = document.cookie.split("; ").find((item) => item.startsWith(`${nome}=`));
+    return par ? decodeURIComponent(par.slice(nome.length + 1)) : "";
 }
 
-function apagarToken() {
-    try {
-        localStorage.removeItem(CHAVE_TOKEN);
-    } catch (erro) {
-        // nada a fazer
+// true se este navegador tem um login de cliente (pode estar vencido: a
+// API responde 401 e a tela manda para "Entrar").
+function clienteLogado() {
+    return Boolean(lerCookie(COOKIE_CSRF_CLIENTE));
+}
+
+// Login vencido: esquece o sinal (o cookie do login o servidor limpa ou
+// ele vence sozinho).
+function esquecerLoginDoCliente() {
+    document.cookie = `${COOKIE_CSRF_CLIENTE}=; Max-Age=0; path=/; SameSite=Strict`;
+}
+
+// Cabeçalhos dos pedidos que usam o login do cliente.
+function cabecalhosDoCliente(metodo = "GET") {
+    const cabecalhos = { "X-Laje-Cliente": "1" };
+    if (!["GET", "HEAD", "OPTIONS"].includes(metodo.toUpperCase())) {
+        cabecalhos["X-CSRFToken"] = lerCookie(COOKIE_CSRF_CLIENTE);
     }
+    return cabecalhos;
 }
 
 /**
  * Chama a API e sempre devolve { ok, status, dados }, sem estourar erro.
- * Com autenticado: true, envia o token do cliente; se o servidor disser que
- * o login não vale mais (401), apaga o token e manda para a página de entrar.
+ * Com autenticado: true, usa o login do cliente (cookie + CSRF); se o
+ * servidor disser que o login não vale mais (401), manda para "Entrar".
  */
 async function chamarApi(caminho, opcoes = {}) {
     const { metodo = "GET", corpo = null, autenticado = false } = opcoes;
@@ -41,11 +54,7 @@ async function chamarApi(caminho, opcoes = {}) {
     }
 
     if (autenticado) {
-        const token = lerToken();
-
-        if (token) {
-            cabecalhos["Authorization"] = `Token ${token}`;
-        }
+        Object.assign(cabecalhos, cabecalhosDoCliente(metodo));
     }
 
     let resposta;
@@ -54,7 +63,10 @@ async function chamarApi(caminho, opcoes = {}) {
         resposta = await fetch(`${API_URL}${caminho}`, {
             method: metodo,
             headers: cabecalhos,
-            body: corpo !== null ? JSON.stringify(corpo) : undefined
+            body: corpo !== null ? JSON.stringify(corpo) : undefined,
+            // manda e recebe o cookie do login (também com a API em outra
+            // porta, no computador)
+            credentials: "include"
         });
     } catch (erro) {
         console.error(erro);
@@ -80,7 +92,7 @@ async function chamarApi(caminho, opcoes = {}) {
     }
 
     if (autenticado && resposta.status === 401) {
-        apagarToken();
+        esquecerLoginDoCliente();
         window.location.href = "entrar.html";
     }
 

@@ -65,7 +65,7 @@ class BaseAcoes(TestCase):
             "/api/cliente/login/",
             {"email": "maria@teste.com", "senha": SENHA},
             content_type="application/json",
-        ).json()["token"]
+        ).cookies["laje_cliente"].value
         return {"HTTP_AUTHORIZATION": f"Token {token}"}
 
 

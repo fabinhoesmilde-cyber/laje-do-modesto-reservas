@@ -55,13 +55,13 @@ class TesteTrocarSenha(TestCase):
         self.assertTrue(self.senha_vale(SENHA_NOVA))
         self.assertFalse(self.senha_vale(SENHA))
 
-        novo = resposta.json()["token"]
+        novo = resposta.cookies["laje_cliente"].value
         self.assertNotEqual(novo, self.token)
         self.assertEqual(Token.objects.get(user=self.usuario).key, novo)
 
     def test_este_aparelho_continua_e_os_outros_saem(self):
         resposta = self.trocar()
-        novo = resposta.json()["token"]
+        novo = resposta.cookies["laje_cliente"].value
 
         # O token antigo (os outros aparelhos usavam o mesmo) não vale mais
         antigo = self.client.get(
