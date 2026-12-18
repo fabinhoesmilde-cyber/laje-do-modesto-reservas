@@ -27,6 +27,20 @@
   <script src="../js/pwa.js"></script>
   <title>Laje do Modesto - Espaço para eventos</title>
   <meta name="description" content="Laje do Modesto: espaço para aniversários, confraternizações e encontros, com vista panorâmica. Veja as datas livres e reserve online.">
+  <!-- Prévia do link no WhatsApp, Facebook, Instagram e outros (Open Graph).
+       A imagem precisa de endereço completo; 1200x630, menos de 300 KB. -->
+  <link rel="canonical" href="https://lajedomodesto.com.br/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Laje do Modesto">
+  <meta property="og:url" content="https://lajedomodesto.com.br/">
+  <meta property="og:title" content="Laje do Modesto - Espaço para eventos">
+  <meta property="og:description" content="Aniversários, confraternizações e jogos com vista para o mar. Faça o tour 360°, veja as datas livres e reserve online.">
+  <meta property="og:image" content="https://lajedomodesto.com.br/assets/img/compartilhar.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A Laje do Modesto vista do alto, iluminada e cheia de convidados numa festa à noite">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/aviso-cookies.css">
   <link rel="stylesheet" href="../css/home.css">
@@ -42,6 +56,7 @@
     <nav id="topoNav" class="home-nav" aria-label="Menu principal">
       <a href="#sobre">O espaço</a>
       <a href="#incluso">O que inclui</a>
+      <a href="#tour">Tour 360°</a>
       <a href="#galeria">Fotos</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="minha-conta.html">Minha conta</a>
@@ -52,6 +67,15 @@
   <main>
 
     <section class="home-hero">
+      <!-- Vídeo de fundo (drone na festa), alternando com a foto do CSS: toca
+           inteiro, volta a foto e repete depois de 1 minuto (js/home.js). Não
+           carrega com "reduzir movimento" ou "economia de dados". -->
+      <video class="home-hero-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1"
+        data-video-celular="../assets/video/topo-720.mp4"
+        data-video-computador="../assets/video/topo-1080.mp4"></video>
+      <button class="home-hero-pausa" id="heroPausa" type="button" aria-label="Pausar vídeo de fundo" hidden>
+        <i class="fa-solid fa-pause" aria-hidden="true"></i>
+      </button>
       <div class="home-hero-conteudo">
         <span class="home-selo">Espaço para eventos</span>
         <h1>Laje do Modesto</h1>
@@ -60,7 +84,9 @@
           <a href="reservas.html" class="home-btn home-btn-primario">
             <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Ver datas livres
           </a>
-          <a href="#galeria" class="home-btn home-btn-vidro">Conhecer o espaço</a>
+          <a href="#tour" class="home-btn home-btn-vidro">
+            <i class="fa-solid fa-vr-cardboard" aria-hidden="true"></i> Tour 360°
+          </a>
         </div>
       </div>
 
@@ -120,6 +146,59 @@
       </div>
       <ul id="inclusoLista" class="incluso-lista" aria-label="Itens inclusos na locação"></ul>
       <p class="incluso-taxa" data-incluso-taxa hidden></p>
+    </section>
+
+    <section id="tour" class="home-secao home-tour" aria-labelledby="tourTitulo">
+      <div class="home-cabecalho">
+        <span class="home-sobretitulo">Tour virtual</span>
+        <h2 id="tourTitulo">Entre na laje sem sair de casa</h2>
+        <p class="tour-subtitulo">Arraste para olhar em volta, toque nas setas para mudar de andar e no <span class="tour-i" aria-hidden="true">i</span> para saber mais.</p>
+      </div>
+
+      <!-- Uma foto 360° por andar e uma de cima (js/tour-360.js). data-foto:
+           4096 px (celular); data-foto-grande: 8192 px (computador). Para
+           renomear, basta trocar o texto do botão. -->
+      <div class="tour-andares" id="tourAndares" role="group" aria-label="Escolha o andar">
+        <button type="button" aria-pressed="true" data-andar="andar1"
+          data-foto="../assets/img/laje-360-andar1.jpg" data-foto-grande="../assets/img/laje-360-andar1-8k.jpg">1º andar</button>
+        <button type="button" aria-pressed="false" data-andar="andar2"
+          data-foto="../assets/img/laje-360-andar2.jpg" data-foto-grande="../assets/img/laje-360-andar2-8k.jpg">2º andar</button>
+        <button type="button" aria-pressed="false" data-andar="andar3"
+          data-foto="../assets/img/laje-360-andar3.jpg" data-foto-grande="../assets/img/laje-360-andar3-8k.jpg">3º andar</button>
+        <button type="button" aria-pressed="false" data-andar="aerea" data-vista="0,18"
+          data-foto="../assets/img/laje-360-aerea.jpg" data-foto-grande="../assets/img/laje-360-aerea-8k.jpg">Vista aérea</button>
+      </div>
+
+      <div class="tour" id="tour360">
+        <div class="tour-palco">
+          <canvas class="tour-canvas" tabindex="0" role="img"
+            aria-label="Foto 360° da Laje do Modesto. Arraste ou use as setas do teclado para olhar em volta."></canvas>
+
+          <!-- setas entre andares e pontos "i" (montados pelo js/tour-360.js) -->
+          <div class="tour-pontos"></div>
+
+          <div class="tour-carregando">
+            <span class="tour-orbita" aria-hidden="true"><i></i></span>
+            <p>Carregando o tour 360°…</p>
+            <span class="tour-barra" aria-hidden="true"><span></span></span>
+          </div>
+
+          <span class="tour-selo" aria-hidden="true"><span class="tour-pulso"></span>360°</span>
+          <span class="tour-bussola" aria-hidden="true"><i class="fa-solid fa-location-arrow"></i></span>
+
+          <p class="tour-dica" aria-hidden="true">
+            <i class="fa-solid fa-hand-pointer"></i> Arraste para explorar
+          </p>
+
+          <div class="tour-controles" role="toolbar" aria-label="Controles do tour 360°">
+            <button type="button" data-tour="menos" aria-label="Afastar"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+            <button type="button" data-tour="mais" aria-label="Aproximar"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+            <button type="button" data-tour="girar" aria-label="Girar sozinho"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
+            <button type="button" data-tour="giroscopio" aria-label="Mover com o celular" aria-pressed="false" hidden><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i></button>
+            <button type="button" data-tour="tela" aria-label="Tela cheia"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="galeria" class="home-secao home-galeria">
@@ -210,6 +289,7 @@
   <script src="../js/config.js"></script>
   <script src="../js/home.js"></script>
   <script src="../js/incluso.js"></script>
+  <script src="../js/tour-360.js"></script>
   <script src="../js/aviso-cookies.js"></script>
   <script src="../js/visita.js"></script>
 </body>

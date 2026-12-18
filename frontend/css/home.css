@@ -112,11 +112,56 @@
   justify-content: center;
   padding: 120px 6% 40px;
   color: #fff;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0a0f1e url("../assets/img/banner.jpg") center / cover no-repeat;
+}
+
+/* vídeo de fundo: aparece por cima da foto quando toca e esmaece de
+   volta para ela no fim (js/home.js) */
+.home-hero-video {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 35% 50%;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 1.2s ease, transform 6s ease-out;
+  pointer-events: none;
+}
+.home-hero-video.tocando { opacity: 1; transform: none; }
+
+/* escurecimento por cima da foto/vídeo, para o texto ficar legível */
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background:
     linear-gradient(90deg, rgba(10, 15, 30, .78) 0%, rgba(10, 15, 30, .45) 55%, rgba(10, 15, 30, .2) 100%),
-    linear-gradient(0deg, rgba(10, 15, 30, .55) 0%, rgba(10, 15, 30, 0) 40%),
-    url("../assets/img/banner.jpg") center / cover no-repeat;
+    linear-gradient(0deg, rgba(10, 15, 30, .55) 0%, rgba(10, 15, 30, 0) 40%);
 }
+
+.home-hero-pausa {
+  position: absolute;
+  right: 6%;
+  bottom: 24px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 50%;
+  background: rgba(15, 23, 42, .35);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.home-hero-pausa[hidden] { display: none; }
+.home .home-hero-pausa:hover { background: rgba(255, 255, 255, .2); }
 
 .home-hero-conteudo { max-width: 640px; }
 
@@ -500,6 +545,387 @@
 }
 .home-dev strong { color: #94a3b8; font-weight: 600; }
 
+/* ---------- tour 360° (js/tour-360.js) ---------- */
+
+.tour-subtitulo { margin: 0; color: var(--texto-suave); }
+
+/* escolha do andar: botões em pílula, o escolhido em azul */
+.tour-andares {
+  display: inline-flex;
+  gap: 4px;
+  margin: -8px 0 18px;
+  padding: 4px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+.tour-andares button {
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.home .tour-andares button:hover { background: #eff6ff; color: var(--azul); }
+.home .tour-andares button[aria-pressed="true"] {
+  background: var(--azul);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(13, 110, 253, .3);
+}
+
+.tour {
+  position: relative;
+  border-radius: 24px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(13, 110, 253, .55), rgba(148, 163, 184, .15) 40%, rgba(56, 189, 248, .5));
+  box-shadow: 0 30px 60px -20px rgba(15, 23, 42, .45), 0 0 0 1px rgba(15, 23, 42, .04);
+}
+
+.tour-palco {
+  position: relative;
+  height: clamp(340px, 62vh, 620px);
+  border-radius: 23px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #1e293b, #020617 70%);
+  isolation: isolate;
+}
+
+.tour-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity .9s ease, transform 1.4s cubic-bezier(.2, .8, .2, 1);
+  outline: none;
+}
+.tour.pronto .tour-canvas { opacity: 1; transform: none; }
+.tour.arrastando .tour-canvas { cursor: grabbing; }
+.tour-canvas:focus-visible { box-shadow: inset 0 0 0 3px #93c5fd; }
+
+/* vinheta suave nas bordas */
+.tour-palco::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(2, 6, 23, .45));
+}
+
+.tour-carregando {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #cbd5e1;
+  text-align: center;
+  padding: 24px;
+}
+.tour-carregando[hidden] { display: none; }
+.tour-carregando p { margin: 0; text-align: center; font-size: 15px; }
+
+.tour-orbita {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid rgba(148, 163, 184, .25);
+  border-top-color: #38bdf8;
+  animation: tour-gira 1.1s linear infinite;
+}
+.tour-orbita i {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(148, 163, 184, .2);
+  border-bottom-color: var(--azul);
+  animation: tour-gira .8s linear infinite reverse;
+}
+
+.tour-barra {
+  width: 160px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(148, 163, 184, .2);
+  overflow: hidden;
+}
+.tour-barra span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--azul), #38bdf8);
+  transition: width .2s;
+}
+
+.tour-erro .tour-orbita, .tour-erro .tour-barra,
+.tour-erro .tour-controles, .tour-erro .tour-bussola { display: none; }
+
+/* elementos de vidro sobre a foto */
+.tour-selo,
+.tour-bussola,
+.tour-dica,
+.tour-controles {
+  position: absolute;
+  z-index: 3;
+  color: #fff;
+  background: rgba(15, 23, 42, .45);
+  border: 1px solid rgba(255, 255, 255, .18);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+.tour-selo {
+  top: 16px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+.tour-pulso {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22d3ee;
+}
+.tour-pulso::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid #22d3ee;
+  animation: tour-pulso 1.8s ease-out infinite;
+}
+
+.tour-bussola {
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.tour-bussola i { color: #38bdf8; transform-origin: 50% 50%; rotate: -45deg; }
+
+.tour-dica {
+  left: 50%;
+  bottom: 84px;
+  translate: -50% 0;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .5s;
+}
+.tour.pronto .tour-dica { opacity: 1; }
+.tour .tour-dica.sumiu { opacity: 0; }
+.tour-dica i { margin-right: 6px; animation: tour-arrasta 2.2s ease-in-out infinite; display: inline-block; }
+
+.tour-controles {
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 16px;
+}
+.tour-controles button {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.tour-controles button[hidden] { display: none; }
+.home .tour-controles button:hover { background: rgba(255, 255, 255, .16); }
+.tour-controles button[aria-pressed="true"] { background: rgba(56, 189, 248, .25); color: #7dd3fc; }
+.tour-controles button[aria-pressed="true"] .fa-rotate { animation: tour-gira 3s linear infinite; }
+
+/* setas entre andares e pontos "i" (posição calculada no js/tour-360.js) */
+.tour-pontos {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tour-marcador {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+  transition: opacity .25s;
+}
+.tour-marcador.fora { opacity: 0; visibility: hidden; }
+.tour-marcador.aberto { z-index: 2; }
+.tour-marcador > button {
+  position: absolute;
+  pointer-events: auto;
+  border: 0;
+  cursor: pointer;
+  color: #fff;
+  font: inherit;
+}
+
+/* seta: círculo de vidro com o nome do andar embaixo */
+.tour-marcador-ir > button {
+  left: -28px;
+  top: -28px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .85);
+  background: rgba(13, 110, 253, .55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-size: 18px;
+  box-shadow: 0 6px 20px rgba(2, 6, 23, .45);
+  transition: transform .2s, background .2s;
+  animation: tour-chama 2.4s ease-in-out infinite;
+}
+.home .tour-marcador-ir > button:hover { background: var(--azul); transform: scale(1.1); }
+.tour-marcador-ir span {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, .7);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ponto "i": bolinha branca com pulso */
+.tour-marcador-info > button {
+  left: -17px;
+  top: -17px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--azul);
+  font-size: 14px;
+  box-shadow: 0 4px 14px rgba(2, 6, 23, .4);
+  transition: transform .2s;
+}
+.tour-marcador-info > button::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .8);
+  animation: tour-onda 2s ease-out infinite;
+}
+.home .tour-marcador-info > button:hover,
+.tour-marcador-info.aberto > button { transform: scale(1.12); }
+.tour-marcador-info.aberto > button { background: var(--azul); color: #fff; }
+
+.tour-cartao {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  width: min(240px, 70vw);
+  translate: -50% 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .96);
+  color: var(--texto);
+  box-shadow: 0 16px 36px rgba(2, 6, 23, .35);
+  pointer-events: auto;
+  animation: tour-cartao .2s ease-out;
+}
+.tour-cartao[hidden] { display: none; }
+.tour-cartao strong { display: block; margin-bottom: 4px; font-size: 15px; }
+.tour .tour-cartao p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--texto-suave); text-align: left; }
+.cartao-abaixo .tour-cartao { bottom: auto; top: 28px; }
+
+.tour-i {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--azul);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+
+.tour-erro .tour-pontos { display: none; }
+
+@keyframes tour-chama {
+  0%, 100% { box-shadow: 0 6px 20px rgba(2, 6, 23, .45), 0 0 0 0 rgba(13, 110, 253, .5); }
+  50% { box-shadow: 0 6px 20px rgba(2, 6, 23, .45), 0 0 0 12px rgba(13, 110, 253, 0); }
+}
+@keyframes tour-onda {
+  from { transform: scale(.85); opacity: .9; }
+  to { transform: scale(1.45); opacity: 0; }
+}
+@keyframes tour-cartao {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* tela cheia (de verdade ou, no iPhone, a seção ocupando a janela) */
+.tour-palco:fullscreen { height: 100%; border-radius: 0; }
+.tour.tela-cheia .tour-canvas { touch-action: none; }
+.tour.expandido { position: fixed; inset: 0; z-index: 100; padding: 0; border-radius: 0; }
+.tour.expandido .tour-palco { height: 100%; border-radius: 0; }
+.tour.expandido .tour-controles { bottom: max(18px, env(safe-area-inset-bottom)); }
+html.tour-travado, html.tour-travado body { overflow: hidden; }
+html.tour-travado .whatsapp-float { display: none; }
+
+@keyframes tour-gira { to { transform: rotate(360deg); } }
+@keyframes tour-pulso {
+  from { transform: scale(.6); opacity: 1; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+@keyframes tour-arrasta {
+  0%, 100% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+}
+
+@media (max-width: 760px) {
+  .tour { border-radius: 18px; }
+  .tour-andares { display: flex; }
+  .tour-andares button { flex: 1; padding: 9px 4px; font-size: 14px; white-space: nowrap; }
+  .tour-palco { height: 58vh; min-height: 320px; border-radius: 17px; }
+  .tour-dica { bottom: 76px; font-size: 13px; }
+  .tour-controles button { width: 40px; height: 40px; }
+}
+
 /* ---------- tablet e celular ---------- */
 
 @media (max-width: 900px) {
@@ -528,6 +954,7 @@
   .home-nav .home-nav-cta { margin: 6px 0 0; text-align: center; }
 
   .home-hero { padding: 100px 18px 28px; }
+  .home-hero-pausa { top: 76px; right: 16px; bottom: auto; }
   .home-hero-botoes .home-btn { flex: 1 1 100%; }
   .home-destaques { grid-template-columns: 1fr 1fr; margin-top: 36px; gap: 10px; }
   .home-destaques li { padding: 12px; font-size: 14px; }
@@ -557,4 +984,7 @@ html:has(body.home) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   html:has(body.home) { scroll-behavior: auto; }
   .home-cartao, .home-foto img, .home-btn { transition: none; }
+  .tour-pulso::after, .tour-dica i, .tour-marcador-ir > button,
+  .tour-marcador-info > button::after, .tour-cartao,
+  .tour-controles button[aria-pressed="true"] .fa-rotate { animation: none; }
 }

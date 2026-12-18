@@ -12,7 +12,8 @@
 // - as páginas do painel (admin*.html);
 // - páginas abertas com parâmetros no endereço (?token=..., ?chave=...):
 //   são links de uso único vindos por e-mail;
-// - nada de outros sites (Mercado Pago, fontes, bibliotecas).
+// - nada de outros sites (Mercado Pago, fontes, bibliotecas);
+// - vídeos (o do tour 360° tem dezenas de MB).
 //
 // Notificações do painel (Web Push): mostra o aviso que o servidor mandou
 // e, ao tocar, abre o painel na reserva (só endereços deste site).
@@ -53,7 +54,10 @@ function naoGuardar(url, ehPagina) {
         || (ehPagina && url.search !== "")
         || url.pathname.includes("/api/")
         || /\/admin[^/]*\.html$/.test(url.pathname)
-        || url.pathname.endsWith("/sw.js");
+        || url.pathname.endsWith("/sw.js")
+        // vídeos (tour 360°): grandes e pedidos em pedaços (Range); o
+        // navegador cuida deles sozinho
+        || /\.(mp4|webm|mov)$/i.test(url.pathname);
 }
 
 function ehImagem(url) {
