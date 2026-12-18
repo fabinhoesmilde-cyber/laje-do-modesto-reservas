@@ -4,6 +4,23 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Nova tela de reserva confirmada
+
+* A tela que aparece depois do pagamento aprovado foi refeita: agradece a
+  reserva, mostra o código em destaque (com botão **Copiar**) e quantos dias
+  faltam para a festa.
+* Mostra tudo o que o cliente precisa saber: data por extenso, horário
+  (avisando quando termina no dia seguinte), duração, convidados, o que foi
+  pago item a item, a forma de pagamento, a regra de cancelamento, os
+  próximos passos e o endereço e contato da laje (mapa, WhatsApp e e-mail).
+* Botões **Adicionar à agenda** (arquivo .ics) e **Imprimir / salvar**.
+* As outras situações (aguardando, expirada, cancelada) ganharam um cartão
+  com ícone.
+* A resposta de `/api/situacao-pagamento/` traz os detalhes só com a reserva
+  confirmada, e continua sem dados pessoais do cliente. Sem migrations.
+
+---
+
 # Puxar para atualizar no aplicativo
 
 * No app instalado (cliente e painel), puxar a tela para baixo no topo da

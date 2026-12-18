@@ -178,6 +178,29 @@ class TesteSituacaoPagamento(BaseSituacao):
         consultar.assert_not_called()
 
     @patch("pagamentos.mercadopago.consultar_order")
+    def test_confirmada_traz_detalhes_sem_dados_pessoais(self, consultar):
+        self.reserva.status = self.confirmada
+        self.reserva.expira_em = None
+        self.reserva.quantidade_convidados = 60
+        self.reserva.save(
+            update_fields=["status", "expira_em", "quantidade_convidados"]
+        )
+
+        corpo = self.consultar().json()
+        detalhes = corpo["confirmacao"]
+
+        self.assertEqual(detalhes["convidados"], 60)
+        self.assertTrue(detalhes["itens"])
+        self.assertIn("laje", detalhes)
+        texto = str(detalhes)
+        for dado in ("Maria", "12345678901", "maria@teste.com", "21999999999"):
+            self.assertNotIn(dado, texto)
+
+    @patch("pagamentos.mercadopago.consultar_order", return_value=order())
+    def test_aguardando_nao_traz_detalhes_da_confirmacao(self, consultar):
+        self.assertNotIn("confirmacao", self.consultar().json())
+
+    @patch("pagamentos.mercadopago.consultar_order")
     def test_resposta_nao_traz_dados_pessoais(self, consultar):
         consultar.return_value = order()
 
