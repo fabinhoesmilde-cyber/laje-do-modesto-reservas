@@ -19,6 +19,13 @@ from django.urls import path, include
 from django.conf import settings
 
 from .auth_views import admin_login, admin_login_codigo, admin_logout, admin_sessao
+from .autenticador import (
+    confirmar_autenticador,
+    desativar_autenticador,
+    iniciar_autenticador,
+    novos_codigos_de_recuperacao,
+    situacao_autenticador,
+)
 from .sessoes_views import (
     encerrar_outras_sessoes,
     encerrar_sessao,
@@ -46,6 +53,11 @@ urlpatterns = [
     # Acesso ao painel: a própria senha e os administradores
     path('api/painel/acesso/', acesso_ao_painel, name='painel_acesso'),
     path('api/painel/minha-senha/', trocar_minha_senha, name='painel_minha_senha'),
+    path('api/painel/autenticador/', situacao_autenticador, name='painel_autenticador'),
+    path('api/painel/autenticador/iniciar/', iniciar_autenticador, name='painel_autenticador_iniciar'),
+    path('api/painel/autenticador/confirmar/', confirmar_autenticador, name='painel_autenticador_confirmar'),
+    path('api/painel/autenticador/novos-codigos/', novos_codigos_de_recuperacao, name='painel_autenticador_codigos'),
+    path('api/painel/autenticador/desativar/', desativar_autenticador, name='painel_autenticador_desativar'),
     path('api/painel/sessoes/', sessoes_do_painel, name='painel_sessoes'),
     path('api/painel/sessoes/encerrar-outras/', encerrar_outras_sessoes, name='painel_encerrar_outras'),
     path('api/painel/sessoes/<int:sessao_id>/encerrar/', encerrar_sessao, name='painel_encerrar_sessao'),

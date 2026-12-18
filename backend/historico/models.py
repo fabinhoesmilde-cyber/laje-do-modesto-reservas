@@ -57,6 +57,8 @@ class Registro(models.Model):
     ADMIN_DESATIVADO = "ADMIN_DESATIVADO"
     ADMIN_REATIVADO = "ADMIN_REATIVADO"
     SESSAO_ADMIN_ENCERRADA = "SESSAO_ADMIN_ENCERRADA"
+    AUTENTICADOR_ATIVADO = "AUTENTICADOR_ATIVADO"
+    AUTENTICADOR_DESATIVADO = "AUTENTICADOR_DESATIVADO"
 
     ACOES = [
         (RESERVA_CRIADA, "Reserva criada"),
@@ -87,6 +89,8 @@ class Registro(models.Model):
         (ADMIN_CRIADO, "Administrador adicionado"),
         (ADMIN_DESATIVADO, "Administrador desativado"),
         (ADMIN_REATIVADO, "Administrador reativado"),
+        (AUTENTICADOR_ATIVADO, "Aplicativo autenticador ativado"),
+        (AUTENTICADOR_DESATIVADO, "Aplicativo autenticador desativado"),
     ]
 
     criado_em = models.DateTimeField(auto_now_add=True, db_index=True)

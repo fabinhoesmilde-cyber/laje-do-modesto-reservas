@@ -6,7 +6,10 @@ Entrar tem duas etapas:
    dígitos vai para o e-mail do administrador e a resposta traz um
    "desafio" (com LOGIN_ADMIN_COM_CODIGO=False a resposta já traz o token).
 2. POST /api/admin-login/codigo/ com o desafio e o código (e "confiar":
-   true para confiar neste dispositivo por 30 dias).
+   true para confiar neste dispositivo por 30 dias). Com o aplicativo
+   autenticador ativo (config/autenticador.py), a etapa 1 responde
+   etapa "aplicativo", nada vai por e-mail, e o código é o do aplicativo
+   ou um código de recuperação.
 
 Entrou: a sessão vai em cookies seguros (config/sessao_admin.py), nunca
 na resposta. Num aparelho confiável (cookie laje_aparelho válido), a senha
@@ -48,6 +51,12 @@ from rest_framework.throttling import AnonRateThrottle
 
 from config import tentativas
 from config.autenticacao import TokenComValidade
+from config.autenticador import (
+    autenticador_ativo,
+    avisar_por_email,
+    codigos_restantes,
+    conferir_codigo,
+)
 from config.sessao_admin import (
     aparelho_confiavel,
     apagar_cookies_da_sessao,
@@ -214,6 +223,25 @@ def admin_login(request):
     if aparelho is not None:
         return _entrar(request, user, "senha em aparelho confiável", aparelho=aparelho)
 
+    # Com o aplicativo autenticador ativo, nada vai por e-mail: o código
+    # vem do celular (config/autenticador.py).
+    if autenticador_ativo(user):
+        desafio = secrets.token_urlsafe(32)
+        with transaction.atomic():
+            CodigoAcessoAdmin.objects.filter(user=user, usado_em__isnull=True).delete()
+            CodigoAcessoAdmin.objects.create(
+                user=user,
+                desafio_hash=_hash(desafio),
+                codigo_hash="",
+                por_aplicativo=True,
+                expira_em=timezone.now() + timedelta(minutes=CODIGO_VALIDADE_MINUTOS),
+            )
+        return Response({
+            'etapa': 'aplicativo',
+            'desafio': desafio,
+            'validade_minutos': CODIGO_VALIDADE_MINUTOS,
+        })
+
     if not user.email:
         return Response(
             {'erro': 'Este administrador não tem e-mail cadastrado para receber o '
@@ -257,10 +285,11 @@ def admin_login(request):
 def admin_login_codigo(request):
     dados = request.data if isinstance(request.data, dict) else {}
     desafio = str(dados.get('desafio') or '').strip()
-    codigo = ''.join(c for c in str(dados.get('codigo') or '') if c.isdigit())
+    digitado = str(dados.get('codigo') or '').strip()[:40]
+    codigo = ''.join(c for c in digitado if c.isdigit())
 
-    if not desafio or len(codigo) != 6:
-        return Response({'erro': 'Digite os 6 números do código.'}, status=status.HTTP_400_BAD_REQUEST)
+    if not desafio or not digitado:
+        return Response({'erro': 'Digite o código.'}, status=status.HTTP_400_BAD_REQUEST)
 
     with transaction.atomic():
         pedido = CodigoAcessoAdmin.objects.select_for_update().select_related('user').filter(
@@ -276,7 +305,16 @@ def admin_login_codigo(request):
         if not usuario.is_active or not (usuario.is_staff or usuario.is_superuser):
             return Response({'erro': MENSAGEM_CODIGO_VENCIDO}, status=status.HTTP_400_BAD_REQUEST)
 
-        if not hmac.compare_digest(pedido.codigo_hash, _hash(f"{desafio}:{codigo}")):
+        if pedido.por_aplicativo:
+            como = conferir_codigo(usuario, digitado)
+            certo = como is not None
+        else:
+            como = "e-mail"
+            certo = len(codigo) == 6 and hmac.compare_digest(
+                pedido.codigo_hash, _hash(f"{desafio}:{codigo}")
+            )
+
+        if not certo:
             pedido.tentativas += 1
             pedido.save(update_fields=['tentativas'])
             restantes = CODIGO_TENTATIVAS - pedido.tentativas
@@ -297,8 +335,23 @@ def admin_login_codigo(request):
 
         pedido.usado_em = timezone.now()
         pedido.save(update_fields=['usado_em'])
+
+        if como == "recuperacao":
+            restantes = codigos_restantes(usuario)
+            transaction.on_commit(lambda: avisar_por_email(
+                usuario, "Código de recuperação usado",
+                "Alguém entrou no painel com a sua senha e um código de "
+                f"recuperação. Restam {restantes} código(s). Se perdeu o "
+                "celular, desative e ative de novo o aplicativo autenticador "
+                "em Configurações > Acesso ao painel.",
+            ))
+
+        descricao = {
+            "aplicativo": "senha e aplicativo autenticador",
+            "recuperacao": "senha e código de recuperação",
+        }.get(como, "senha e código por e-mail")
         return _entrar(
-            request, usuario, "senha e código por e-mail",
+            request, usuario, descricao,
             confiar=dados.get('confiar') is True,
         )
 

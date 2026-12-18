@@ -320,6 +320,28 @@ tentativas; um novo login invalida o código anterior.
 
 Com `LOGIN_ADMIN_COM_CODIGO=False` o `/admin-login/` já entra, sem código.
 
+**Aplicativo autenticador:** se o administrador ativou um, a senha certa
+responde `{"etapa": "aplicativo", "desafio": "...", "validade_minutos": 10}`
+e nada vai por e-mail. No `/admin-login/codigo/`, o `codigo` é o de 6
+números do aplicativo (TOTP, RFC 6238, passos de 30 s, aceita um passo de
+diferença; o mesmo código não entra duas vezes) ou um código de
+recuperação (10 letras e números, com ou sem traço; cada um vale uma vez
+e o uso gera um e-mail de aviso). Mesmo limite de 5 tentativas por
+desafio.
+
+```
+GET  /painel/autenticador/                {"ativo", "ativado_em", "codigos_restantes"}
+POST /painel/autenticador/iniciar/        {"senha"} -> {"segredo", "endereco", "qr_code"}
+POST /painel/autenticador/confirmar/      {"codigo"} -> ativa + "codigos_de_recuperacao" (10)
+POST /painel/autenticador/novos-codigos/  {"codigo"} (do aplicativo) -> 10 códigos novos
+POST /painel/autenticador/desativar/      {"senha", "codigo"} (aplicativo ou recuperação)
+```
+
+Cada administrador só vê e altera o próprio. Senha ou código errado
+respondem `400` (não `401`). Limite: 20 pedidos por hora. Ativar e
+desativar mandam e-mail de aviso e ficam no Histórico. O segredo fica no
+banco; dos códigos de recuperação, só o hash.
+
 ```
 GET  /admin-sessao/                          quem está logado (ou 401)
 GET  /painel/sessoes/                        sessões e aparelhos do próprio admin

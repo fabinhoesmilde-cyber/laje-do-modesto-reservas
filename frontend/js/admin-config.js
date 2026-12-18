@@ -1182,6 +1182,9 @@ function abrirAcessoPainel() {
     const colunas = elx("div", "cfg-colunas cfg-colunas-lista", undefined, conteudo);
     const esquerda = elx("div", "cfg-acesso-direita", undefined, colunas);
     montarMinhaSenha(esquerda);
+    const autenticador = elx("div", "cfg-acesso-direita", undefined, esquerda);
+    autenticador.id = "acessoAutenticador";
+    carregarAutenticador();
     const sessoes = elx("div", "cfg-acesso-direita", undefined, esquerda);
     sessoes.id = "acessoSessoes";
     carregarSessoesPainel();
@@ -1240,6 +1243,144 @@ function montarMinhaSenha(pai) {
             avisar("Não foi possível conectar ao servidor.", "erro");
         }
     }));
+}
+
+// ---------- Aplicativo autenticador (cada um cuida só do próprio) ----------
+const URL_AUTENTICADOR = () => `${API_URL}/painel/autenticador/`;
+
+async function carregarAutenticador() {
+    const caixa = document.getElementById("acessoAutenticador");
+    if (!caixa) return;
+    try {
+        const { ok, dados } = await pedirConfig(URL_AUTENTICADOR());
+        if (!ok) throw new Error();
+        caixa.replaceChildren();
+        montarAutenticador(caixa, dados);
+    } catch {
+        caixa.replaceChildren();
+        listaVaziaCfg(elx("div", "cfg-lista", undefined, caixa), "fa-triangle-exclamation", "Não foi possível carregar o aplicativo autenticador.");
+    }
+}
+
+function campoCodigoApp(grade, id, rotulo = "Código do aplicativo") {
+    const campo = campoCfg(grade, { rotulo, id, autocomplete: "one-time-code", inputmode: "numeric", maxlength: "11", placeholder: "000000" });
+    return campo;
+}
+
+function montarAutenticador(pai, dados) {
+    const painel = painelCfg(pai, "Aplicativo autenticador", "fa-mobile-screen");
+
+    if (!dados.ativo) {
+        elx("p", "cfg-ajuda", "Hoje o código de entrada vai para o seu e-mail, o mesmo do \"Esqueci a senha\". Com um aplicativo autenticador no celular (Google Authenticator, Microsoft Authenticator ou outro), quem tomar o seu e-mail não entra no painel.", painel);
+        const grade = elx("div", "cfg-grade cfg-grade-uma", undefined, painel);
+        const senha = campoCfg(grade, { rotulo: "Sua senha", id: "autSenha", tipo: "password", autocomplete: "current-password" });
+        const { salvar } = rodapeCfg(painel, "Ativar aplicativo", "fa-qrcode");
+        salvar.addEventListener("click", () => comBotaoOcupado(salvar, "Gerando…", async () => {
+            if (!senha.value) { avisar("Informe a sua senha.", "erro"); senha.focus(); return; }
+            try {
+                const { ok, dados: r } = await postJson(`${URL_AUTENTICADOR()}iniciar/`, { senha: senha.value });
+                if (!ok) { avisar(mensagemDeErro(r, "Não foi possível começar."), "erro"); return; }
+                senha.value = "";
+                mostrarQrDoAutenticador(pai, r);
+            } catch {
+                avisar("Não foi possível conectar ao servidor.", "erro");
+            }
+        }));
+        return;
+    }
+
+    const linha = elx("div", "cfg-item-linha", undefined, painel);
+    seloCfg("Ativo", "ativo", linha);
+    elx("span", "", `desde ${dataHoraBr(dados.ativado_em)}`, linha);
+    elx("p", "cfg-ajuda", `A entrada pede a senha e o código do aplicativo. Códigos de recuperação sem uso: ${dados.codigos_restantes}.`, painel);
+    if (dados.codigos_restantes <= 3) {
+        elx("p", "cfg-ajuda cfg-aut-alerta", "Restam poucos códigos de recuperação. Gere novos e guarde em lugar seguro.", painel);
+    }
+
+    const grade = elx("div", "cfg-grade cfg-grade-uma", undefined, painel);
+    const codigo = campoCodigoApp(grade, "autCodigo");
+    const senha = campoCfg(grade, { rotulo: "Sua senha (só para desativar)", id: "autSenhaDesativar", tipo: "password", autocomplete: "current-password" });
+
+    const { rodape, salvar: novos } = rodapeCfg(painel, "Gerar novos códigos de recuperação", "fa-rotate");
+    novos.addEventListener("click", () => comBotaoOcupado(novos, "Gerando…", async () => {
+        if (!codigo.value) { avisar("Digite o código que aparece agora no aplicativo.", "erro"); codigo.focus(); return; }
+        try {
+            const { ok, dados: r } = await postJson(`${URL_AUTENTICADOR()}novos-codigos/`, { codigo: codigo.value });
+            if (!ok) { avisar(mensagemDeErro(r, "Não foi possível gerar."), "erro"); return; }
+            pai.replaceChildren();
+            mostrarCodigosDeRecuperacao(pai, r.codigos_de_recuperacao, r.mensagem);
+        } catch {
+            avisar("Não foi possível conectar ao servidor.", "erro");
+        }
+    }));
+
+    const desativar = botaoCfg("Desativar", "cfg-btn-secundario", "fa-power-off", rodape);
+    rodape.insertBefore(desativar, novos);
+    desativar.addEventListener("click", async () => {
+        if (!codigo.value || !senha.value) {
+            avisar("Para desativar, informe a sua senha e o código do aplicativo (ou um de recuperação).", "erro");
+            return;
+        }
+        if (!(await confirmar("Desativar o aplicativo autenticador? O código de entrada volta a ir por e-mail.", { ok: "Desativar", perigo: true }))) return;
+        await comBotaoOcupado(desativar, "Desativando…", async () => {
+            try {
+                const { ok, dados: r } = await postJson(`${URL_AUTENTICADOR()}desativar/`, { codigo: codigo.value, senha: senha.value });
+                avisar(r.mensagem || mensagemDeErro(r, "Não foi possível desativar."), ok ? "sucesso" : "erro");
+                if (ok) carregarAutenticador();
+            } catch {
+                avisar("Não foi possível conectar ao servidor.", "erro");
+            }
+        });
+    });
+}
+
+function mostrarQrDoAutenticador(pai, dados) {
+    pai.replaceChildren();
+    const painel = painelCfg(pai, "Aplicativo autenticador", "fa-mobile-screen");
+    elx("p", "cfg-ajuda", "1. No celular, abra o aplicativo autenticador e leia este QR Code.", painel);
+    const qr = elx("img", "cfg-aut-qr", undefined, painel);
+    qr.src = dados.qr_code;
+    qr.alt = "QR Code para o aplicativo autenticador";
+    elx("p", "cfg-ajuda", "Não consegue ler? Digite esta chave no aplicativo:", painel);
+    elx("code", "cfg-aut-chave", dados.segredo.replace(/(.{4})/g, "$1 ").trim(), painel);
+    elx("p", "cfg-ajuda", "2. Digite o código de 6 números que aparece no aplicativo.", painel);
+    const grade = elx("div", "cfg-grade cfg-grade-uma", undefined, painel);
+    const codigo = campoCodigoApp(grade, "autConfirmar");
+    const { rodape, salvar } = rodapeCfg(painel, "Confirmar e ativar", "fa-check");
+    const cancelar = botaoCfg("Cancelar", "cfg-btn-secundario", "fa-xmark", rodape);
+    rodape.insertBefore(cancelar, salvar);
+    cancelar.addEventListener("click", carregarAutenticador);
+    salvar.addEventListener("click", () => comBotaoOcupado(salvar, "Conferindo…", async () => {
+        try {
+            const { ok, dados: r } = await postJson(`${URL_AUTENTICADOR()}confirmar/`, { codigo: codigo.value });
+            if (!ok) { avisar(mensagemDeErro(r, "Código incorreto."), "erro"); codigo.select(); return; }
+            pai.replaceChildren();
+            mostrarCodigosDeRecuperacao(pai, r.codigos_de_recuperacao, r.mensagem);
+        } catch {
+            avisar("Não foi possível conectar ao servidor.", "erro");
+        }
+    }));
+    codigo.focus();
+}
+
+function mostrarCodigosDeRecuperacao(pai, codigos, mensagem) {
+    avisar(mensagem, "sucesso");
+    const painel = painelCfg(pai, "Códigos de recuperação", "fa-life-ring");
+    elx("p", "cfg-ajuda", "Guarde estes códigos agora (imprima ou anote em papel). Cada um entra no painel uma vez, se você estiver sem o celular. Eles não aparecem de novo.", painel);
+    const lista = elx("ol", "cfg-aut-codigos", undefined, painel);
+    codigos.forEach((c) => elx("li", "", c, lista));
+    const { rodape, salvar: pronto } = rodapeCfg(painel, "Já guardei", "fa-check");
+    const copiar = botaoCfg("Copiar", "cfg-btn-secundario", "fa-copy", rodape);
+    rodape.insertBefore(copiar, pronto);
+    copiar.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(codigos.join("\n"));
+            avisar("Códigos copiados.", "sucesso");
+        } catch {
+            avisar("Não foi possível copiar. Anote os códigos.", "erro");
+        }
+    });
+    pronto.addEventListener("click", carregarAutenticador);
 }
 
 // ---------- Sessões e aparelhos (cada um vê só os próprios) ----------
