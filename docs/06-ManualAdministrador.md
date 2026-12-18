@@ -54,6 +54,35 @@ entrada pede o código uma vez e você pode marcar de novo. **Não marque em
 computador de outra pessoa.** Sem marcar, o painel fica aberto por até 12
 horas, como antes.
 
+**Aplicativo autenticador (recomendado):** o código por e-mail chega no
+mesmo e-mail do **Esqueci a senha**; quem tomar esse e-mail consegue
+entrar. Com um aplicativo autenticador no celular (Google Authenticator,
+Microsoft Authenticator ou outro), o código passa a vir do celular e nada
+vai por e-mail. Cada administrador ativa o seu:
+
+1. Instale o aplicativo no celular.
+2. Em **Configurações → Acesso ao painel → Aplicativo autenticador**,
+   informe a sua senha e clique em **Ativar aplicativo**.
+3. No aplicativo, leia o QR Code (ou digite a chave que aparece embaixo).
+4. Digite o código de 6 números do aplicativo e clique em **Confirmar e
+   ativar**.
+5. Aparecem **10 códigos de recuperação**. Imprima ou anote em papel e
+   guarde: cada um entra no painel uma vez se você estiver sem o celular.
+   Eles não aparecem de novo.
+
+Depois disso, a entrada pede a senha e o código do aplicativo. Sem o
+celular, clique em **Usar código de recuperação** na tela do código; você
+recebe um e-mail avisando que um código foi usado. Com poucos códigos
+restantes, gere novos na mesma tela (pede o código do aplicativo). Para
+desativar, informe a senha e o código do aplicativo. Trocou de celular?
+Desative no celular antigo (ou use um código de recuperação) e ative de
+novo no novo. Perdeu o celular **e** os códigos: o dono técnico desliga
+pela VPS (`python manage.py desligar_autenticador USUARIO`, ver
+docs/10-SegurancaVPS.md, seção 7) e a entrada volta a usar o e-mail.
+
+Aparelhos já marcados como confiáveis continuam entrando só com a senha
+até o fim dos 30 dias.
+
 **Sessões e aparelhos:** em **Configurações → Acesso ao painel** aparecem
 os lugares onde o painel está aberto com o seu usuário e os aparelhos
 confiáveis. Dá para encerrar uma sessão, deixar de confiar num aparelho

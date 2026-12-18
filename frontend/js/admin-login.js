@@ -3,7 +3,9 @@
 //
 // 1. Usuário e senha  -> POST /admin-login/        (resposta: desafio)
 // 2. Código do e-mail -> POST /admin-login/codigo/ (com "confiar" marcado,
-//    o aparelho entra só com a senha por 30 dias)
+//    o aparelho entra só com a senha por 30 dias). Com o aplicativo
+//    autenticador ativo (etapa "aplicativo"), o código é o do celular ou um
+//    código de recuperação, e nada vai por e-mail.
 // 3. Esqueci a senha  -> POST /admin-esqueci-senha/
 //
 // Entrou: o servidor grava a sessão em cookies seguros (js/admin-sessao.js);
@@ -40,6 +42,16 @@
 
     let credenciais = null;   // {username, password} enquanto espera o código
     let desafio = "";
+    let modoRecuperacao = false;   // aceita letras (código de recuperação)
+
+    function prepararCampoCodigo(recuperacao) {
+        modoRecuperacao = recuperacao;
+        campos.codigo.value = "";
+        campos.codigo.maxLength = recuperacao ? 11 : 7;
+        campos.codigo.inputMode = recuperacao ? "text" : "numeric";
+        campos.codigo.placeholder = recuperacao ? "ABCDE-FGH23" : "000000";
+        campos.codigo.autocomplete = recuperacao ? "off" : "one-time-code";
+    }
 
     function mostrar(nome) {
         Object.entries(etapas).forEach(([chave, form]) => { form.hidden = chave !== nome; });
@@ -97,9 +109,15 @@
             return;
         }
         desafio = dados.desafio;
-        document.getElementById("textoCodigo").textContent =
-            `Enviamos um código de 6 números para ${dados.email}. Ele vale por ${dados.validade_minutos} minutos.`;
-        campos.codigo.value = "";
+        const porAplicativo = dados.etapa === "aplicativo";
+        document.getElementById("textoCodigo").textContent = porAplicativo
+            ? "Abra o aplicativo autenticador no celular e digite o código de 6 números da Laje do Modesto."
+            : `Enviamos um código de 6 números para ${dados.email}. Ele vale por ${dados.validade_minutos} minutos.`;
+        document.getElementById("seloCodigo").textContent = porAplicativo ? "📱" : "✉️";
+        document.getElementById("reenviarCodigo").hidden = porAplicativo;
+        document.getElementById("dicaCodigo").hidden = porAplicativo;
+        document.getElementById("dicaAplicativo").hidden = !porAplicativo;
+        prepararCampoCodigo(false);
         mensagem("msgCodigo", "");
         mostrar("codigo");
     }
@@ -128,15 +146,31 @@
 
     // ---------- etapa 2 ----------
     campos.codigo.addEventListener("input", () => {
+        if (modoRecuperacao) {
+            campos.codigo.value = campos.codigo.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 11);
+            return;
+        }
         campos.codigo.value = campos.codigo.value.replace(/\D/g, "").slice(0, 6);
         if (campos.codigo.value.length === 6) etapas.codigo.requestSubmit();
     });
 
+    document.getElementById("usarRecuperacao").addEventListener("click", () => {
+        prepararCampoCodigo(true);
+        mensagem("msgCodigo", "");
+        campos.codigo.focus();
+    });
+
     etapas.codigo.addEventListener("submit", async (evento) => {
         evento.preventDefault();
-        const codigo = campos.codigo.value.replace(/\D/g, "");
-        if (codigo.length !== 6) {
+        const codigo = modoRecuperacao
+            ? campos.codigo.value.replace(/[^A-Z0-9]/gi, "")
+            : campos.codigo.value.replace(/\D/g, "");
+        if (!modoRecuperacao && codigo.length !== 6) {
             mensagem("msgCodigo", "Digite os 6 números do código.");
+            return;
+        }
+        if (modoRecuperacao && codigo.length !== 10) {
+            mensagem("msgCodigo", "O código de recuperação tem 10 letras e números.");
             return;
         }
         const botao = document.getElementById("btnCodigo");

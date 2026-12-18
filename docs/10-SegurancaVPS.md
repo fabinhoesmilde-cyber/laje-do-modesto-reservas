@@ -270,7 +270,23 @@ sudo ss -tlnp | grep -E ':(5432|8000)\b'
 
 # 7. E-mail do administrador
 
-O código de entrada do painel e o "Esqueci a senha" vão para o mesmo
-e-mail. Ligue a verificação em duas etapas na conta desse e-mail (no
-Gmail: Conta Google > Segurança > Verificação em duas etapas) e use
-uma senha que não seja usada em outro lugar.
+Sem o aplicativo autenticador, o código de entrada do painel e o
+"Esqueci a senha" vão para o mesmo e-mail. Depois de atualizar, **cada
+administrador ativa o aplicativo autenticador** em Configurações > Acesso
+ao painel (passo a passo em docs/06-ManualAdministrador.md, "Acesso ao
+Sistema"). Assim, quem tomar o e-mail não entra no painel.
+
+Mesmo assim, ligue a verificação em duas etapas na conta desse e-mail (no
+Gmail: Conta Google > Segurança > Verificação em duas etapas) e use uma
+senha que não seja usada em outro lugar: o "Esqueci a senha" continua
+indo para ele.
+
+**Administrador sem o celular e sem os códigos de recuperação:** na VPS,
+
+```bash
+sudo -u laje /srv/laje/venv/bin/python /srv/laje/app/backend/manage.py desligar_autenticador USUARIO
+```
+
+A entrada dele volta a pedir o código por e-mail (ele recebe um aviso) e
+ele pode ativar o aplicativo de novo. Confirme antes, por telefone, que o
+pedido veio mesmo dele.

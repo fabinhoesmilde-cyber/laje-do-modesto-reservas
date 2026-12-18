@@ -55,6 +55,8 @@ class CodigoAcessoAdmin(models.Model):
     )
     desafio_hash = models.CharField(max_length=64, unique=True)
     codigo_hash = models.CharField(max_length=64)
+    # True: o código vem do aplicativo autenticador (nada vai por e-mail).
+    por_aplicativo = models.BooleanField(default=False)
 
     criado_em = models.DateTimeField(auto_now_add=True)
     expira_em = models.DateTimeField()
@@ -130,3 +132,44 @@ class SessaoAdmin(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.nome or 'sessão'}"
+
+
+class AutenticadorAdmin(models.Model):
+    """
+    Aplicativo autenticador do administrador (código de 6 números que muda
+    a cada 30 segundos). Ativo, ele substitui o código por e-mail na entrada
+    do painel: quem tomar o e-mail não entra só com isso.
+
+    Enquanto ativado_em estiver vazio, o administrador ainda está ativando
+    (leu o QR Code mas não confirmou com um código).
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="autenticador",
+    )
+    segredo = models.CharField(max_length=64)
+    ativado_em = models.DateTimeField(null=True, blank=True)
+    # Último passo de 30 s já usado: o mesmo código não entra duas vezes.
+    ultimo_passo = models.BigIntegerField(default=0)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user} ({'ativo' if self.ativado_em else 'ativando'})"
+
+
+class CodigoRecuperacaoAdmin(models.Model):
+    """Código de uso único para entrar sem o celular. Só o hash fica aqui."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="codigos_de_recuperacao",
+    )
+    codigo_hash = models.CharField(max_length=64, unique=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    usado_em = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.user} ({'usado' if self.usado_em else 'disponível'})"
