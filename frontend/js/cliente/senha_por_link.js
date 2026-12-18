@@ -1,14 +1,45 @@
 // Usado por confirmar-cadastro.html e redefinir-senha.html:
 // o cliente chega pelo link do e-mail (?token=...) e escolhe uma senha.
-// A página define, antes deste arquivo, a constante CONFIG_LINK:
-//   { caminho: "/cliente/...", sucesso: "texto de fallback" }
+// O formulário diz, em data-caminho, data-sucesso e data-destino, para onde
+// mandar a senha, o texto de sucesso e a página seguinte.
 
 const formSenha = document.getElementById("formSenha");
 const mensagemSenha = document.getElementById("mensagemSenha");
 const botaoSenha = document.getElementById("botaoSenha");
 const linksFinais = document.getElementById("linksFinais");
 
-const tokenDoLink = new URLSearchParams(window.location.search).get("token");
+const CONFIG_LINK = {
+    caminho: formSenha.dataset.caminho,
+    sucesso: formSenha.dataset.sucesso,
+    destino: formSenha.dataset.destino,
+};
+
+// O token sai do endereço logo ao abrir (histórico do navegador, prints,
+// registros do servidor) e fica só nesta aba, para a página continuar
+// funcionando se for recarregada.
+const CHAVE_TOKEN_DO_LINK = "tokenDoLink:" + window.location.pathname;
+
+function lerTokenDoLink() {
+    const doEndereco = new URLSearchParams(window.location.search).get("token");
+
+    try {
+        if (doEndereco) {
+            sessionStorage.setItem(CHAVE_TOKEN_DO_LINK, doEndereco);
+        } else {
+            return sessionStorage.getItem(CHAVE_TOKEN_DO_LINK);
+        }
+    } catch (erro) {
+        // sem armazenamento: o token só vale enquanto a página está aberta
+    }
+
+    return doEndereco;
+}
+
+const tokenDoLink = lerTokenDoLink();
+
+if (new URLSearchParams(window.location.search).has("token")) {
+    window.history.replaceState(null, "", window.location.pathname);
+}
 
 // Guardamos (só nesta aba) que a senha deste link já foi salva. Assim, se a
 // página for recarregada depois (por exemplo, pelo recarregamento automático

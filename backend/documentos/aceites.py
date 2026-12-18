@@ -46,7 +46,7 @@ def exigidos_na_reserva():
 def _versao(valor):
     try:
         return int(valor)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
 

@@ -16,9 +16,10 @@ Proteções:
 - qualquer falha (usuário inexistente, senha errada, conta que não é de
   administrador, conta desativada) tem a MESMA resposta: ninguém descobre
   se uma senha de cliente funcionaria no painel;
-- limite por IP (AdminLoginThrottle) e por usuário: depois de
-  FALHAS_MAXIMAS erros seguidos, o usuário fica bloqueado por
-  BLOQUEIO_MINUTOS, venha a tentativa de onde vier;
+- limite por IP (AdminLoginThrottle) e por usuário (config/tentativas.py):
+  FALHAS_MAXIMAS erros seguidos bloqueiam aquele IP naquela conta por
+  BLOQUEIO_MINUTOS; muitos erros de IPs diferentes bloqueiam a conta,
+  menos para quem está num aparelho confiável;
 - o código vale CODIGO_VALIDADE_MINUTOS e aceita CODIGO_TENTATIVAS erros;
 - entradas e tentativas recusadas em contas de administrador vão para o
   histórico.
@@ -31,7 +32,6 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model
-from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
@@ -46,6 +46,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
+from config import tentativas
 from config.autenticacao import TokenComValidade
 from config.sessao_admin import (
     aparelho_confiavel,
@@ -62,8 +63,8 @@ from users.models import CodigoAcessoAdmin, SessaoAdmin
 
 logger = logging.getLogger(__name__)
 
-FALHAS_MAXIMAS = 5
-BLOQUEIO_MINUTOS = 15
+FALHAS_MAXIMAS = tentativas.POR_IP
+BLOQUEIO_MINUTOS = tentativas.BLOQUEIO_MINUTOS
 CODIGO_VALIDADE_MINUTOS = 10
 CODIGO_TENTATIVAS = 5
 
@@ -89,20 +90,18 @@ def _hash(texto):
     return hashlib.sha256(texto.encode()).hexdigest()
 
 
-def _chave_falhas(username):
-    return f"admin_login_falhas:{_hash(username.strip().lower())}"
+def _ip(request):
+    return ip_do_pedido(request)
 
 
-def _bloqueado(username):
-    return cache.get(_chave_falhas(username), 0) >= FALHAS_MAXIMAS
-
-
-def _contar_falha(username):
-    chave = _chave_falhas(username)
-    falhas = cache.get(chave, 0) + 1
-    # O prazo recomeça a cada erro: quem insiste fica bloqueado mais tempo.
-    cache.set(chave, falhas, BLOQUEIO_MINUTOS * 60)
-    return falhas
+def _bloqueado(request, username):
+    # Num aparelho confiável do próprio administrador, só o limite por IP
+    # vale: quem erra a senha de propósito não tranca o dono para fora.
+    admin = _conta_de_admin(username)
+    confiavel = admin is not None and aparelho_confiavel(request, admin) is not None
+    return tentativas.bloqueado(
+        "admin", username, _ip(request), aparelho_confiavel=confiavel
+    )
 
 
 def _conta_de_admin(username):
@@ -193,20 +192,20 @@ def admin_login(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    if _bloqueado(username):
+    if _bloqueado(request, username):
         return Response({'erro': MENSAGEM_BLOQUEADO}, status=status.HTTP_429_TOO_MANY_REQUESTS)
 
     user = authenticate(username=username, password=password)
 
     # Senha errada, conta de cliente ou desativada: mesma resposta.
     if not user or not user.is_active or not (user.is_staff or user.is_superuser):
-        falhas = _contar_falha(username)
+        falhas = tentativas.contar_falha("admin", username, _ip(request))
         _registrar_falha(request, username, f"senha errada ({falhas}ª tentativa seguida)")
         if falhas >= FALHAS_MAXIMAS:
             return Response({'erro': MENSAGEM_BLOQUEADO}, status=status.HTTP_429_TOO_MANY_REQUESTS)
         return _resposta_invalida()
 
-    cache.delete(_chave_falhas(username))
+    tentativas.limpar("admin", username, _ip(request))
 
     if not getattr(settings, 'LOGIN_ADMIN_COM_CODIGO', True):
         return _entrar(request, user, "usuário e senha")

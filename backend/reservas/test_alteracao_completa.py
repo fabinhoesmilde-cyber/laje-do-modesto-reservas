@@ -124,9 +124,9 @@ class BaseAlteracao(TestCase):
             content_type="application/json", **self.cabecalho,
         )
 
-    def admin(self, acao):
+    def admin(self, acao, nome=None):
         usuario = get_user_model().objects.create_user(
-            username=f"chefe-{acao}", password="Senha-De-Teste-2026!",
+            username=nome or f"chefe-{acao}", password="Senha-De-Teste-2026!",
             is_staff=True,
         )
         token = Token.objects.create(user=usuario)

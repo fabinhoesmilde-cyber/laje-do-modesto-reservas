@@ -5,7 +5,10 @@ from historico.registro import RegistraCadastro
 from config.permissions import IsAdminOrReadOnly
 
 from .models import DiaBloqueado
-from .serializers import DiaBloqueadoSerializer
+from .serializers import (
+    DiaBloqueadoPublicoSerializer,
+    DiaBloqueadoSerializer,
+)
 
 
 class DiaBloqueadoViewSet(RegistraCadastro, viewsets.ModelViewSet):
@@ -15,3 +18,11 @@ class DiaBloqueadoViewSet(RegistraCadastro, viewsets.ModelViewSet):
 
     authentication_classes = [TokenComValidade]
     permission_classes = [IsAdminOrReadOnly]
+
+    def get_serializer_class(self):
+        usuario = self.request.user
+
+        if usuario and usuario.is_authenticated and usuario.is_staff:
+            return DiaBloqueadoSerializer
+
+        return DiaBloqueadoPublicoSerializer

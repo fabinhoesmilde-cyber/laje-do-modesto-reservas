@@ -18,10 +18,11 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
 from clientes.models import Cliente
-from clientes.utils import cpf_valido, formatar_cpf, somente_digitos
+from clientes.utils import cpf_valido, formatar_cpf, somente_digitos, telefone_valido
 
 from .models import CadastroPendente
 from .servicos import (
+    avisar_cpf_em_outro_cadastro,
     criar_cadastro_pendente,
     enviar_email_confirmacao,
     gerar_hash,
@@ -42,6 +43,8 @@ MENSAGEM_LINK_INVALIDO = (
     "Link inválido ou expirado. Faça o cadastro novamente."
 )
 
+# Só aparece na confirmação (quem já tem o link do e-mail), quando o CPF
+# ganhou conta entre o pedido e a confirmação.
 MENSAGEM_CPF_EM_USO = (
     "Não foi possível concluir o cadastro. "
     "Entre em contato com a Laje do Modesto."
@@ -96,7 +99,7 @@ def cadastro_cliente(request):
     if not cpf_valido(cpf):
         return erro("CPF inválido.")
 
-    if len(somente_digitos(telefone)) not in (10, 11):
+    if not telefone_valido(telefone):
         return erro("Telefone inválido. Informe o DDD e o número.")
 
     cpf_formatado = formatar_cpf(cpf)
@@ -118,7 +121,18 @@ def cadastro_cliente(request):
     ).exclude(email__iexact=email).exists()
 
     if cpf_de_outro:
-        return erro(MENSAGEM_CPF_EM_USO)
+        # Responder com um erro diria a qualquer um que aquele CPF tem
+        # conta. A resposta é a mesma de um cadastro novo; quem é dono do
+        # CPF recebe um aviso no e-mail que já usa.
+        try:
+            avisar_cpf_em_outro_cadastro(cpf_formatado, somente_digitos(cpf))
+        except Exception:
+            logger.exception("Falha ao avisar o dono do CPF.")
+
+        return Response(
+            {"mensagem": MENSAGEM_CADASTRO},
+            status=status.HTTP_201_CREATED
+        )
 
     try:
         with transaction.atomic():

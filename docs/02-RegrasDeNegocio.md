@@ -159,7 +159,7 @@ Só reservas **confirmadas** e de **data futura** podem ter alteração solicita
 * O novo horário não pode conflitar com outra reserva.
 * Enquanto o pedido está pendente, o **horário original continua bloqueado** para outros clientes.
 * O administrador aprova ou rejeita. Na aprovação, o sistema confere de novo se o horário continua livre.
-* Diferença de valor: horas extras e adicionais novos custam o preço atual; os retirados devolvem o valor pago; o desconto do cupom continua o mesmo em reais.
+* Diferença de valor: horas extras e adicionais novos custam o preço atual e os retirados saem pelo preço cobrado. Se a reserva tem cupom, ele é aplicado de novo, pela regra dele, sobre o que a reserva passa a ter (RN-210): quem tira um item recebe de volta só o que pagou por ele.
 * Diferença a pagar: o cliente paga pelo Mercado Pago em até 30 minutos, e só então o pedido vai para o administrador. Se for rejeitado, a diferença é devolvida.
 * Diferença a receber: é devolvida na aprovação.
 * Se um documento mudou de forma relevante desde a reserva, o pedido exige o aceite da versão nova (RN-600).
@@ -186,6 +186,15 @@ Um adicional pode **já incluir** outros (configurado no painel, em Configuraç�
 ---
 
 # RN-300 — Regras do Cliente
+
+## RN-210 — Cupom
+
+* O cupom vale para a reserva inteira (festa, horas extras e adicionais), nunca para a taxa de serviço (RN-208).
+* **Limite de usos:** com pagamento online, o uso é contado quando o pagamento é aprovado, mas a reserva que aguarda pagamento dentro do prazo já ocupa uma vaga. Se o prazo vencer sem pagamento, a vaga volta.
+* **Uma vez por cliente:** cada cliente usa o mesmo cupom em uma reserva só. Reservas expiradas sem pagamento não contam.
+* Na alteração da reserva, o cupom é recalculado (RN-207).
+
+---
 
 ## RN-301 — Capacidade
 

@@ -40,6 +40,7 @@ from .pagamento_reserva import pagamento_online_ativo
 from .regras import (
     DURACAO_BASE_HORAS,
     calcular_expiracao,
+    erro_da_data_da_festa,
     horario_inicio_valido,
     horas_extras_maximas,
     texto_faixa_de_inicio,
@@ -119,6 +120,10 @@ def _ler_data_e_horario(reserva, nova_data, novo_inicio):
     if data < timezone.localdate():
         raise ErroDeRegra("A nova data não pode ser no passado.")
 
+    erro_data = erro_da_data_da_festa(data)
+    if erro_data:
+        raise ErroDeRegra(erro_data)
+
     # O horário que a reserva já tem continua valendo mesmo que a faixa
     # de horários do painel tenha mudado depois.
     if inicio != reserva.hora_inicio and not horario_inicio_valido(inicio):
@@ -138,7 +143,7 @@ def _ler_horas_extras(reserva, valor, data, inicio):
 
         try:
             horas = int(valor)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             raise ErroDeRegra("Quantidade de horas extras inválida.")
 
         if horas < 0:
@@ -186,7 +191,7 @@ def _ler_adicionais(reserva, ids):
 
         try:
             escolhidos.add(int(item))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             raise ErroDeRegra("Um dos adicionais enviados é inválido.")
 
     novos_ids = escolhidos - set(atuais)
@@ -222,6 +227,36 @@ def _ler_adicionais(reserva, ids):
     ]
 
     return incluidos, removidos
+
+
+def _desconto_que_continua(reserva, retirado, acrescimo):
+    """
+    Desconto do cupom depois da alteração.
+
+    O cupom vale para a reserva inteira: é aplicado de novo, pela regra
+    dele, sobre o que a reserva passa a ter. Assim o total é sempre "itens
+    menos o cupom", em qualquer ordem de pedidos, e tirar um item devolve
+    só o que o cliente pagou por ele.
+    """
+    desconto = Decimal(reserva.valor_desconto or 0)
+
+    if desconto <= 0 or (retirado <= 0 and acrescimo <= 0):
+        return desconto
+
+    bruto = (
+        Decimal(reserva.valor_total) + desconto
+        - Decimal(reserva.valor_taxa_servico or 0)
+    )
+    bruto_novo = max(bruto - retirado + acrescimo, ZERO)
+
+    if reserva.cupom_id:
+        return reserva.cupom.calcular_desconto(bruto_novo)
+
+    # Cupom apagado: mantém a mesma proporção de desconto.
+    if bruto <= 0:
+        return ZERO
+
+    return min(desconto * bruto_novo / bruto, bruto_novo).quantize(CENTAVOS)
 
 
 def calcular(reserva, dados):
@@ -263,21 +298,27 @@ def calcular(reserva, dados):
     if not mudou:
         raise ErroDeRegra("Nenhuma mudança foi escolhida.")
 
-    # Diferença das horas extras
-    if horas > horas_atuais:
-        delta_horas = (horas - horas_atuais) * _preco_hora_extra_atual()
-    elif horas < horas_atuais:
-        delta_horas = -(horas_atuais - horas) * _preco_hora_extra_paga(reserva)
-    else:
-        delta_horas = ZERO
+    # Preço cheio do que entra (o de hoje) e do que sai (o que foi cobrado,
+    # antes do cupom). O cupom é recalculado logo abaixo.
+    acrescimo = sum((Decimal(a["valor"]) for a in incluidos), ZERO)
+    retirado = sum((Decimal(a["valor"]) for a in removidos), ZERO)
 
-    delta_adicionais = sum(
-        (Decimal(a["valor"]) for a in incluidos), ZERO
-    ) - sum((Decimal(a["valor"]) for a in removidos), ZERO)
+    if horas > horas_atuais:
+        acrescimo += (horas - horas_atuais) * _preco_hora_extra_atual()
+    elif horas < horas_atuais:
+        retirado += (horas_atuais - horas) * _preco_hora_extra_paga(reserva)
 
     valor_atual = Decimal(reserva.valor_total)
-    valor_novo = max(valor_atual + delta_horas + delta_adicionais, ZERO)
-    valor_novo = valor_novo.quantize(CENTAVOS)
+    desconto_atual = Decimal(reserva.valor_desconto or 0)
+    taxa = Decimal(reserva.valor_taxa_servico or 0)
+    desconto_novo = _desconto_que_continua(reserva, retirado, acrescimo)
+
+    # Devolver o preço cheio de um item que teve desconto, sem recalcular
+    # o cupom, deixaria a reserva mais barata do que deveria (até de graça).
+    valor_novo = (
+        valor_atual + acrescimo - retirado + (desconto_atual - desconto_novo)
+    )
+    valor_novo = max(valor_novo, taxa, ZERO).quantize(CENTAVOS)
 
     inicio_dt = datetime.combine(data, inicio)
     fim_dt = inicio_dt + timedelta(hours=DURACAO_BASE_HORAS + horas)
@@ -294,6 +335,7 @@ def calcular(reserva, dados):
         "valor_atual": valor_atual,
         "valor_novo": valor_novo,
         "diferenca": valor_novo - valor_atual,
+        "desconto_novo": desconto_novo,
     }
 
 
@@ -435,6 +477,7 @@ def pedir(reserva, dados, usuario=None):
             valor_anterior=calculo["valor_atual"],
             valor_novo=calculo["valor_novo"],
             diferenca=calculo["diferenca"],
+            novo_valor_desconto=calculo["desconto_novo"],
             expira_em=calcular_expiracao() if paga_agora else None,
         )
 
@@ -780,6 +823,10 @@ def aprovar(reserva, pedido):
         Decimal(reserva.valor_adicionais or 0) + delta_adicionais, ZERO
     )
     reserva.valor_total = pedido.valor_novo
+
+    if pedido.novo_valor_desconto is not None:
+        reserva.valor_desconto = pedido.novo_valor_desconto
+
     _limpar_pedido_da_reserva(reserva)
     reserva.status = _status("CONFIRMADA")
     reserva.save()

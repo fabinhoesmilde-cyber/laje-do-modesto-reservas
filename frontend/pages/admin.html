@@ -68,32 +68,32 @@
 
             <a href="admin-agenda.html"><i class="fa-solid fa-calendar-week"></i> Agenda</a>
 
-            <a href="#" onclick="abrirNotificacoesPeloMenu(event); return false;"><i class="fa-solid fa-bell"></i> Notificações <span class="menu-selo" id="menuNotifContador" hidden>0</span></a>
+            <a href="#" data-acao="abrirNotificacoesPeloMenu"><i class="fa-solid fa-bell"></i> Notificações <span class="menu-selo" id="menuNotifContador" hidden>0</span></a>
 
             <span class="menu-grupo">Reservas</span>
 
             <a href="#reservas"><i class="fa-solid fa-calendar-days"></i> Reservas</a>
 
-            <a href="#" onclick="abrirModalClientes(); return false;"><i class="fa-solid fa-users"></i> Clientes</a>
+            <a href="#" data-acao="abrirModalClientes"><i class="fa-solid fa-users"></i> Clientes</a>
 
-            <a href="#" onclick="abrirPagamentos(); return false;"><i class="fa-solid fa-credit-card"></i> Pagamentos</a>
+            <a href="#" data-acao="abrirPagamentos"><i class="fa-solid fa-credit-card"></i> Pagamentos</a>
 
             <span class="menu-grupo">Gestão</span>
 
-            <a href="#" onclick="abrirRelatorios(); return false;"><i class="fa-solid fa-chart-column"></i> Relatórios</a>
+            <a href="#" data-acao="abrirRelatorios"><i class="fa-solid fa-chart-column"></i> Relatórios</a>
 
-            <a href="#" onclick="abrirAvaliacoes(); return false;"><i class="fa-solid fa-star"></i> Avaliações</a>
+            <a href="#" data-acao="abrirAvaliacoes"><i class="fa-solid fa-star"></i> Avaliações</a>
 
-            <a href="#" onclick="abrirHistorico(); return false;"><i class="fa-solid fa-clock-rotate-left"></i> Histórico</a>
+            <a href="#" data-acao="abrirHistorico"><i class="fa-solid fa-clock-rotate-left"></i> Histórico</a>
 
-            <a href="#" onclick="abrirDocumentos(); return false;"><i class="fa-solid fa-file-contract"></i> Documentos e termos</a>
+            <a href="#" data-acao="abrirDocumentos"><i class="fa-solid fa-file-contract"></i> Documentos e termos</a>
 
             <span class="menu-grupo">Sistema</span>
 
-            <a href="#" onclick="abrirConfiguracoes(); return false;"><i class="fa-solid fa-gear"></i> Configurações</a>
+            <a href="#" data-acao="abrirConfiguracoes"><i class="fa-solid fa-gear"></i> Configurações</a>
 
             <button
-                onclick="logoutAdmin()"
+                data-acao="logoutAdmin"
                 class="btn-sair"
                 type="button"
             >
@@ -125,7 +125,7 @@
 
             <div class="acoes-topo">
 
-                <button class="btn-nova-reserva" type="button" onclick="abrirNovaReserva()">
+                <button class="btn-nova-reserva" type="button" data-acao="abrirNovaReserva">
 
                     <i class="fa-solid fa-plus"></i>
 
@@ -255,7 +255,7 @@
             <section class="painel-cartao" aria-labelledby="tituloAvisosRecentes">
                 <div class="painel-cartao-topo">
                     <h2 id="tituloAvisosRecentes">Notificações recentes</h2>
-                    <a href="#" onclick="abrirNotificacoesPeloMenu(event); return false;">Ver todas</a>
+                    <a href="#" data-acao="abrirNotificacoesPeloMenu">Ver todas</a>
                 </div>
                 <div id="avisosRecentes"><p class="painel-vazio">Carregando...</p></div>
             </section>
@@ -283,13 +283,13 @@
                 aria-label="Buscar reserva por código ou nome do cliente"
             >
 
-            <button onclick="buscarReservaPorCodigo()">
+            <button data-acao="buscarReservaPorCodigo">
 
                 Buscar
 
             </button>
 
-            <button onclick="limparBuscaReserva()">
+            <button data-acao="limparBuscaReserva">
 
                 Limpar
 
@@ -377,7 +377,7 @@
         <span
             id="fecharModalClientes"
             class="fechar"
-            onclick="fecharModalClientes()"
+            data-acao="fecharModalClientes"
         >
             &times;
         </span>
@@ -408,7 +408,7 @@
             placeholder="Buscar por nome, CPF ou telefone..."
         >
 
-        <button onclick="buscarClientes()">
+        <button data-acao="buscarClientes">
             <i class="fa-solid fa-magnifying-glass"></i>
             Buscar
         </button>
@@ -433,7 +433,7 @@
 
     <div class="modal-conteudo modal-painel">
 
-        <span class="fechar" onclick="fecharModalPainel()">&times;</span>
+        <span class="fechar" data-acao="fecharModalPainel">&times;</span>
 
         <div id="conteudoPainel"></div>
 
@@ -445,7 +445,7 @@
 
     <div class="modal-conteudo modal-configuracoes" role="dialog" aria-modal="true" aria-label="Configurações">
 
-        <button type="button" class="fechar" onclick="fecharConfiguracoes()" aria-label="Fechar configurações">
+        <button type="button" class="fechar" data-acao="fecharConfiguracoes" aria-label="Fechar configurações">
             &times;
         </button>
 
@@ -456,6 +456,7 @@
 
 </div>
 
+<script src="../js/acoes.js"></script>
 <script src="../js/config.js"></script>
 <script src="../js/admin-sessao.js"></script>
 <script src="../js/avisos.js"></script>

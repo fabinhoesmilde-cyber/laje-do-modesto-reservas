@@ -22,7 +22,8 @@ Os arquivos de configuração estão na pasta [`deploy/`](../deploy):
 | Arquivo | Para quê |
 | --- | --- |
 | `deploy/nginx/laje.conf` | Nginx: páginas, `/api/` e o atalho `/painel` |
-| `deploy/nginx/seguranca.conf` | Cabeçalhos de proteção das páginas (moldura, HTTPS, tipo de arquivo) |
+| `deploy/nginx/cabecalhos.conf` | Cabeçalhos de proteção (moldura, HTTPS, tipo de arquivo, CSP) das páginas, CSS, JS e imagens |
+| `deploy/nginx/seguranca.conf` | `cabecalhos.conf` + `Cache-Control` das páginas |
 | `deploy/systemd/laje-api.service` | API com Gunicorn, reinicia sozinha |
 | `deploy/systemd/laje-tarefas.service` + `.timer` | `tarefas_periodicas` a cada 5 minutos |
 | `deploy/systemd/laje-backup.service` + `.timer` | Backup do banco todo dia às 03:00 (guarda 14 dias) |
@@ -137,7 +138,7 @@ FRONTEND_URL=https://SEU_DOMINIO
 
 USAR_HTTPS=False        # vira True no passo 7, depois do certificado
 ATRAS_DE_PROXY=True
-SECURE_HSTS_SECONDS=3600
+SECURE_HSTS_SECONDS=31536000
 
 DB_ENGINE=postgresql
 DB_NAME=laje_do_modesto
@@ -217,6 +218,7 @@ journalctl -u laje-tarefas -n 20                                 # últimas exec
 # 7. Nginx e HTTPS
 
 ```bash
+cp /srv/laje/app/deploy/nginx/cabecalhos.conf /etc/nginx/snippets/laje-cabecalhos.conf
 cp /srv/laje/app/deploy/nginx/seguranca.conf /etc/nginx/snippets/laje-seguranca.conf
 cp /srv/laje/app/deploy/nginx/laje.conf /etc/nginx/sites-available/laje
 sed -i 's/SEU_DOMINIO/seudominio.com.br/g' /etc/nginx/sites-available/laje   # o domínio real
@@ -303,7 +305,12 @@ su - laje
 ```
 
 Ele baixa o código, instala pacotes, roda as migrações, o `collectstatic`,
-o `check --deploy` e reinicia a API.
+o `check --deploy` e reinicia a API. Se o `check --deploy` acusar erro
+(por exemplo `laje.E001`, pagamento online desligado no `.env`), ele para
+antes de reiniciar e o site continua na versão anterior.
+
+Proteções da VPS (SSH, backup, cabeçalhos do Nginx): ver
+[10-SegurancaVPS.md](10-SegurancaVPS.md).
 
 ## Notificações no celular (uma vez)
 

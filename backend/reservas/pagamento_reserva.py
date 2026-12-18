@@ -116,3 +116,54 @@ def expirar_vencidas(agora=None):
             )
 
     return len(vencidas)
+
+
+# --------------------------------------------------------------------------
+# Cupom
+# --------------------------------------------------------------------------
+
+def _reservas_que_gastam_o_cupom(cupom, agora):
+    """
+    Reservas com o cupom que já gastaram um uso ou que ainda podem gastar:
+    tudo, menos as expiradas e as que aguardam pagamento com o prazo vencido.
+    """
+    return Reserva.objects.filter(cupom=cupom).exclude(
+        status__nome=STATUS_EXPIRADA
+    ).exclude(
+        status__nome=STATUS_AGUARDANDO_PAGAMENTO, expira_em__lte=agora
+    )
+
+
+def erro_de_uso_do_cupom(cupom, cliente=None):
+    """
+    Mensagem de erro, ou None se o cupom ainda pode ser usado.
+
+    Com o pagamento online, o uso só é contado quando o pagamento é
+    aprovado. Por isso as reservas que aguardam pagamento dentro do prazo
+    também ocupam uma vaga: sem isso, várias pessoas passariam pelo mesmo
+    último uso antes de a primeira pagar. Cada cliente usa um cupom uma vez.
+    """
+    agora = timezone.now()
+
+    if not cupom.pode_ser_utilizado():
+        return (
+            "Este cupom está inativo, fora da validade "
+            "ou atingiu o limite de utilizações."
+        )
+
+    aguardando = _reservas_que_gastam_o_cupom(cupom, agora).filter(
+        status__nome=STATUS_AGUARDANDO_PAGAMENTO
+    ).count()
+
+    if cupom.uso_atual + aguardando >= cupom.uso_maximo:
+        return (
+            "Este cupom atingiu o limite de utilizações. Se alguém deixar "
+            "de pagar a reserva, ele pode voltar a ficar disponível."
+        )
+
+    if cliente is not None and _reservas_que_gastam_o_cupom(
+        cupom, agora
+    ).filter(cliente=cliente).exists():
+        return "Você já usou este cupom em outra reserva."
+
+    return None

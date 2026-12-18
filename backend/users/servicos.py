@@ -66,3 +66,32 @@ def enviar_email_confirmacao(email, nome, token):
         recipient_list=[email],
         fail_silently=False,
     )
+
+def avisar_cpf_em_outro_cadastro(*cpfs):
+    """
+    Alguém tentou se cadastrar com o CPF de um cliente, usando outro
+    e-mail. O cliente é avisado no e-mail dele; quem tentou não fica
+    sabendo se o CPF tem conta.
+    """
+    from clientes.models import Cliente
+
+    cliente = Cliente.objects.filter(cpf__in=cpfs).first()
+
+    if cliente is None or not cliente.email:
+        return
+
+    mensagem = (
+        f"Olá, {cliente.nome}!\n\n"
+        "Alguém tentou criar uma conta na Laje do Modesto com o seu CPF, "
+        "usando outro e-mail. Nada foi criado.\n\n"
+        "Se foi você e quer trocar o e-mail da sua conta, fale com a Laje "
+        "do Modesto. Se não foi você, pode ignorar este aviso."
+    )
+
+    send_mail(
+        subject="Tentativa de cadastro com o seu CPF - Laje do Modesto",
+        message=com_assinatura(mensagem),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[cliente.email],
+        fail_silently=False,
+    )

@@ -370,6 +370,11 @@ class PedidoAlteracao(models.Model):
     valor_novo = models.DecimalField(max_digits=10, decimal_places=2)
     # valor_novo - valor_anterior (negativo = devolver ao cliente)
     diferenca = models.DecimalField(max_digits=10, decimal_places=2)
+    # Desconto do cupom que a reserva passa a ter se o pedido for aprovado
+    # (vazio nos pedidos antigos: o desconto não muda).
+    novo_valor_desconto = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
 
     pagamento_order_id = models.CharField(
         max_length=64,

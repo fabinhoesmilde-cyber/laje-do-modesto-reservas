@@ -268,6 +268,11 @@ MERCADOPAGO_WEBHOOK_SECRET = config('MERCADOPAGO_WEBHOOK_SECRET', default='')
 PAGAMENTO_ONLINE_ATIVO = config(
     'PAGAMENTO_ONLINE_ATIVO', default=False, cast=bool
 )
+# Com USAR_HTTPS=True (produção), o "check --deploy" acusa erro se o
+# pagamento online estiver desligado, a menos que isto seja True.
+PERMITIR_SEM_PAGAMENTO_ONLINE = config(
+    'PERMITIR_SEM_PAGAMENTO_ONLINE', default=False, cast=bool
+)
 
 
 # --------------------------------------------------------------------------
@@ -281,9 +286,9 @@ if USAR_HTTPS:
     SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=True, cast=bool)
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    # HSTS: o navegador passa a só aceitar HTTPS neste domínio. Comece com
-    # um valor baixo (3600 = 1 hora) e aumente quando estiver tudo certo.
-    SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=3600, cast=int)
+    # HSTS: o navegador passa a só aceitar HTTPS neste domínio por 1 ano
+    # (o site já está estável em HTTPS). Para testes, o .env pode baixar.
+    SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=31536000, cast=int)
     SECURE_HSTS_INCLUDE_SUBDOMAINS = config(
         'SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False, cast=bool
     )

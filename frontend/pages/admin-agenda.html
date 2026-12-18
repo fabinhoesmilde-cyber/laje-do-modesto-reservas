@@ -71,7 +71,7 @@
 
         </div>
 
-        <button class="btn-voltar" onclick="voltarPainel()">
+        <button class="btn-voltar" data-acao="voltarPainel">
             <i class="fa-solid fa-arrow-left"></i>
             Voltar
         </button>
@@ -106,7 +106,7 @@
             <span
                 id="fecharModal"
                 class="fechar"
-                onclick="fecharModal()"
+                data-acao="fecharModal"
             >
                 &times;
             </span>
@@ -117,6 +117,7 @@
 
     </div>
 
+    <script src="../js/acoes.js"></script>
     <script src="../js/config.js"></script>
     <script src="../js/admin-sessao.js"></script>
     <script src="../js/avisos.js"></script>

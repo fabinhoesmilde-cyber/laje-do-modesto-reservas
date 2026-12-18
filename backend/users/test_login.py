@@ -94,7 +94,9 @@ class TesteAreaDoCliente(TestCase):
         self.assertEqual(primeiro, segundo)
 
     def test_limite_de_tentativas_de_login(self):
-        for _ in range(20):
+        # Mesmo IP e mesma conta: bloqueia depois de 5 erros seguidos
+        # (config/test_tentativas_login.py cobre os outros casos).
+        for _ in range(5):
             resposta = self.entrar(senha="senha-errada")
             self.assertEqual(resposta.status_code, 401)
 
