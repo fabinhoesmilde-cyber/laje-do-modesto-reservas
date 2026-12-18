@@ -88,8 +88,11 @@
         "  d = vec3(d.x * cy - d.z * sy, d.y, d.x * sy + d.z * cy);",
         "  float u = atan(d.x, -d.z) / (2.0 * PI) + 0.5;",
         "#ifdef COM_MIPMAP",
-        "  float u2 = fract(u + 0.5) - 0.5;",
-        "  if (fwidth(u2) < fwidth(u)) u = u2;",
+        // Só na emenda o u pula (de 1 para 0) e o fwidth passa de 0,5; ali
+        // todos os pontos do grupo de 2x2 trocam juntos. Não comparar os dois
+        // fwidth: fora da emenda eles empatam, e no celular o arredondamento
+        // fazia pontos vizinhos escolherem contas diferentes (chuvisco).
+        "  if (fwidth(u) > 0.5) u = fract(u + 0.5) - 0.5;",
         "#endif",
         "  float v = 0.5 - asin(clamp(d.y, -1.0, 1.0)) / PI;",
         "  gl_FragColor = texture2D(foto, vec2(u, v));",
