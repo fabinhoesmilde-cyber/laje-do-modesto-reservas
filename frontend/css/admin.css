@@ -2304,11 +2304,13 @@ i.cfg-titulo-icone {
         font-size: 19px;
     }
 
+    /* minmax(0, 1fr): uma coluna só que encolhe até a largura da tela.
+       Com 1fr puro, o resumo em linha única (nowrap) alargava os cartões. */
     .grid-configuracoes,
     .cfg-colunas,
     .cfg-colunas-lista,
     .cfg-grade {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .cfg-colunas-lista > .cfg-painel:first-child {
