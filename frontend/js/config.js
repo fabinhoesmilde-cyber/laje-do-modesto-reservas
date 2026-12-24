@@ -10,3 +10,13 @@ const API_URL_PADRAO = ["127.0.0.1", "localhost"].includes(location.hostname)
     ? "http://127.0.0.1:8000/api"
     : "/api";
 const API_URL = (window.LAJE_API_URL || API_URL_PADRAO).replace(/\/+$/, "");
+
+// Google Analytics: código da medição ("G-XXXXXXXXXX"). Vazio = desligado, e
+// o aviso de cookies continua só informativo. ANTES de preencher, publique as
+// novas Políticas de Cookies e de Privacidade e atualize o Nginx
+// (docs/11-GoogleAnalytics.md).
+const GOOGLE_ANALYTICS_ID_PRODUCAO = "";
+
+// No computador fica desligado, para os testes não entrarem nos números.
+const GOOGLE_ANALYTICS_ID = window.LAJE_GA_ID ||
+    (["127.0.0.1", "localhost"].includes(location.hostname) ? "" : GOOGLE_ANALYTICS_ID_PRODUCAO);

@@ -4,6 +4,38 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Google Analytics com permissão do visitante
+
+* O site está pronto para o Google Analytics. Fica **desligado** até o código
+  `G-...` ser colocado em `frontend/js/config.js`.
+* Ligado, o aviso de cookies pergunta (**Recusar**, **Escolher**,
+  **Aceitar**). Nada do Google carrega antes do aceite.
+* Mede páginas vistas, etapas da reserva, ida ao pagamento, reserva paga (com
+  valor) e cliques no WhatsApp. Não envia dados pessoais nem o código da
+  reserva, e fica fora do painel e das páginas da conta.
+* **Recusar todos**, na janela de preferências, agora já salva a escolha.
+* Exige atualizar o `cabecalhos.conf` do Nginx e publicar as novas Políticas
+  de Cookies e de Privacidade: `docs/11-GoogleAnalytics.md`. Sem migrations.
+
+---
+
+# Nova tela de reserva confirmada
+
+* A tela que aparece depois do pagamento aprovado foi refeita: agradece a
+  reserva, mostra o código em destaque (com botão **Copiar**) e quantos dias
+  faltam para a festa.
+* Mostra tudo o que o cliente precisa saber: data por extenso, horário
+  (avisando quando termina no dia seguinte), duração, convidados, o que foi
+  pago item a item, a forma de pagamento, a regra de cancelamento, os
+  próximos passos e o endereço e contato da laje (mapa, WhatsApp e e-mail).
+* Botões **Adicionar à agenda** (arquivo .ics) e **Imprimir / salvar**.
+* As outras situações (aguardando, expirada, cancelada) ganharam um cartão
+  com ícone.
+* A resposta de `/api/situacao-pagamento/` traz os detalhes só com a reserva
+  confirmada, e continua sem dados pessoais do cliente. Sem migrations.
+
+---
+
 # Puxar para atualizar no aplicativo
 
 * No app instalado (cliente e painel), puxar a tela para baixo no topo da

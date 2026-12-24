@@ -30,23 +30,122 @@
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/aviso-cookies.css">
   <link rel="stylesheet" href="../css/cliente.css">
+  <link rel="stylesheet" href="../css/pagamento-retorno.css">
 </head>
-<body class="pagina-conta">
-  <main class="conta-wrap">
+<body class="pagina-conta pagina-retorno">
+  <main class="pr-wrap">
 
-    <header class="conta-topo">
-      <div>
-        <p class="conta-etiqueta">Pagamento</p>
-        <h1 id="titulo">Conferindo seu pagamento...</h1>
+    <!-- Enquanto confere, aguardando, expirada, cancelada, alteração -->
+    <section id="estado" class="pr-estado" data-tipo="carregando">
+      <div class="pr-estado-icone" aria-hidden="true"></div>
+      <p class="conta-etiqueta">Pagamento</p>
+      <h1 id="titulo">Conferindo seu pagamento...</h1>
+      <p id="mensagem" class="msg" role="status" aria-live="polite"></p>
+      <section id="detalhes" class="pr-detalhes" hidden></section>
+    </section>
+
+    <!-- Reserva confirmada: preenchida por js/pagamento-retorno.js -->
+    <div id="confirmada" class="pr-confirmada" hidden>
+
+      <section class="pr-hero">
+        <div class="pr-check" aria-hidden="true">
+          <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+        </div>
+        <span class="pr-selo">Pagamento aprovado</span>
+        <h1>Obrigado pela sua reserva!</h1>
+        <p class="pr-hero-texto">
+          Sua data na Laje do Modesto está garantida. Ficamos muito felizes
+          em fazer parte da sua festa e mal podemos esperar para receber
+          você e seus convidados.
+        </p>
+
+        <div class="pr-codigo">
+          <div>
+            <span class="pr-codigo-rotulo">Código da reserva</span>
+            <strong id="cfCodigo" class="pr-codigo-valor"></strong>
+          </div>
+          <button type="button" id="cfCopiar" class="pr-btn-copiar">Copiar</button>
+        </div>
+        <p id="cfContagem" class="pr-contagem" hidden></p>
+      </section>
+
+      <div class="pr-grade">
+
+        <section class="pr-cartao">
+          <h2><span class="pr-ico" aria-hidden="true">📅</span> Sua festa</h2>
+          <dl class="pr-lista">
+            <div><dt>Data</dt><dd id="cfData"></dd></div>
+            <div><dt>Horário</dt><dd id="cfHorario"></dd></div>
+            <div><dt>Duração</dt><dd id="cfDuracao"></dd></div>
+            <div id="cfConvidadosLinha" hidden><dt>Convidados</dt><dd id="cfConvidados"></dd></div>
+            <div><dt>Situação</dt><dd><span class="pr-status">Confirmada</span></dd></div>
+          </dl>
+        </section>
+
+        <section class="pr-cartao">
+          <h2><span class="pr-ico" aria-hidden="true">💳</span> Pagamento</h2>
+          <ul id="cfItens" class="pr-itens"></ul>
+          <div class="pr-total">
+            <span>Total pago</span>
+            <strong id="cfTotal"></strong>
+          </div>
+          <p id="cfForma" class="pr-forma"></p>
+        </section>
+
+        <section class="pr-cartao pr-largo">
+          <h2><span class="pr-ico" aria-hidden="true">✅</span> O que você precisa saber</h2>
+          <ol class="pr-passos">
+            <li>
+              <strong>Comprovante no seu e-mail.</strong>
+              Enviamos a confirmação com o comprovante em PDF para o e-mail
+              do seu cadastro. Se não encontrar, olhe também no spam ou lixo
+              eletrônico.
+            </li>
+            <li>
+              <strong>Guarde o código da reserva.</strong>
+              Ele identifica a sua festa em qualquer contato com a Laje do Modesto.
+            </li>
+            <li id="cfPassoHorario">
+              <strong>Horário do espaço.</strong>
+              <span id="cfTextoHorario"></span>
+            </li>
+            <li id="cfPassoConvidados" hidden>
+              <strong>Quantidade de convidados.</strong>
+              <span id="cfTextoConvidados"></span>
+            </li>
+            <li>
+              <strong>Precisa mudar algo?</strong>
+              Em <a href="minha-conta.html">Minha conta</a> você vê a reserva,
+              pede alteração de data, horário, horas extras ou adicionais, e
+              pode cancelar até o início da festa.
+            </li>
+          </ol>
+        </section>
+
+        <section class="pr-cartao">
+          <h2><span class="pr-ico" aria-hidden="true">↩️</span> Cancelamento</h2>
+          <div id="cfCancelamento" class="pr-cancelamento"></div>
+          <a class="pr-link" href="documentos.html#regulamento">Ler o Regulamento de Reservas completo</a>
+        </section>
+
+        <section id="cfContato" class="pr-cartao" hidden>
+          <h2><span class="pr-ico" aria-hidden="true">📍</span> Local e contato</h2>
+          <p id="cfEndereco" class="pr-endereco" hidden></p>
+          <div id="cfBotoesContato" class="pr-botoes-contato"></div>
+        </section>
+
       </div>
-    </header>
 
-    <p id="mensagem" class="msg" role="status" aria-live="polite"></p>
+      <div class="pr-acoes">
+        <a class="btn-link btn-destaque" href="minha-conta.html">Ver em Minha conta</a>
+        <button type="button" id="cfAgenda" class="pr-btn-sec">Adicionar à agenda</button>
+        <button type="button" id="cfImprimir" class="pr-btn-sec">Imprimir / salvar</button>
+      </div>
+    </div>
 
-    <section id="detalhes" class="cartao-bloco" hidden></section>
-
-    <div class="links-auxiliares">
-      <a href="minha-conta.html">Ir para minha conta</a><br>
+    <div class="links-auxiliares pr-rodape">
+      <a href="minha-conta.html">Ir para minha conta</a>
+      <span aria-hidden="true">·</span>
       <a href="index.html">Voltar para a home</a>
     </div>
 
@@ -56,6 +155,7 @@
   <script src="../js/cliente/api.js"></script>
   <script src="../js/pagamento-retorno.js"></script>
   <script src="../js/aviso-cookies.js"></script>
+  <script src="../js/estatisticas.js"></script>
   <script src="../js/visita.js"></script>
 </body>
 </html>

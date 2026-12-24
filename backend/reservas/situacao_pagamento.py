@@ -30,6 +30,8 @@ from .regras import STATUS_AGUARDANDO_PAGAMENTO, STATUS_EXPIRADA
 
 logger = logging.getLogger(__name__)
 
+STATUS_CONFIRMADA = "CONFIRMADA"
+
 
 class SituacaoPagamentoThrottle(AnonRateThrottle):
     """A página consulta de tempos em tempos; isto evita abuso."""
@@ -82,6 +84,54 @@ def _conferir_pedido_de_alteracao(reserva):
     return pedido
 
 
+def _detalhes_da_confirmacao(reserva):
+    """
+    O que a tela de "reserva confirmada" mostra além do básico: o que foi
+    pago, item a item, a regra de cancelamento e o contato da laje.
+
+    Sem dados pessoais do cliente (nome, e-mail, CPF, telefone): quem tem
+    a chave só vê a reserva, nunca quem a fez.
+    """
+    from .comprovante import dados_do_comprovante
+    from .regras import (
+        DURACAO_BASE_HORAS,
+        POLITICA_V2,
+        PRAZO_ARREPENDIMENTO_DIAS,
+        faixas_para_mostrar,
+    )
+
+    dados = dados_do_comprovante(reserva)
+    contato = dados["contato"]
+
+    cancelamento = None
+    if getattr(reserva, "politica_cancelamento", "") == POLITICA_V2:
+        cancelamento = {
+            "arrependimento_dias": PRAZO_ARREPENDIMENTO_DIAS,
+            "faixas": [
+                {"texto": f["texto"], "percentual": f["percentual"]}
+                for f in faixas_para_mostrar()
+            ],
+        }
+
+    return {
+        "itens": [
+            {"descricao": descricao, "valor": str(valor)}
+            for descricao, valor in dados["itens"]
+        ],
+        "pagamento": dados["pagamento"],
+        "convidados": reserva.quantidade_convidados,
+        "horas_extras": reserva.horas_extras or 0,
+        "duracao_base_horas": DURACAO_BASE_HORAS,
+        "cancelamento": cancelamento,
+        "laje": {
+            "nome": contato["nome"],
+            "telefone": contato["telefone"],
+            "email": contato["email"],
+            "endereco": contato["endereco"],
+        },
+    }
+
+
 @api_view(["GET"])
 @authentication_classes([])
 @permission_classes([AllowAny])
@@ -120,6 +170,15 @@ def situacao_pagamento(request):
         "valor_total": str(reserva.valor_total),
         "pagamento": pagamento,
     }
+
+    if nome_status == STATUS_CONFIRMADA:
+        try:
+            resposta["confirmacao"] = _detalhes_da_confirmacao(reserva)
+        except Exception:
+            # A tela funciona sem os detalhes; a confirmação não pode falhar.
+            logger.exception(
+                "Detalhes da reserva %s indisponíveis.", reserva.codigo_reserva
+            )
 
     if pedido is not None:
         pedido.refresh_from_db()
