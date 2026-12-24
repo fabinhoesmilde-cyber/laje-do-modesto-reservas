@@ -1,18 +1,16 @@
 // ======================================
 // AVISO DE COOKIES E ARMAZENAMENTO + LINKS DO RODAPÉ
 //
-// O site hoje NÃO usa cookies próprios nem ferramentas opcionais
-// (estatística de terceiros, publicidade, redes sociais). Guarda no
-// navegador só o necessário para funcionar (lista em
-// ARMAZENAMENTO_NECESSARIO). Por isso o aviso é informativo: não há o que
-// aceitar ou recusar. A contagem de visitantes (js/visita.js) é própria e
-// não guarda nada no navegador; está explicada na janela de detalhes.
+// O necessário para o site funcionar está em ARMAZENAMENTO_NECESSARIO e não
+// depende de aceite. A contagem de visitantes (js/visita.js) é própria e não
+// guarda nada no navegador; está explicada na janela de detalhes.
 //
-// Se um dia entrar uma ferramenta opcional, cadastre-a em
-// CATEGORIAS_OPCIONAIS: o aviso passa a mostrar "Aceitar", "Recusar" e
-// "Escolher", nada vem marcado, e a escolha fica salva (com data e
-// versão) até a pessoa mudar em "Preferências de cookies". O script
-// opcional só pode ser carregado depois de consentimento.permitido(id).
+// A única ferramenta opcional é o Google Analytics (js/estatisticas.js), e
+// só quando há um código em js/config.js. Sem código, o aviso é informativo.
+// Com código, mostra "Recusar", "Escolher" e "Aceitar", nada vem marcado, e
+// a escolha fica salva (com data e versão) até a pessoa mudar em
+// "Preferências de cookies". Outra ferramenta opcional: cadastre-a em
+// CATEGORIAS_OPCIONAIS e só carregue depois de consentimento.permitido(id).
 //
 // Texto vindo de fora não entra aqui; tudo é montado com textContent.
 // ======================================
@@ -20,8 +18,10 @@
 const consentimento = (() => {
 
     // Mude a versão quando os detalhes abaixo mudarem: o aviso aparece de
-    // novo. (2: passou a explicar a contagem de visitantes.)
-    const VERSAO_AVISO = 2;
+    // novo. (2: passou a explicar a contagem de visitantes. 3: Google
+    // Analytics, só quando ligado em config.js.)
+    const TEM_ANALYTICS = typeof GOOGLE_ANALYTICS_ID === "string" && GOOGLE_ANALYTICS_ID !== "";
+    const VERSAO_AVISO = TEM_ANALYTICS ? 3 : 2;
     const CHAVE = "preferenciasCookies";
 
     const ARMAZENAMENTO_NECESSARIO = [
@@ -72,9 +72,16 @@ const consentimento = (() => {
         }
     ];
 
-    // Ferramentas opcionais em uso: nenhuma. Exemplo de formato:
-    // { id: "estatisticas", nome: "Estatísticas de visita", descricao: "..." }
-    const CATEGORIAS_OPCIONAIS = [];
+    // "destaque": envio de dados para fora do Brasil, que a LGPD manda
+    // informar em destaque (art. 33, VIII).
+    const CATEGORIAS_OPCIONAIS = TEM_ANALYTICS ? [
+        {
+            id: "estatisticas",
+            nome: "Estatísticas de uso (Google Analytics)",
+            descricao: "Mostra quais páginas são vistas, de onde vêm as visitas e em que etapa a reserva é concluída ou abandonada, para melhorarmos o site. Usa os cookies _ga e _ga_..., que duram até 13 meses. Não enviamos seu nome, CPF, telefone, e-mail nem o código da reserva, e não usamos para publicidade.",
+            destaque: "Os dados são enviados ao Google e podem ser tratados fora do Brasil, inclusive nos Estados Unidos."
+        }
+    ] : [];
 
     const ouvintes = [];
 
@@ -147,9 +154,12 @@ const consentimento = (() => {
 
         el("strong", "", temOpcionais ? "Cookies e privacidade" : "Sobre cookies", texto);
         el("p", "", temOpcionais
-            ? "Usamos o armazenamento necessário para o site funcionar. Com a sua permissão, também usaríamos as ferramentas opcionais listadas em \"Escolher\". Você pode mudar de ideia quando quiser."
+            ? "Guardamos no seu navegador o necessário para o site funcionar. Com a sua permissão, usamos também o Google Analytics para saber como o site é usado e melhorá-lo. Você pode mudar de ideia quando quiser, em \"Preferências de cookies\"."
             : "Este site não usa cookies de publicidade nem de estatística. Guardamos no seu navegador só o necessário para funcionar, como o login e o rascunho da reserva.",
         texto);
+        CATEGORIAS_OPCIONAIS.forEach((cat) => {
+            if (cat.destaque) el("p", "aviso-cookies-destaque", cat.destaque, texto);
+        });
 
         const acoes = el("div", "aviso-cookies-acoes", undefined, aviso);
 
@@ -249,6 +259,7 @@ const consentimento = (() => {
                 const textos = el("span", "", undefined, rotulo);
                 el("strong", "", cat.nome, textos);
                 el("small", "", cat.descricao, textos);
+                if (cat.destaque) el("small", "aviso-cookies-destaque", cat.destaque, textos);
                 caixas.push(caixa);
             });
         }
@@ -275,7 +286,9 @@ const consentimento = (() => {
         const rodape = el("div", "cookies-rodape", undefined, caixa);
         if (caixas.length) {
             botao("Recusar todos", "aviso-cookies-btn", rodape).addEventListener("click", () => {
-                caixas.forEach((c) => { c.checked = false; });
+                salvarPreferencias(Object.fromEntries(caixas.map((c) => [c.dataset.id, false])));
+                fecharPreferencias();
+                fecharAviso();
             });
             botao("Salvar escolhas", "aviso-cookies-btn", rodape).addEventListener("click", () => {
                 salvarPreferencias(Object.fromEntries(caixas.map((c) => [c.dataset.id, c.checked])));

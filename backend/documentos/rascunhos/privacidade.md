@@ -26,6 +26,8 @@ O controlador dos dados é [A CONFIRMAR: nome completo ou razão social, CPF ou 
 
 **Contagem de visitantes:** para saber quantas pessoas visitam o site, o nosso servidor transforma o endereço IP e a identificação do navegador em um código embaralhado, usado só para não contar a mesma pessoa duas vezes no mesmo dia. O endereço IP não é guardado na contagem. O código é apagado no dia seguinte e fica só o total de visitantes de cada dia, que não identifica ninguém.
 
+**Estatísticas de uso (Google Analytics), só se você permitir:** páginas vistas, etapas da reserva, valor da reserva iniciada ou paga, origem da visita, tipo de aparelho e de navegador, localização aproximada e um identificador guardado em cookie. Não enviamos ao Google o seu nome, CPF, telefone, e-mail nem o código da reserva.
+
 **Dados técnicos:** registros de funcionamento e de erros do servidor. [A CONFIRMAR: se o servidor ou a hospedagem guarda registros de acesso (endereço IP, data e hora de cada acesso) e por quanto tempo.]
 
 ## 3. Para que usamos e com qual base legal
@@ -36,6 +38,7 @@ O controlador dos dados é [A CONFIRMAR: nome completo ou razão social, CPF ou 
 - **Pedir a sua avaliação depois da festa e usar as respostas para melhorar o espaço e o atendimento:** legítimo interesse (art. 7º, IX, e art. 10 da LGPD). As avaliações são vistas só pela administração da laje e não são publicadas. [A CONFIRMAR: revisar este item.]
 - **Proteger a sua conta e o site** (login, prevenção de fraudes e de acessos indevidos): legítimo interesse (art. 7º, IX), limitado ao necessário.
 - **Contar quantas pessoas visitam o site**, sem identificar quem visitou: legítimo interesse (art. 7º, IX, e art. 10 da LGPD), limitado ao necessário.
+- **Entender como o site é usado, com o Google Analytics:** seu consentimento (art. 7º, I, e art. 8º da LGPD), dado no aviso de cookies. Você pode recusar sem prejuízo e retirar a permissão quando quiser em "Preferências de cookies", no rodapé das páginas.
 
 Não usamos os seus dados para publicidade e não os vendemos.
 
@@ -45,6 +48,7 @@ Não usamos os seus dados para publicidade e não os vendemos.
 - **Serviço de e-mail:** para enviar os e-mails da conta e da reserva. [A CONFIRMAR: nome do provedor de e-mail.]
 - **Hospedagem do site e do banco de dados:** [A CONFIRMAR: nome do provedor e país onde os dados ficam guardados. Se for fora do Brasil, informe.]
 - **Cloudflare (cdnjs) e jsDelivr:** entregam ícones e o calendário das páginas e, como em qualquer acesso, recebem o endereço IP e dados técnicos do navegador.
+- **Google (Google Analytics), só se você permitir:** recebe as estatísticas de uso do site. **Os dados podem ser tratados fora do Brasil, inclusive nos Estados Unidos**, com base no seu consentimento específico (art. 33, VIII, da LGPD).
 - **Autoridades:** quando houver obrigação legal ou ordem judicial.
 
 ## 5. Por quanto tempo guardamos
@@ -76,7 +80,7 @@ Se ocorrer um incidente de segurança que possa causar risco ou dano relevante, 
 
 ## 8. Cookies e armazenamento no navegador
 
-O site guarda no seu navegador só o necessário para funcionar, como o login. A contagem de visitantes não usa cookies nem guarda nada no seu navegador. Os detalhes estão na Política de Cookies.
+O site guarda no seu navegador o necessário para funcionar, como o login. Os cookies do Google Analytics só são usados se você permitir. A contagem de visitantes não usa cookies nem guarda nada no seu navegador. Os detalhes estão na Política de Cookies.
 
 ## 9. Mudanças nesta política
 

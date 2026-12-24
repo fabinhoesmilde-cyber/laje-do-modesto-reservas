@@ -4,6 +4,21 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Google Analytics com permissão do visitante
+
+* O site está pronto para o Google Analytics. Fica **desligado** até o código
+  `G-...` ser colocado em `frontend/js/config.js`.
+* Ligado, o aviso de cookies pergunta (**Recusar**, **Escolher**,
+  **Aceitar**). Nada do Google carrega antes do aceite.
+* Mede páginas vistas, etapas da reserva, ida ao pagamento, reserva paga (com
+  valor) e cliques no WhatsApp. Não envia dados pessoais nem o código da
+  reserva, e fica fora do painel e das páginas da conta.
+* **Recusar todos**, na janela de preferências, agora já salva a escolha.
+* Exige atualizar o `cabecalhos.conf` do Nginx e publicar as novas Políticas
+  de Cookies e de Privacidade: `docs/11-GoogleAnalytics.md`. Sem migrations.
+
+---
+
 # Nova tela de reserva confirmada
 
 * A tela que aparece depois do pagamento aprovado foi refeita: agradece a

@@ -29,6 +29,13 @@
 .aviso-cookies-texto strong { display: block; margin-bottom: 2px; color: #111827; }
 .aviso-cookies-texto p { margin: 0; color: #4b5563; }
 
+.aviso-cookies-texto .aviso-cookies-destaque,
+.cookies-opcao .aviso-cookies-destaque {
+    margin-top: 4px;
+    color: #111827;
+    font-weight: 600;
+}
+
 .aviso-cookies-acoes {
     display: flex;
     gap: 8px;

@@ -131,6 +131,13 @@ async function conferir(chave) {
     if (reserva.status === "CONFIRMADA") {
         esquecerPagamento();
         mostrarConfirmada(reserva);
+        // Estatística (só com permissão). O número é sorteado: o código da
+        // reserva não vai para o Google.
+        window.medirEvento?.("purchase", {
+            transaction_id: crypto.randomUUID?.() || String(Date.now()),
+            currency: "BRL",
+            value: Number(reserva.valor_total) || 0
+        });
         return;
     }
 

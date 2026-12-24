@@ -75,6 +75,12 @@ function avancarEtapa() {
 
         updateWizard();
 
+        // Estatística (só com permissão): em que etapa as pessoas param.
+        window.medirEvento?.("etapa_reserva", {
+            etapa_numero: currentStep + 1,
+            etapa_nome: titles[currentStep]
+        });
+
     } else {
 
         finalizarReserva();
@@ -374,6 +380,11 @@ async function enviarReserva() {
             } catch (erro) {
                 // sem armazenamento: a reserva aparece em "Minha conta"
             }
+
+            window.medirEvento?.("begin_checkout", {
+                currency: "BRL",
+                value: Number(resumo.total) || 0
+            });
 
             window.location.href = linkPagamento;
             return;

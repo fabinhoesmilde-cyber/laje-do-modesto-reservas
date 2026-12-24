@@ -308,7 +308,7 @@ Nenhum documento ou aceite pode afastar direitos previstos em lei. Em especial, 
 
 ## RN-605 — Cookies e armazenamento
 
-O site não usa cookies próprios nem ferramentas de terceiros para estatística, publicidade ou redes sociais. Guarda no navegador só o necessário para funcionar, e o aviso de cookies é informativo. Uma ferramenta opcional só pode ser adicionada depois de cadastrada no aviso (com escolha do usuário) e na Política de Cookies.
+Sem permissão, o site guarda no navegador só o necessário para funcionar. O Google Analytics é a única ferramenta opcional: só carrega depois do "Aceitar" e para quando a permissão é retirada (`docs/11-GoogleAnalytics.md`). Sem código configurado, fica desligado e o aviso é só informativo. Não há publicidade nem redes sociais. Outra ferramenta opcional só pode ser adicionada depois de cadastrada no aviso (com escolha do usuário) e na Política de Cookies.
 
 ## RN-606 — Contagem de visitantes
 
