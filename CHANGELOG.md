@@ -6,8 +6,8 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 # Google Analytics com permissão do visitante
 
-* O site está pronto para o Google Analytics. Fica **desligado** até o código
-  `G-...` ser colocado em `frontend/js/config.js`.
+* O site usa o Google Analytics. O código `G-...` fica em
+  `frontend/js/config.js`; vazio, fica **desligado**.
 * Ligado, o aviso de cookies pergunta (**Recusar**, **Escolher**,
   **Aceitar**). Nada do Google carrega antes do aceite.
 * Mede páginas vistas, etapas da reserva, ida ao pagamento, reserva paga (com
