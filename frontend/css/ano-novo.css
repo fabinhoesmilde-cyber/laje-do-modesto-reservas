@@ -1,0 +1,43 @@
+/* =========================================================
+   FELIZ 2027 (index.html) - visual temporário do topo.
+   Só vale com a classe "ano-novo", que o js/ano-novo.js coloca
+   na seção do topo durante o período da campanha.
+========================================================= */
+
+.ano-novo-fogos {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.home-hero.ano-novo h1 {
+  margin: 20px 0 18px;
+  font-size: clamp(38px, 6vw, 64px);
+  line-height: .95;
+}
+
+.home-hero.ano-novo h1 strong {
+  display: block;
+  margin-left: -.04em;
+  font-size: clamp(112px, 21vw, 208px);
+  font-weight: 800;
+  line-height: .9;
+  letter-spacing: -.05em;
+  color: #ffd166;
+  text-shadow: 0 6px 40px rgba(10, 15, 30, .45);
+}
+
+.home-hero.ano-novo .ano-novo-contagem {
+  margin: 0 0 14px;
+  color: #fff;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.home-hero.ano-novo .ano-novo-contagem[hidden] { display: none; }
+
+@media (max-height: 760px) {
+  .home-hero.ano-novo h1 strong { font-size: clamp(96px, 17vw, 150px); }
+}

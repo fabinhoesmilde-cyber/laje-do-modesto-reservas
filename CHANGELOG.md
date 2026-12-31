@@ -4,6 +4,16 @@ Todas as mudanças importantes do projeto **Laje do Modesto Reservas** serão re
 
 ---
 
+# Feliz 2027 na página inicial (temporário)
+
+* O topo da página inicial mostra **Feliz 2027**, com fogos por alguns
+  segundos e a contagem para a virada até a meia-noite.
+* **Volta sozinho ao normal** em 04/01/2027, à 00:00 (horário de Brasília),
+  sem precisar publicar de novo. A data fica em `FIM`, no
+  `frontend/js/ano-novo.js`. Sem migrations.
+
+---
+
 # Google Analytics com permissão do visitante
 
 * O site usa o Google Analytics. O código `G-...` fica em
