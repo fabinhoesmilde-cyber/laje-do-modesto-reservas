@@ -27,7 +27,7 @@
     ano.textContent = "2027";
     titulo.textContent = "Feliz ";
     titulo.appendChild(ano);
-    texto.textContent = "Que o ano novo venha cheio de festa, música e gente querida..";
+    texto.textContent = "Que o ano novo venha cheio de festa, música e gente querida.";
 
     var soltarFogos = prepararFogos();
     iniciarContagem();
